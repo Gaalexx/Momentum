@@ -1,0 +1,32 @@
+<resources>
+    <string name="auth_your_email">Your email</string>
+    <string name="auth_email_login">Log in with email</string>
+    <string name="auth_phone_login">Log in with a phone number</string>
+    <string name="auth_email_label">Email address</string>
+    <string name="auth_phone_label">Phone number</string>
+    <string name="auth_email_example" translatable="false">name@example.com</string>
+    <string name="auth_phone_example">+1 202 555 0100</string>
+    <string name="auth_get_code">Get code</string>
+    <string name="auth_confirm_email">Confirm email</string>
+    <string name="auth_log_in">Log in</string>
+    <string name="auth_create_account">Create account</string>
+    <string name="auth_or">or</string>
+    <string name="auth_vk_id">Log in with VK ID</string>
+    <string name="auth_email_code">Code from your email</string>
+    <string name="auth_sms_code">Code from SMS</string>
+    <string name="auth_email_code_hint">Enter the six digits from the Momentum email.</string>
+    <string name="auth_sms_code_hint">Enter the six digits from the text message on your phone.</string>
+    <string name="auth_incomplete_code">Enter all six digits.</string>
+    <string name="auth_code_label">Six-digit confirmation code</string>
+    <string name="auth_create_password">Create a password</string>
+    <string name="auth_password_hint">At least 8 characters, including a number, a lowercase letter and an uppercase letter.</string>
+    <string name="auth_password_login">Log in with a password</string>
+    <string name="auth_step">Step %1$d of 3</string>
+    <string name="auth_loading">Loading</string>
+    <string name="auth_email_taken">This email is already registered. You can log in to your account.</string>
+    <string name="auth_bad_email">Enter a valid email address.</string>
+    <string name="auth_bad_phone">Enter a valid phone number.</string>
+    <string name="auth_bad_email_code">This code didn’t work. Check the digits in the email.</string>
+    <string name="auth_bad_sms_code">This code didn’t work. Check the digits in the text message.</string>
+    <string name="auth_bad_password">Incorrect password. Check it or log in with a code.</string>
+</resources>

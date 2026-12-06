@@ -1,0 +1,31 @@
+<resources>
+    <string name="auth_your_email">Ваша почта</string>
+    <string name="auth_email_login">Вход по почте</string>
+    <string name="auth_phone_login">Вход по телефону</string>
+    <string name="auth_email_label">Электронная почта</string>
+    <string name="auth_phone_label">Номер телефона</string>
+    <string name="auth_phone_example">+7 000 000-00-00</string>
+    <string name="auth_get_code">Получить код</string>
+    <string name="auth_confirm_email">Подтвердить почту</string>
+    <string name="auth_log_in">Войти</string>
+    <string name="auth_create_account">Создать аккаунт</string>
+    <string name="auth_or">или</string>
+    <string name="auth_vk_id">Войти с VK ID</string>
+    <string name="auth_email_code">Код из письма</string>
+    <string name="auth_sms_code">Код из SMS</string>
+    <string name="auth_email_code_hint">Введите шесть цифр из письма Momentum.</string>
+    <string name="auth_sms_code_hint">Введите шесть цифр из сообщения на телефоне.</string>
+    <string name="auth_incomplete_code">Введите все шесть цифр.</string>
+    <string name="auth_code_label">Шестизначный код подтверждения</string>
+    <string name="auth_create_password">Создание пароля</string>
+    <string name="auth_password_hint">От 8 символов, включая цифру, строчную и заглавную буквы.</string>
+    <string name="auth_password_login">Вход по паролю</string>
+    <string name="auth_step">Шаг %1$d из 3</string>
+    <string name="auth_loading">Загрузка</string>
+    <string name="auth_email_taken">Эта почта уже зарегистрирована. Можно войти в аккаунт.</string>
+    <string name="auth_bad_email">Введите корректный адрес почты.</string>
+    <string name="auth_bad_phone">Введите корректный номер телефона.</string>
+    <string name="auth_bad_email_code">Код не подошёл. Проверьте цифры в письме.</string>
+    <string name="auth_bad_sms_code">Код не подошёл. Проверьте цифры в сообщении.</string>
+    <string name="auth_bad_password">Неверный пароль. Проверьте ввод или войдите по коду.</string>
+</resources>

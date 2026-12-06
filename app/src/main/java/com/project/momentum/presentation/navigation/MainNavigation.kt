@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -27,12 +28,10 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.project.momentum.domain.auth.model.LoginType
 import com.project.momentum.presentation.account.ui.AccountRoot
-import com.project.momentum.presentation.auth.ui.AuthorizationAccountRoot
-import com.project.momentum.presentation.auth.ui.AuthorizationPasswordRoot
-import com.project.momentum.presentation.auth.ui.CreateAccountRoot
-import com.project.momentum.presentation.auth.ui.CreatePasswordRoot
-import com.project.momentum.presentation.auth.ui.InsertCodeRoot
-import com.project.momentum.presentation.auth.ui.PasswordRecoveryRoot
+import com.project.momentum.presentation.auth.ui.AuthSystemBars
+import com.project.momentum.presentation.auth.ui.RegistrationFlow
+import com.project.momentum.presentation.auth.ui.SignInFlow
+import com.project.momentum.presentation.auth.ui.WelcomeScreen
 import com.project.momentum.presentation.cameracontentpager.ui.CameraContentPager
 import com.project.momentum.presentation.cameracontentpager.ui.MainScreenPage
 import com.project.momentum.presentation.contentcreation.models.ContentCreationMode
@@ -72,7 +71,7 @@ fun MainScreen(
 
         val startRoute = when (state) {
             AppStartState.Authorized -> NavRoutes.Camera
-            AppStartState.Unauthorized -> NavRoutes.RegistrationLogin
+            AppStartState.Unauthorized -> NavRoutes.Welcome
             AppStartState.Loading -> null
             AppStartState.NoInternetConnection -> NavRoutes.NoInternetConnection
         }
@@ -83,6 +82,18 @@ fun MainScreen(
             LoadingOverlay()
         } else {
             val backStack: NavBackStack<NavKey> = rememberNavBackStack(startRoute)
+
+            if (backStack.firstOrNull() == NavRoutes.RegistrationLogin) {
+                LaunchedEffect(backStack) {
+                    backStack.clear()
+                    backStack.add(startRoute)
+                }
+                return@SharedTransitionLayout
+            }
+            when (backStack.lastOrNull()) {
+                NavRoutes.Welcome, NavRoutes.RegistrationLogin, NavRoutes.AuthorizationLogin -> AuthSystemBars()
+                else -> Unit
+            }
 
             LaunchedEffect(state) {
                 if (state == AppStartState.Authorized && backStack.firstOrNull() !is NavRoutes.Camera) {
@@ -103,11 +114,20 @@ fun MainScreen(
                 backStack.add(route)
             }
 
+            fun openAuthForm(from: NavRoutes, to: NavRoutes) {
+                if (backStack.lastOrNull() == from) backStack.add(to)
+            }
+
             fun closeOverlay() {
                 val last = backStack.lastOrNull()
                 if (last != null && last.isOverlayRoute() && backStack.size > 1) {
                     backStack.removeAt(backStack.lastIndex)
                 }
+            }
+
+            fun openCameraAfterSignIn() {
+                backStack.clear()
+                backStack.add(NavRoutes.Camera)
             }
 
             fun closeGallery() {
@@ -140,10 +160,12 @@ fun MainScreen(
             }
 
             val saveableStateHolder = rememberSaveableStateHolder()
-            val entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator<NavKey>(saveableStateHolder),
-//        rememberViewModelStoreNavEntryDecorator<NavKey>()
-            )
+            val savedStateDecorator = rememberSaveableStateHolderNavEntryDecorator<NavKey>(saveableStateHolder)
+            val entryDecorators = if (backStack.firstOrNull() == NavRoutes.Welcome) {
+                listOf(savedStateDecorator, rememberViewModelStoreNavEntryDecorator<NavKey>())
+            } else {
+                listOf(savedStateDecorator)
+            }
 
             val navEntryProvider = entryProvider<NavKey> {
                 entry<NavRoutes.NoInternetConnection> {
@@ -155,84 +177,27 @@ fun MainScreen(
                     )
                 }
 
-                // Экраны регистрации
+                entry<NavRoutes.Welcome> {
+                    WelcomeScreen(
+                        onRegister = { openAuthForm(NavRoutes.Welcome, NavRoutes.RegistrationLogin) },
+                        onLogin = { openAuthForm(NavRoutes.Welcome, NavRoutes.AuthorizationLogin) },
+                    )
+                }
+
                 entry<NavRoutes.RegistrationLogin> {
-                    CreateAccountRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.RegistrationCode)
-                        },
-                        onSubButtonClick = {
-                            openOverlay(NavRoutes.AuthorizationLogin)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
+                    RegistrationFlow(
+                        onExit = ::closeOverlay,
+                        onLogin = { openAuthForm(NavRoutes.RegistrationLogin, NavRoutes.AuthorizationLogin) },
+                        onAuthenticated = ::openCameraAfterSignIn,
+                        onVkAuth = { appStartViewModel.onForeignIdAuth(LoginType.VKID) },
                     )
                 }
 
-                entry<NavRoutes.RegistrationCode> {
-                    InsertCodeRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.RegistrationPassword)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.RegistrationPassword> {
-                    CreatePasswordRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                            closeAllUntilUpperElement()
-                        }
-                    )
-                }
-
-                // Экраны входа
                 entry<NavRoutes.AuthorizationLogin> {
-                    AuthorizationAccountRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.AuthorizationPassword)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.AuthorizationPassword> {
-                    AuthorizationPasswordRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                            closeAllUntilUpperElement()
-                        },
-                        onPasswordRecoveryClick = {
-                            openOverlay(NavRoutes.AuthorizationCode)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.AuthorizationCode> {
-                    PasswordRecoveryRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
+                    SignInFlow(
+                        onExit = ::closeOverlay,
+                        onAuthenticated = ::openCameraAfterSignIn,
+                        onVkAuth = { appStartViewModel.onForeignIdAuth(LoginType.VKID) },
                     )
                 }
 
@@ -384,9 +349,9 @@ fun MainScreen(
                             openOverlay(NavRoutes.Premium)
                         },
                         onLogoutClick = {
-                            appStartViewModel.endSession()
+                            appStartViewModel.logout()
                             backStack.clear()
-                            setBase(NavRoutes.RegistrationLogin)
+                            setBase(NavRoutes.Welcome)
                         },
                         onDeleteAccountClick = {
                             openOverlay(NavRoutes.DeleteAccountCheckCode)
@@ -536,7 +501,7 @@ fun MainScreen(
                             toRemove.forEach { backStack.remove(it) }
                             appStartViewModel.endSession()
                             backStack.clear()
-                            setBase(NavRoutes.RegistrationLogin)
+                            setBase(NavRoutes.Welcome)
                         }
                     )
                 }

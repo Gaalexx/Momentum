@@ -42,6 +42,9 @@ NavRoutes : NavKey {
     @Serializable
     data object DeleteAccountConfirmation : NavRoutes()
 
+    @Serializable
+    data object Welcome : NavRoutes()
+
     //Экраны регистрации
     @Serializable
     data object RegistrationLogin : NavRoutes()

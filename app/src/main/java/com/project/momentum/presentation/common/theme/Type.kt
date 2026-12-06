@@ -105,3 +105,25 @@ val AppTypography = Typography(
     // Для User_name
     headlineSmall = AppTextStyles.UserName
 )
+
+private fun sansStyle(weight: FontWeight, size: Int, lineHeight: Int) = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = 0.sp,
+)
+
+internal val GraphiteTypography = AppTypography.copy(
+    displaySmall = sansStyle(FontWeight.Bold, 42, 50),
+    headlineLarge = sansStyle(FontWeight.Bold, 32, 38),
+    headlineMedium = sansStyle(FontWeight.Medium, 26, 32),
+    headlineSmall = sansStyle(FontWeight.Medium, 21, 33),
+    titleLarge = sansStyle(FontWeight.Bold, 20, 26),
+    bodyLarge = sansStyle(FontWeight.Normal, 19, 30),
+    bodyMedium = sansStyle(FontWeight.Normal, 16, 22),
+    bodySmall = sansStyle(FontWeight.Normal, 14, 20),
+    labelLarge = sansStyle(FontWeight.Medium, 16, 24),
+    labelMedium = sansStyle(FontWeight.Medium, 15, 20),
+    labelSmall = sansStyle(FontWeight.Medium, 14, 19),
+)

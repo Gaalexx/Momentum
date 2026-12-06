@@ -3,6 +3,7 @@ package com.project.momentum.presentation.common.theme
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -11,7 +12,9 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 enum class MomentumThemeVariant {
     Momentum,
@@ -146,5 +149,34 @@ fun MomentumTheme(
             typography = AppTypography,
             content = content
         )
+    }
+}
+
+@Composable
+internal fun MomentumGraphiteTheme(content: @Composable () -> Unit) {
+    val inherited = LocalMomentumColours.current
+    val colours = if (inherited == MomentumColourDefaults.Static) MomentumColourDefaults.Graphite else inherited
+    val base = if (colours == MomentumColourDefaults.Graphite) MomentumDarkColorScheme else MaterialTheme.colorScheme
+    val scheme = remember(base, colours) {
+        base.copy(
+            primary = colours.mainBrandBlue,
+            secondary = colours.mainBackGray,
+            onSecondary = colours.white,
+            background = colours.black,
+            onBackground = colours.white,
+            surface = colours.black,
+            onSurface = colours.white,
+            surfaceVariant = colours.mainBackGray,
+            onSurfaceVariant = colours.supportingText,
+            outline = colours.supportingSubText,
+            error = colours.errorRed,
+        )
+    }
+    val shapes = MaterialTheme.shapes.copy(
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(17.dp),
+    )
+    CompositionLocalProvider(LocalMomentumColours provides colours) {
+        MaterialTheme(colorScheme = scheme, typography = GraphiteTypography, shapes = shapes, content = content)
     }
 }

@@ -98,7 +98,6 @@
     <string name="button_send_code_again">Отправить код повторно</string>
     <string name="button_use_phone_number">Использовать номер телефона</string>
     <string name="button_use_email">Использовать почту</string>
-    <string name="insert_password">Введите пароль</string>
     <string name="insert_code_email">Введите код с почты</string>
     <string name="insert_email">Введите почту</string>
     <string name="insert_phone_number">Введите номер телефона</string>
@@ -106,7 +105,7 @@
     <string name="placeholder_email">email@gmail.com</string>
     <string name="placeholder_phone_number">+X (XXX) XXX XXXX</string>
     <string name="placeholder_password">Пароль</string>
-    <string name="placeholder_password_repetition">Повторите пароль</string>
+    <string name="placeholder_password_repetition">Подтверждение пароля</string>
 
     <!-- Authorization -->
     <string name="label_authorization">Вход</string>
@@ -121,19 +120,19 @@
     <string name="error_text_email_already_exists_in_db">Пользователь с такой почтой уже существует</string>
     <string name="error_text_email_not_exists">Такой почты не существует</string>
     <string name="error_text_email_not_exists_in_db">Пользователь с такой почтой не зарегистрирован</string>
-    <string name="error_text_email_empty">Введите почту :3</string>
+    <string name="error_text_email_empty">Нужен адрес электронной почты.</string>
     <string name="error_text_phone_already_exists_in_db">Пользователь с таким номером телефона уже существует</string>
     <string name="error_text_phone_not_exists">Такого номера телефона не существует</string>
     <string name="error_text_phone_not_exists_in_db">Пользователь с таким номером телефона не зарегистрирован</string>
-    <string name="error_text_phone_empty">Введите номер телефона :3</string>
-    <string name="error_text_password_empty">Заполните поле :3</string>
-    <string name="error_text_password_too_short">Пароль должен содержать неменее 8 символов</string>
+    <string name="error_text_phone_empty">Нужен номер телефона.</string>
+    <string name="error_text_password_empty">Пароль обязателен.</string>
+    <string name="error_text_password_too_short">Минимальная длина пароля — 8 символов.</string>
     <string name="error_text_password_no_digits">Пароль должен содержать хотя бы одну цифру</string>
     <string name="error_text_password_no_lowercase_letters">Пароль должен содержать хотя бы одну строчную букву</string>
     <string name="error_text_password_no_uppercase_letters">Пароль должен содержать хотя бы одну заглавную букву</string>
     <string name="error_text_password_not_match">Пароли не совпадают</string>
     <string name="error_text_password_invalid">Неверный пароль</string>
-    <string name="error_text_code_empty">ВВедите код подтверждения :3</string>
+    <string name="error_text_code_empty">Нужен код подтверждения.</string>
     <string name="error_text_code_invalid">Неверный код подтверждения</string>
 
     <!-- Editing errors-->

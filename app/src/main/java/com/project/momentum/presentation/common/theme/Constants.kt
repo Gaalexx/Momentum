@@ -43,6 +43,15 @@ object MomentumColourDefaults {
         accountLogoTint = Color(0xFFEDEEF2).copy(alpha = 0.7f)
     )
 
+    val Graphite = Static.copy(
+        black = Color(0xFF15171C),
+        white = Color(0xFFF8F9FB),
+        mainBackGray = Color(0xFF272A32),
+        supportingText = Color(0xFFB8BEC9),
+        supportingSubText = Color(0xFF393D47),
+        errorRed = Color(0xFFFF858A),
+    )
+
     fun fromColorScheme(colorScheme: ColorScheme): MomentumColours =
         MomentumColours(
             black = colorScheme.background,

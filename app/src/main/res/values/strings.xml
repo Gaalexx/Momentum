@@ -98,7 +98,6 @@
     <string name="button_send_code_again">Send code again</string>
     <string name="button_use_phone_number">Use phone number</string>
     <string name="button_use_email">Use email</string>
-    <string name="insert_password">Enter password</string>
     <string name="insert_code_email">Enter the code from email</string>
     <string name="insert_email">Enter email</string>
     <string name="insert_phone_number">Enter phone number</string>
@@ -106,7 +105,7 @@
     <string name="placeholder_email">email@gmail.com</string>
     <string name="placeholder_phone_number">+X (XXX) XXX XXXX</string>
     <string name="placeholder_password">Password</string>
-    <string name="placeholder_password_repetition">Repeat password</string>
+    <string name="placeholder_password_repetition">Confirm password</string>
 
     <!-- Authorization -->
     <string name="label_authorization">Log in</string>
@@ -121,19 +120,19 @@
     <string name="error_text_email_already_exists_in_db">A user with this email already exists</string>
     <string name="error_text_email_not_exists">This email does not exist</string>
     <string name="error_text_email_not_exists_in_db">A user with this email is not registered</string>
-    <string name="error_text_email_empty">Enter your email :3</string>
+    <string name="error_text_email_empty">An email address is required.</string>
     <string name="error_text_phone_already_exists_in_db">A user with this phone number already exists</string>
     <string name="error_text_phone_not_exists">This phone number does not exist</string>
     <string name="error_text_phone_not_exists_in_db">A user with this phone number is not registered</string>
-    <string name="error_text_phone_empty">Enter your phone number :3</string>
-    <string name="error_text_password_empty">Fill in the field :3</string>
+    <string name="error_text_phone_empty">A phone number is required.</string>
+    <string name="error_text_password_empty">A password is required.</string>
     <string name="error_text_password_too_short">Password must contain at least 8 characters</string>
     <string name="error_text_password_no_digits">Password must contain at least one digit</string>
     <string name="error_text_password_no_lowercase_letters">Password must contain at least one lowercase letter</string>
     <string name="error_text_password_no_uppercase_letters">Password must contain at least one uppercase letter</string>
     <string name="error_text_password_not_match">Passwords do not match</string>
     <string name="error_text_password_invalid">Invalid password</string>
-    <string name="error_text_code_empty">Enter the confirmation code :3</string>
+    <string name="error_text_code_empty">A confirmation code is required.</string>
     <string name="error_text_code_invalid">Invalid confirmation code</string>
 
     <!-- Editing errors-->
