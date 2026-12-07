@@ -158,23 +158,17 @@ internal fun AuthCodeInput(
                                 .then(outline),
                             contentAlignment = Alignment.Center,
                         ) {
-                            when {
-                                digit != null -> Text(
+                            if (digit != null) {
+                                Text(
                                     digit.toString(),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.headlineMedium,
                                 )
-
-                                active -> Spacer(
+                            } else if (active) {
+                                Spacer(
                                     Modifier
                                         .size(2.dp, 23.dp)
                                         .background(MaterialTheme.colorScheme.primary)
-                                )
-
-                                else -> Spacer(
-                                    Modifier
-                                        .size(6.dp, 2.dp)
-                                        .background(MaterialTheme.colorScheme.onSurfaceVariant)
                                 )
                             }
                         }
