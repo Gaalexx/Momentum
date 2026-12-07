@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,11 +24,11 @@ import com.project.momentum.R
 import com.project.momentum.presentation.settings.viewmodel.DeleteEvent
 import com.project.momentum.presentation.common.assets.ButtonForDelete
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Preview(showBackground = true)
 @Composable
-fun DeleteAccountConfirmationScreenPreview() {
+fun DeleteAccountConfirmationScreenPreview() = MomentumTheme {
     TemplateDeleteAccountConfirmation(
         onEvent = {}
     )
@@ -40,14 +41,14 @@ fun TemplateDeleteAccountConfirmation(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ConstColours.BLACK.copy(alpha = 0.6f)),
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center
     )
     {
         Column(
             modifier = Modifier
                 .background(
-                    ConstColours.WHITE,
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(dimensionResource(R.dimen.medium_padding))
                 )
                 .padding(dimensionResource(R.dimen.delete_account_stroke))
@@ -57,7 +58,7 @@ fun TemplateDeleteAccountConfirmation(
             Text(
                 text = stringResource(R.string.label_delete_account_confirmation),
                 style = AppTextStyles.Headlines,
-                color = ConstColours.BLACK,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
 
@@ -69,13 +70,13 @@ fun TemplateDeleteAccountConfirmation(
                 ButtonForDelete(
                     onClick = { onEvent(DeleteEvent.onConfirmDelete) },
                     text = stringResource(R.string.button_delete_account_yes),
-                    color = ConstColours.ERROR_RED,
+                    color = MaterialTheme.colorScheme.error,
                 )
                 Spacer(modifier = Modifier.weight(2f))
                 ButtonForDelete(
                     onClick = { onEvent(DeleteEvent.onCancelDelete) },
                     text = stringResource(R.string.button_delete_account_no),
-                    color = ConstColours.BLACK,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.weight(1f))
             }

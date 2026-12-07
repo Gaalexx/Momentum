@@ -1,7 +1,5 @@
 package com.project.momentum.presentation.common.theme
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -9,121 +7,94 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
+import com.project.momentum.R
 
 enum class MomentumThemeVariant {
     Momentum,
     AndroidSettings
 }
 
-private val MomentumStaticColours = MomentumColourDefaults.Static
-
-private val MomentumDarkColorScheme = darkColorScheme(
-    primary = MomentumStaticColours.mainBrandBlue,
-    onPrimary = MomentumStaticColours.white,
-    primaryContainer = MomentumStaticColours.mainBrandBlueAlpha40,
-    onPrimaryContainer = MomentumStaticColours.white,
-    secondary = MomentumStaticColours.mainBackGray,
-    onSecondary = MomentumStaticColours.white,
-    secondaryContainer = MomentumStaticColours.mainGlassGrayAlpha62,
-    onSecondaryContainer = MomentumStaticColours.white,
-    tertiary = MomentumStaticColours.gold,
-    onTertiary = MomentumStaticColours.black,
-    error = MomentumStaticColours.errorRed,
-    onError = MomentumStaticColours.white,
-    background = MomentumStaticColours.black,
-    onBackground = MomentumStaticColours.white,
-    surface = MomentumStaticColours.black,
-    onSurface = MomentumStaticColours.white,
-    surfaceVariant = MomentumStaticColours.mainBackGray,
-    onSurfaceVariant = MomentumStaticColours.supportingText,
-    outline = MomentumStaticColours.supportingSubText,
-    inverseSurface = MomentumStaticColours.white,
-    inverseOnSurface = MomentumStaticColours.black,
-    inversePrimary = MomentumStaticColours.mainBrandBlue,
-    scrim = MomentumStaticColours.black
-)
-
-private val MomentumLightColorScheme = lightColorScheme(
-    primary = MomentumStaticColours.mainBrandBlue,
-    onPrimary = MomentumStaticColours.white,
-    primaryContainer = MomentumStaticColours.mainBrandBlue.copy(alpha = 0.12f),
-    onPrimaryContainer = MomentumStaticColours.mainBrandBlue,
-    secondary = MomentumStaticColours.mainBackGray,
-    onSecondary = MomentumStaticColours.white,
-    secondaryContainer = MomentumStaticColours.accountLogoTint,
-    onSecondaryContainer = MomentumStaticColours.black,
-    tertiary = MomentumStaticColours.gold,
-    onTertiary = MomentumStaticColours.black,
-    error = MomentumStaticColours.errorRed,
-    onError = MomentumStaticColours.white,
-    background = MomentumStaticColours.white,
-    onBackground = MomentumStaticColours.black,
-    surface = MomentumStaticColours.white,
-    onSurface = MomentumStaticColours.black,
-    surfaceVariant = MomentumStaticColours.accountLogoTint,
-    onSurfaceVariant = MomentumStaticColours.supportingSubText,
-    outline = MomentumStaticColours.supportingText,
-    inverseSurface = MomentumStaticColours.black,
-    inverseOnSurface = MomentumStaticColours.white,
-    inversePrimary = MomentumStaticColours.mainBrandBlue,
-    scrim = MomentumStaticColours.black
-)
-
-private fun momentumColorScheme(darkTheme: Boolean): ColorScheme =
-    if (darkTheme) MomentumDarkColorScheme else MomentumLightColorScheme
-
-@RequiresApi(Build.VERSION_CODES.S)
 @Composable
-private fun androidSettingsColorScheme(darkTheme: Boolean): ColorScheme {
-    val context = LocalContext.current
-    return if (darkTheme) {
-        dynamicDarkColorScheme(context)
-    } else {
-        dynamicLightColorScheme(context)
+private fun cobaltColorScheme(): ColorScheme {
+    val cobalt = colorResource(R.color.momentum_brand_blue)
+    val canvas = colorResource(R.color.momentum_background)
+    val panel = colorResource(R.color.momentum_panel)
+    return remember(cobalt, canvas, panel) {
+        val raised = Color(0xFF30343E)
+        val text = Color(0xFFF8F9FB)
+        val muted = Color(0xFFB8BEC9)
+        val blueContainer = Color(0xFF213577)
+        val paleBlue = Color(0xFFDBE2FF)
+        val blueInk = Color(0xFF081742)
+        val gold = Color(0xFFFFAE00)
+        val amberContainer = Color(0xFF503600)
+        val paleGold = Color(0xFFFFDFA3)
+        val darkAmber = Color(0xFF281900)
+        val errorContainer = Color(0xFF552126)
+        darkColorScheme(
+            primary = cobalt,
+            onPrimary = Color.White,
+            primaryContainer = blueContainer,
+            onPrimaryContainer = paleBlue,
+            inversePrimary = Color(0xFF294BC6),
+            secondary = panel,
+            onSecondary = text,
+            secondaryContainer = raised,
+            onSecondaryContainer = text,
+            tertiary = gold,
+            onTertiary = darkAmber,
+            tertiaryContainer = amberContainer,
+            onTertiaryContainer = paleGold,
+            background = canvas,
+            onBackground = text,
+            surface = canvas,
+            onSurface = text,
+            surfaceVariant = panel,
+            onSurfaceVariant = muted,
+            inverseSurface = text,
+            inverseOnSurface = canvas,
+            error = Color(0xFFFF858A),
+            onError = Color(0xFF3C080E),
+            errorContainer = errorContainer,
+            onErrorContainer = Color(0xFFFFDADD),
+            outline = Color(0xFF393D47),
+            outlineVariant = Color(0xFF333640),
+            scrim = Color.Black,
+            surfaceDim = canvas,
+            surfaceBright = Color(0xFF3A3E48),
+            surfaceContainerLowest = Color(0xFF101216),
+            surfaceContainerLow = Color(0xFF1B1E24),
+            surfaceContainer = Color(0xFF22252D),
+            surfaceContainerHigh = panel,
+            surfaceContainerHighest = raised,
+            primaryFixed = paleBlue,
+            primaryFixedDim = Color(0xFFB3C4FF),
+            onPrimaryFixed = blueInk,
+            onPrimaryFixedVariant = blueContainer,
+            secondaryFixed = Color(0xFFDFE2EA),
+            secondaryFixedDim = muted,
+            onSecondaryFixed = canvas,
+            onSecondaryFixedVariant = raised,
+            tertiaryFixed = paleGold,
+            tertiaryFixedDim = gold,
+            onTertiaryFixed = darkAmber,
+            onTertiaryFixedVariant = amberContainer,
+        )
     }
 }
-
-@Composable
-private fun resolveMomentumColorScheme(
-    darkTheme: Boolean,
-    dynamicColor: Boolean,
-    themeVariant: MomentumThemeVariant
-): ColorScheme = when {
-    (dynamicColor || themeVariant == MomentumThemeVariant.AndroidSettings) &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> androidSettingsColorScheme(darkTheme)
-
-    else -> momentumColorScheme(darkTheme)
-}
-
-private fun ColorScheme.toConstColours(
-    dynamicColor: Boolean,
-    themeVariant: MomentumThemeVariant
-): MomentumColours =
-    if (
-        (dynamicColor || themeVariant == MomentumThemeVariant.AndroidSettings) &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    ) {
-        MomentumColourDefaults.fromColorScheme(this)
-    } else {
-        MomentumColourDefaults.Static
-    }
 
 @Composable
 fun MomentumAndroidSettingsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    MomentumTheme(
-        darkTheme = darkTheme,
-        themeVariant = MomentumThemeVariant.AndroidSettings,
-        content = content
-    )
+    MomentumTheme(darkTheme = darkTheme, themeVariant = MomentumThemeVariant.AndroidSettings, content = content)
 }
 
 @Composable
@@ -131,52 +102,25 @@ fun MomentumTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     themeVariant: MomentumThemeVariant = MomentumThemeVariant.Momentum,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = resolveMomentumColorScheme(
-        darkTheme = darkTheme,
-        dynamicColor = dynamicColor,
-        themeVariant = themeVariant
-    )
-    val colours = colorScheme.toConstColours(
-        dynamicColor = dynamicColor,
-        themeVariant = themeVariant
-    )
-
-    CompositionLocalProvider(LocalMomentumColours provides colours) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = AppTypography,
-            content = content
-        )
+    val scheme = if (dynamicColor || themeVariant == MomentumThemeVariant.AndroidSettings) {
+        val context = LocalContext.current
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+        cobaltColorScheme()
     }
+    MaterialTheme(colorScheme = scheme, typography = AppTypography, content = content)
 }
 
 @Composable
-internal fun MomentumGraphiteTheme(content: @Composable () -> Unit) {
-    val inherited = LocalMomentumColours.current
-    val colours = if (inherited == MomentumColourDefaults.Static) MomentumColourDefaults.Graphite else inherited
-    val base = if (colours == MomentumColourDefaults.Graphite) MomentumDarkColorScheme else MaterialTheme.colorScheme
-    val scheme = remember(base, colours) {
-        base.copy(
-            primary = colours.mainBrandBlue,
-            secondary = colours.mainBackGray,
-            onSecondary = colours.white,
-            background = colours.black,
-            onBackground = colours.white,
-            surface = colours.black,
-            onSurface = colours.white,
-            surfaceVariant = colours.mainBackGray,
-            onSurfaceVariant = colours.supportingText,
-            outline = colours.supportingSubText,
-            error = colours.errorRed,
-        )
-    }
-    val shapes = MaterialTheme.shapes.copy(
-        medium = RoundedCornerShape(14.dp),
-        large = RoundedCornerShape(17.dp),
+internal fun AuthScreenStyle(content: @Composable () -> Unit) {
+    MaterialTheme(
+        typography = AuthTypography,
+        shapes = MaterialTheme.shapes.copy(
+            medium = RoundedCornerShape(14.dp),
+            large = RoundedCornerShape(17.dp),
+        ),
+        content = content,
     )
-    CompositionLocalProvider(LocalMomentumColours provides colours) {
-        MaterialTheme(colorScheme = scheme, typography = GraphiteTypography, shapes = shapes, content = content)
-    }
 }

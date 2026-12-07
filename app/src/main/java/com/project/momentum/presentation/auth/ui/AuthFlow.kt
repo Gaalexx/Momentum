@@ -1,17 +1,12 @@
 package com.project.momentum.presentation.auth.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.project.momentum.domain.auth.model.LoginType
@@ -20,7 +15,6 @@ import com.project.momentum.presentation.auth.models.LoginStep
 import com.project.momentum.presentation.auth.viewmodel.AuthorizationViewModel
 import com.project.momentum.presentation.auth.viewmodel.LoginViewModel
 import com.project.momentum.presentation.auth.viewmodel.RegistrationViewModel
-import com.project.momentum.presentation.common.theme.ConstColours
 
 @Composable
 internal fun RegistrationFlow(
@@ -142,22 +136,4 @@ private fun LoginViewModel.returnToPreviousForm() {
     if (!state.value.canGoBack) validateCurrentStep()
     previousStep()
     if (state.value.currentStep == LoginStep.PASSWORD_RECOVERY) previousStep()
-}
-
-@Composable
-internal fun AuthSystemBars() {
-    val window = LocalActivity.current?.window ?: return
-    val view = LocalView.current
-    val lightBackground = ConstColours.BLACK.luminance() > 0.5f
-    DisposableEffect(window, view, lightBackground) {
-        val bars = WindowCompat.getInsetsController(window, view)
-        val wasLightStatus = bars.isAppearanceLightStatusBars
-        val wasLightNavigation = bars.isAppearanceLightNavigationBars
-        bars.isAppearanceLightStatusBars = lightBackground
-        bars.isAppearanceLightNavigationBars = lightBackground
-        onDispose {
-            bars.isAppearanceLightStatusBars = wasLightStatus
-            bars.isAppearanceLightNavigationBars = wasLightNavigation
-        }
-    }
 }

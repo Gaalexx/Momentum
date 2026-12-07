@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.project.momentum.presentation.auth.models.LoginState
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun CreateAccountScreen(
@@ -30,5 +31,7 @@ fun CreateAccountScreen(
 @Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
 @Composable
 private fun CreateAccountScreenPreview() {
-    CreateAccountScreen(LoginState(), {}, {}, {}, {}, {})
+    MomentumTheme {
+        CreateAccountScreen(LoginState(), {}, {}, {}, {}, {})
+    }
 }

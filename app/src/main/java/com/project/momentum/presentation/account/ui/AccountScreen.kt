@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -62,7 +62,6 @@ import com.project.momentum.presentation.common.assets.DialogInfo
 import com.project.momentum.presentation.common.assets.EditCircleButton
 import com.project.momentum.presentation.common.assets.S3PhotoGrid
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 
@@ -191,10 +190,7 @@ fun AccountScreen(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val bg = ConstColours.BLACK
-    val chrome2 = ConstColours.MAIN_BACK_GRAY
-    val iconTint = Color(0xFFEDEEF2) // TODO: fa fa fa what a faaa
-    val textColor = ConstColours.WHITE
+    val colors = MaterialTheme.colorScheme
     val context: Context = LocalContext.current
 
 
@@ -247,7 +243,7 @@ fun AccountScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(bg)
+            .background(colors.surface)
             .windowInsetsPadding(WindowInsets.systemBars),
         horizontalAlignment = Alignment.Start
     ) {
@@ -279,14 +275,14 @@ fun AccountScreen(
                 modifier = avatarModifier
                     .size(120.dp)
                     .clip(CircleShape)
-                    .background(chrome2)
-                    .border(2.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
+                    .background(colors.surfaceVariant)
+                    .border(2.dp, colors.primary, CircleShape)
             ) {
                 if (uiInfoState.profilePhotoURL == null) {
                     Icon(
                         imageVector = Icons.Outlined.AccountCircle,
                         contentDescription = stringResource(R.string.account_avatar),
-                        tint = iconTint.copy(alpha = 0.7f),
+                        tint = colors.onSurfaceVariant,
                         modifier = Modifier
                             .size(80.dp)
                             .align(Alignment.Center)
@@ -309,7 +305,7 @@ fun AccountScreen(
                 text = uiInfoState.name,
                 style = AppTextStyles.MainText.copy(
                     fontWeight = FontWeight.Bold,
-                    color = textColor
+                    color = colors.onSurface
                 ),
                 modifier = nameModifier
             )
@@ -322,12 +318,12 @@ fun AccountScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(chrome2.copy(alpha = 0.3f)),
+                .background(colors.surfaceContainerLow),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = stringResource(R.string.account_my_publications),
-                color = textColor,
+                color = colors.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(16.dp)
@@ -351,7 +347,7 @@ fun AccountScreen(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@Preview(showBackground = true)
 @Composable
 private fun AccountScreenPreview() {
     MomentumTheme {

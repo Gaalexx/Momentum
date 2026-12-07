@@ -42,7 +42,7 @@ import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.FormButton
 import com.project.momentum.presentation.common.assets.FormButtonStyle
 import com.project.momentum.presentation.common.assets.SubButton
-import com.project.momentum.presentation.common.theme.MomentumGraphiteTheme
+import com.project.momentum.presentation.common.theme.AuthScreenStyle
 
 @Composable
 internal fun AuthFormLayout(
@@ -50,7 +50,7 @@ internal fun AuthFormLayout(
     modifier: Modifier = Modifier,
     registrationStep: Int? = null,
     content: @Composable (spacingScale: Float) -> Unit,
-) = MomentumGraphiteTheme {
+) = AuthScreenStyle {
     BoxWithConstraints(
         modifier
             .fillMaxSize()

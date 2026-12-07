@@ -23,15 +23,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 
 @Composable
 fun AppButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = ConstColours.MAIN_BRAND_BLUE,
-    contentColor: Color = ConstColours.WHITE,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     textStyle: TextStyle = AppTextStyles.ButtonText,
     enabled: Boolean = true,
     loadingLabel: String? = null,

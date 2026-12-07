@@ -9,12 +9,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.HideImage
 import androidx.compose.material.icons.outlined.RemoveRedEye
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.DialogEventButton
-import com.project.momentum.presentation.common.theme.ConstColours
 
 @Composable
 fun PostDialogContent(
@@ -25,7 +25,7 @@ fun PostDialogContent(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .width(IntrinsicSize.Max),
     ) {
         DialogEventButton(
@@ -38,7 +38,7 @@ fun PostDialogContent(
                 text = R.string.button_delete_post,
                 icon = Icons.Outlined.Delete,
                 onClick = onDeletePost,
-                textColor = ConstColours.DELETE
+                textColor = MaterialTheme.colorScheme.error
             )
         }
     }
@@ -51,7 +51,7 @@ fun ShowDialogContent(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .width(IntrinsicSize.Max),
     ) {
         DialogEventButton(

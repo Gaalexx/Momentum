@@ -19,8 +19,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,7 +37,7 @@ import com.project.momentum.R
 import com.project.momentum.domain.friends.model.FriendRequest
 import com.project.momentum.presentation.friends.viewmodel.FriendsScreenEvent
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun FriendRequestCard(
@@ -50,7 +51,7 @@ fun FriendRequestCard(
             .width(widthDp)
             .height(heightDp)
             .clip(RoundedCornerShape(15.dp))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
             modifier = Modifier
@@ -62,14 +63,14 @@ fun FriendRequestCard(
                     .fillMaxHeight(0.9f)
                     .aspectRatio(1.0f)
                     .clip(CircleShape)
-                    .border(2.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                     .align(Alignment.CenterVertically)
             ) {
                 if (request.avatarUrl.isNullOrBlank()) {
                     Icon(
                         imageVector = Icons.Outlined.AccountCircle,
                         contentDescription = stringResource(R.string.account_avatar),
-                        tint = ConstColours.ACCOUNT_LOGO_TINT,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .fillMaxSize()
                             .align(Alignment.Center)
@@ -98,7 +99,7 @@ fun FriendRequestCard(
                 ) {
                     Text(
                         text = request.userName,
-                        color = ConstColours.WHITE,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = AppTextStyles.SupportingText
                     )
                 }
@@ -117,17 +118,10 @@ fun FriendRequestCard(
                             modifier = Modifier
                                 .fillMaxWidth(0.9f)
                                 .fillMaxHeight(0.85f),
-                            colors = ButtonColors(
-                                containerColor = ConstColours.MAIN_BRAND_BLUE,
-                                contentColor = ConstColours.WHITE,
-                                disabledContentColor = ConstColours.MAIN_BRAND_BLUE_ALPHA40,
-                                disabledContainerColor = ConstColours.WHITE
-                            )
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = ConstColours.WHITE
+                                contentDescription = null
                             )
                         }
                     }
@@ -142,17 +136,14 @@ fun FriendRequestCard(
                             modifier = Modifier
                                 .fillMaxWidth(0.9f)
                                 .fillMaxHeight(0.85f),
-                            colors = ButtonColors(
-                                containerColor = ConstColours.RED,
-                                contentColor = ConstColours.WHITE,
-                                disabledContentColor = ConstColours.MAIN_BRAND_BLUE_ALPHA40,
-                                disabledContainerColor = ConstColours.WHITE
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
                             )
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = null,
-                                tint = ConstColours.WHITE
+                                contentDescription = null
                             )
                         }
 
@@ -167,9 +158,9 @@ fun FriendRequestCard(
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewCard() {
+private fun PreviewCard() = MomentumTheme {
     Box(contentAlignment = Alignment.Center) {
         FriendRequestCard(
             FriendRequest("123", "123", "Preview name"),

@@ -7,29 +7,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,10 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun TemplateAuthorizationScreen(
@@ -59,13 +47,10 @@ fun TemplateAuthorizationScreen(
     isError: Boolean = false,
     errorText: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    continueColors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0,
-        contentColor = ConstColours.WHITE
-    ),
+    continueColors: ButtonColors = ButtonDefaults.buttonColors(),
     continueText: String = stringResource(R.string.button_continue)
 ) {
-    val bg = ConstColours.BLACK
+    val bg = MaterialTheme.colorScheme.surface
 
     TopBarTemplate(
         label = label,
@@ -85,7 +70,7 @@ fun TemplateAuthorizationScreen(
             ) {
                 Text(
                     text = stringResource(title),
-                    color = ConstColours.WHITE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     style = AppTextStyles.Headlines,
                     modifier = Modifier
@@ -96,7 +81,6 @@ fun TemplateAuthorizationScreen(
                 GlassTextField(
                     value = value,
                     onValueChange = onValueChange,
-//                    modifier = Modifier.height(dimensionResource(R.dimen.button_size)),
                     placeholder = placeholder,
                     isError = isError,
                     errorText = errorText,
@@ -137,7 +121,7 @@ fun TemplateAuthorizationScreen(
 
 @Preview(showBackground = true)
 @Composable
-fun TemplateAuthorizationScreenPreview() {
+fun TemplateAuthorizationScreenPreview() = MomentumTheme {
     TemplateAuthorizationScreen(
         value = "input text",
         label = R.string.template_label,

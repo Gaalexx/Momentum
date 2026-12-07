@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -54,7 +55,6 @@ import com.project.momentum.presentation.contentcreation.ui.assets.MyMediaCreati
 import com.project.momentum.presentation.contentcreation.viewmodel.CameraEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.CameraState
 import com.project.momentum.presentation.contentcreation.viewmodel.MediaInputViewModel
-import com.project.momentum.presentation.common.theme.ConstColours
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import java.io.File
@@ -179,7 +179,7 @@ fun MyMediaCreationScreen(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .background(ConstColours.BLACK),
+                .background(MaterialTheme.colorScheme.surface),
         ) {
 
             val controlsModifier: Modifier =

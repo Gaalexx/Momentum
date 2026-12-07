@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,7 +40,6 @@ import com.project.momentum.presentation.posts.reactions.ShowDialogContent
 import com.project.momentum.domain.media.model.MediaType
 import com.project.momentum.presentation.common.custom.gradientpicker.GradientPicker
 import com.project.momentum.presentation.common.custom.shapes.ScallopedShape
-import com.project.momentum.presentation.common.theme.ConstColours
 
 @Composable
 fun PhotoGrid(
@@ -75,7 +75,7 @@ fun PhotoGrid(
                 modifier = Modifier
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(ConstColours.MAIN_BACK_GRAY)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 when (item) {
                     is GridItem.Post -> {
@@ -96,7 +96,7 @@ fun PhotoGrid(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        color = ConstColours.MAIN_BRAND_BLUE,
+                                        color = MaterialTheme.colorScheme.primary,
                                         strokeWidth = 2.dp,
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -113,8 +113,8 @@ fun PhotoGrid(
                             PlusButtonAdaptive(
                                 onClick = onAddPhotoClick,
                                 modifier = Modifier.size(48.dp),
-                                backgroundColor = ConstColours.MAIN_BRAND_BLUE,
-                                iconColor = ConstColours.WHITE
+                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                iconColor = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -162,13 +162,14 @@ fun S3PhotoGrid(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val displayItems = remember(posts, showPlusButton) {
+    val scheme = MaterialTheme.colorScheme
+    val displayItems = remember(posts, showPlusButton, scheme) {
         buildList<S3GridItem> {
             if (showPlusButton) add(S3GridItem.PlusButton)
             posts.forEach { post ->
                 when (post.mediaType) {
                     MediaType.IMAGE -> add(S3GridItem.Post(post))
-                    MediaType.AUDIO -> add(S3GridItem.AudioPost(post, GradientPicker.pick()))
+                    MediaType.AUDIO -> add(S3GridItem.AudioPost(post, GradientPicker.pick(scheme)))
                     MediaType.VIDEO -> add(S3GridItem.VideoPost(post))
                 }
 
@@ -226,7 +227,7 @@ fun S3PhotoGrid(
                         modifier = modifierForGridItem
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ConstColours.MAIN_BACK_GRAY)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                     ) {
                         SubcomposeAsyncImage(
                             model = post.presignedURL,
@@ -252,7 +253,7 @@ fun S3PhotoGrid(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        color = ConstColours.MAIN_BRAND_BLUE,
+                                        color = MaterialTheme.colorScheme.primary,
                                         strokeWidth = 2.dp,
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -286,7 +287,7 @@ fun S3PhotoGrid(
                             modifier = Modifier.fillMaxSize(0.5f),
                             imageVector = Icons.Outlined.PlayArrow,
                             contentDescription = stringResource(R.string.play),
-                            tint = ConstColours.WHITE
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -296,7 +297,7 @@ fun S3PhotoGrid(
                         modifier = modifierForGridItem
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ConstColours.MAIN_BACK_GRAY)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .combinedClickable(
                                 onClick = {
                                     val postIndex = if (showPlusButton) index - 1 else index
@@ -313,7 +314,7 @@ fun S3PhotoGrid(
                             modifier = Modifier.fillMaxSize(0.5f),
                             imageVector = Icons.Outlined.PlayArrow,
                             contentDescription = stringResource(R.string.play),
-                            tint = ConstColours.WHITE
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -324,14 +325,14 @@ fun S3PhotoGrid(
                             .fillMaxSize()
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ConstColours.MAIN_BACK_GRAY),
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
                         PlusButtonAdaptive(
                             onClick = onAddPhotoClick,
                             modifier = Modifier.size(48.dp),
-                            backgroundColor = ConstColours.MAIN_BRAND_BLUE,
-                            iconColor = ConstColours.WHITE
+                            backgroundColor = MaterialTheme.colorScheme.primary,
+                            iconColor = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }

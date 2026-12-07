@@ -26,16 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun TextFieldRegistration(
@@ -47,8 +47,7 @@ fun TextFieldRegistration(
     errorText: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    val white09 = ConstColours.WHITE.copy(alpha = 0.9f)
-    val white08 = ConstColours.WHITE.copy(alpha = 0.8f)
+    val colors = MaterialTheme.colorScheme
 
     OutlinedTextField(
         value = value,
@@ -78,14 +77,14 @@ fun TextFieldRegistration(
         maxLines = 1,
         shape = RoundedCornerShape(dimensionResource(R.dimen.control_corner_radius)),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = ConstColours.BLACK,
-            unfocusedTextColor = ConstColours.BLACK,
-            errorTextColor = ConstColours.ERROR_RED,
-            focusedBorderColor = white09,
-            unfocusedBorderColor = white08,
-            focusedContainerColor = white09,
-            unfocusedContainerColor = white08,
-            errorContainerColor = white09,
+            focusedTextColor = colors.onSurface,
+            unfocusedTextColor = colors.onSurface,
+            errorTextColor = colors.onSurface,
+            focusedBorderColor = colors.primary,
+            unfocusedBorderColor = colors.outline,
+            focusedContainerColor = colors.surfaceVariant,
+            unfocusedContainerColor = colors.surfaceVariant,
+            errorContainerColor = colors.surfaceVariant,
         )
     )
 }
@@ -98,7 +97,7 @@ fun GlassTextField(
     placeholder: String? = null,
     isError: Boolean = false,
     errorText: String? = null,
-    textColor: Color = ConstColours.WHITE,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     AppTextField(
@@ -116,7 +115,7 @@ fun GlassTextField(
                 text = errorText,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 style = AppTextStyles.SupportingText,
-                color = ConstColours.ERROR_RED,
+                color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
             )
         }
@@ -138,7 +137,7 @@ private fun TextFieldAppearance.decoration(textColor: Color, focused: Boolean, i
     return when (this) {
         TextFieldAppearance.Glass -> {
             val shape = RoundedCornerShape(dimensionResource(R.dimen.control_corner_radius))
-            val accent = if (isError) ConstColours.ERROR_RED else textColor
+            val accent = if (isError) MaterialTheme.colorScheme.error else textColor
             FieldDecoration(
                 container = Modifier
                     .background(textColor.copy(alpha = if (focused) 0.16f else 0.10f), shape)
@@ -227,12 +226,11 @@ internal fun AppTextField(
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0x00000000)// 0xFF121212)
+@Preview(showBackground = true)
 @Composable
-fun GlassTextFieldPreview() {
-    
-    Column(Modifier.padding(16.dp)) {
-        Text("Standard Registration:", color = Color.White)
+fun GlassTextFieldPreview() = MomentumTheme {
+    Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
+        Text("Standard Registration:", color = MaterialTheme.colorScheme.onSurface)
         TextFieldRegistration(
             value = "",
             onValueChange = {},
@@ -241,7 +239,7 @@ fun GlassTextFieldPreview() {
 
         Spacer(Modifier.height(24.dp))
 
-        Text("Glass Design (BasicTextField + TextFieldState):", color = Color.White)
+        Text("Glass Design (BasicTextField + TextFieldState):", color = MaterialTheme.colorScheme.onSurface)
         GlassTextField(
             value = "",
             onValueChange = {},

@@ -1,10 +1,10 @@
 package com.project.momentum.presentation.contentcreation.ui.assets
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -20,7 +20,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import com.project.momentum.R
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun LockBubble(
@@ -30,11 +30,11 @@ fun LockBubble(
     val dynamicProperties = rememberLottieDynamicProperties(
         rememberLottieDynamicProperty(
             property = LottieProperty.COLOR,
-            value = ConstColours.WHITE.toArgb(),
+            value = MaterialTheme.colorScheme.onSurface.toArgb(),
             keyPath = arrayOf("**")
         ), rememberLottieDynamicProperty(
             property = LottieProperty.STROKE_COLOR,
-            value = ConstColours.WHITE.toArgb(),
+            value = MaterialTheme.colorScheme.onSurface.toArgb(),
             keyPath = arrayOf("**")
         )
     )
@@ -44,7 +44,7 @@ fun LockBubble(
             .clip(
                 CircleShape
             )
-            .background(color = ConstColours.MAIN_BACK_GRAY), contentAlignment = Alignment.Center
+            .background(color = MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center
     ) {
 
         val composition by rememberLottieComposition(
@@ -61,6 +61,6 @@ fun LockBubble(
 
 @Preview
 @Composable
-private fun LockBubblePreview() {
+private fun LockBubblePreview() = MomentumTheme {
     LockBubble(modifier = Modifier.size(100.dp), { 0.25f })
 }

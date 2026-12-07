@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.AppTextStyles
 import com.project.momentum.presentation.common.theme.MomentumTheme
 import android.content.res.Configuration
@@ -46,6 +45,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -123,8 +123,8 @@ fun FriendsScreen(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val bg = ConstColours.BLACK
-    val textColor = ConstColours.WHITE
+    val bg = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
 
 
     val userFriends = uiState.friends
@@ -223,7 +223,7 @@ fun FriendsScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             CircularProgressIndicator(
-                                color = ConstColours.MAIN_BRAND_BLUE,
+                                color = MaterialTheme.colorScheme.primary,
                                 strokeWidth = 3.dp
                             )
                             Text(
@@ -256,7 +256,7 @@ fun FriendsScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = uiState.friendRequests.size.toString(),
-                                color = ConstColours.MAIN_BRAND_BLUE,
+                                color = MaterialTheme.colorScheme.primary,
                                 style = AppTextStyles.Headlines,
                                 fontWeight = FontWeight.Bold
                             )
@@ -288,7 +288,7 @@ fun FriendsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = userFriends.size.toString(),
-                            color = ConstColours.MAIN_BRAND_BLUE,
+                            color = MaterialTheme.colorScheme.primary,
                             style = AppTextStyles.Headlines,
                             fontWeight = FontWeight.Bold
                         )
@@ -313,13 +313,13 @@ fun FriendsScreen(
                                 )
                                 Text(
                                     text = stringResource(R.string.friends_screen_search_nothing),
-                                    color = ConstColours.SUPPORTING_TEXT,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
                                     text = stringResource(R.string.friends_screen_search_support_mess),
-                                    color = ConstColours.SUPPORTING_SUB_TEXT,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 14.sp,
                                     modifier = Modifier.padding(top = 8.dp)
                                 )
@@ -340,13 +340,13 @@ fun FriendsScreen(
                                 )
                                 Text(
                                     text = stringResource(R.string.friends_screen_no_friends),
-                                    color = ConstColours.SUPPORTING_TEXT,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
                                     text = stringResource(R.string.friends_screen_no_friends_support_mess),
-                                    color = ConstColours.SUPPORTING_SUB_TEXT,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 14.sp,
                                     modifier = Modifier.padding(top = 8.dp)
                                 )
@@ -473,13 +473,13 @@ fun FriendButton(
         modifier = avatarModifier
             .aspectRatio(1.0f)
             .clip(CircleShape)
-            .border(2.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
+            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
     ) {
         if (friend.avatarUrl.isNullOrBlank()) {
             Icon(
                 imageVector = Icons.Outlined.AccountCircle,
                 contentDescription = stringResource(R.string.account_avatar),
-                tint = ConstColours.ACCOUNT_LOGO_TINT,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxSize()
                     .align(Alignment.Center)
@@ -523,7 +523,7 @@ fun FriendItem(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        color = ConstColours.RED,
+                        color = MaterialTheme.colorScheme.error,
                         shape = RoundedCornerShape(15.dp)
                     )
             ) {
@@ -531,7 +531,7 @@ fun FriendItem(
                     imageVector = Icons.Default.Delete,
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.CenterEnd),
-                    tint = ConstColours.WHITE
+                    tint = MaterialTheme.colorScheme.onError
                 )
             }
         },
@@ -551,7 +551,7 @@ fun FriendItem(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(15.dp))
-                .background(ConstColours.MAIN_BACK_GRAY)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(
                     onClick = { onFriendClick(friend) },
                     onLongClick = { onFriendLongTap() }
@@ -576,10 +576,10 @@ fun FriendItem(
                             .align(Alignment.BottomEnd)
                             .size(16.dp)
                             .clip(CircleShape)
-                            .background(ConstColours.MAIN_BRAND_BLUE)
+                            .background(MaterialTheme.colorScheme.primary)
                             .border(
                                 width = 2.dp,
-                                color = ConstColours.BLACK,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = CircleShape
                             )
                     )
@@ -602,13 +602,13 @@ fun FriendItem(
                                     }
                                 ),
                                 text = friend.name,
-                                color = ConstColours.WHITE,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 style = AppTextStyles.MainText
                             )
                             if (friend.description.isNotEmpty()) {
                                 Text(
                                     friend.description,
-                                    color = ConstColours.WHITE,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = AppTextStyles.SupportingText
                                 )
                             }
@@ -626,7 +626,7 @@ fun FriendItem(
                                 }
                             ),
                             text = friend.name,
-                            color = ConstColours.WHITE,
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = AppTextStyles.MainText
                         )
                     }
@@ -637,13 +637,13 @@ fun FriendItem(
                         Text(
                             modifier = Modifier,
                             text = friend.name,
-                            color = ConstColours.WHITE,
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = AppTextStyles.MainText
                         )
                         if (friend.description.isNotEmpty()) {
                             Text(
                                 friend.description,
-                                color = ConstColours.WHITE,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = AppTextStyles.SupportingText
                             )
                         }
@@ -652,7 +652,7 @@ fun FriendItem(
                     Text(
                         modifier = Modifier,
                         text = friend.name,
-                        color = ConstColours.WHITE,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = AppTextStyles.MainText
                     )
                 }
@@ -667,11 +667,10 @@ fun FriendItem(
 
 @Preview(
     name = "Friend Item",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
+    showBackground = true
 )
 @Composable
-fun FriendsScreenPreview() {
+fun FriendsScreenPreview() = MomentumTheme {
     FriendsScreen(
         {},
         {},
@@ -691,8 +690,7 @@ fun FriendsScreenPreview() {
 
 @Preview(
     name = "Friend Item",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
+    showBackground = true
 )
 @Composable
 fun FriendItemPreview() {
@@ -700,7 +698,7 @@ fun FriendItemPreview() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ConstColours.BLACK)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(16.dp)
         ) {
             FriendItem(

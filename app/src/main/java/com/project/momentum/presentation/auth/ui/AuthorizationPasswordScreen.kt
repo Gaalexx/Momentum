@@ -11,6 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.auth.models.LoginState
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun AuthorizationPasswordScreen(
@@ -54,5 +55,7 @@ fun AuthorizationPasswordScreen(
 @Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
 @Composable
 private fun AuthorizationPasswordScreenPreview() {
-    AuthorizationPasswordScreen(LoginState(), {}, {}, {}, {}, {})
+    MomentumTheme {
+        AuthorizationPasswordScreen(LoginState(), {}, {}, {}, {}, {})
+    }
 }

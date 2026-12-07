@@ -1,6 +1,5 @@
 package com.project.momentum.presentation.friends.ui.assets
 
-import android.view.Surface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,17 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Card
 import androidx.compose.material.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PersonRemove
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -34,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,7 +45,7 @@ import com.project.momentum.presentation.common.assets.CancelButtonAdaptive
 import com.project.momentum.presentation.common.assets.ContinueButtonAdaptive
 import com.project.momentum.presentation.common.assets.TextFieldRegistration
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 
 @Composable
@@ -71,12 +69,12 @@ fun SingleChoiceSegmentedButton(
                     count = options.size
                 ),
                 colors = SegmentedButtonDefaults.colors(
-                    activeContentColor = ConstColours.WHITE,
-                    activeContainerColor = ConstColours.MAIN_BRAND_BLUE,
-                    inactiveContainerColor = ConstColours.MAIN_BACK_GRAY,
-                    inactiveContentColor = ConstColours.WHITE,
-                    activeBorderColor = ConstColours.WHITE,
-                    inactiveBorderColor = ConstColours.WHITE
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                    activeBorderColor = MaterialTheme.colorScheme.primary,
+                    inactiveBorderColor = MaterialTheme.colorScheme.outline
                 ),
                 onClick = {
                     onEvent(
@@ -116,7 +114,7 @@ fun AddFriendDialog(
             .fillMaxWidth(0.9f)
             .fillMaxHeight(0.4f)
             .clip(RoundedCornerShape(20.dp))
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
 
         Column(
@@ -132,7 +130,7 @@ fun AddFriendDialog(
             ) {
                 Text(
                     text = stringResource(R.string.friend_search),
-                    color = ConstColours.WHITE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = AppTextStyles.Headlines
                 )
             }
@@ -197,12 +195,6 @@ fun AddFriendDialog(
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
                         .fillMaxHeight(0.8f),
-                    colors = ButtonColors(
-                        containerColor = ConstColours.MAIN_BRAND_BLUE,
-                        contentColor = ConstColours.WHITE,
-                        disabledContentColor = ConstColours.MAIN_BRAND_BLUE_ALPHA40,
-                        disabledContainerColor = ConstColours.WHITE
-                    )
                 ) {
                     Text(
                         text = stringResource(R.string.send_request),
@@ -229,7 +221,7 @@ fun DeleteFriendDialog(
             .fillMaxWidth(0.8f)
             .fillMaxHeight(0.2f),
         shape = RoundedCornerShape(15.dp),
-        color = ConstColours.MAIN_BACK_GRAY
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(
             modifier = Modifier
@@ -250,7 +242,7 @@ fun DeleteFriendDialog(
                         friendToDelete.name
                     ),
                     style = AppTextStyles.SubHeadlines,
-                    color = ConstColours.WHITE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
             }
@@ -267,7 +259,10 @@ fun DeleteFriendDialog(
                         .height(48.dp)
                         .padding(2.dp),
                     onClick = {onAccept()},
-                    backGroundColor = ConstColours.RED,
+                    backGroundColor = MaterialTheme.colorScheme.error,
+                    colors = ButtonDefaults.buttonColors(
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                     text = stringResource(R.string.delete)
                 )
                 CancelButtonAdaptive(
@@ -277,8 +272,8 @@ fun DeleteFriendDialog(
                         .padding(2.dp),
                     onClick = {onDismiss()},
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0,
-                        contentColor = ConstColours.WHITE
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
             }
@@ -286,9 +281,9 @@ fun DeleteFriendDialog(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewPager() {
+private fun PreviewPager() = MomentumTheme {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -305,9 +300,9 @@ private fun PreviewPager() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewDeleteFriendDialog() {
+private fun PreviewDeleteFriendDialog() = MomentumTheme {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center

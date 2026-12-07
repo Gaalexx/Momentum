@@ -17,12 +17,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -32,7 +34,6 @@ import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.ContinueButton
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
@@ -45,7 +46,7 @@ fun NoInternetScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(WindowInsets.systemBars)
     ) {
         Column(
@@ -58,7 +59,7 @@ fun NoInternetScreen(
 
             Surface(
                 shape = RoundedCornerShape(32.dp),
-                color = ConstColours.MAIN_BACK_GRAY,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 tonalElevation = 0.dp,
                 shadowElevation = 8.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -77,7 +78,7 @@ fun NoInternetScreen(
                     Text(
                         text = stringResource(R.string.offline_title),
                         style = AppTextStyles.Headlines,
-                        color = ConstColours.WHITE,
+                        color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
 
@@ -86,7 +87,7 @@ fun NoInternetScreen(
                     Text(
                         text = stringResource(R.string.offline_description),
                         style = AppTextStyles.SupportingText,
-                        color = ConstColours.SUPPORTING_TEXT,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -105,7 +106,7 @@ fun NoInternetScreen(
             Text(
                 text = stringResource(R.string.offline_auto_refresh),
                 style = AppTextStyles.SupportingText,
-                color = ConstColours.SUPPORTING_TEXT,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -138,8 +139,8 @@ private fun OfflineIllustration(
                 .background(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            ConstColours.MAIN_BRAND_BLUE_ALPHA40,
-                            ConstColours.TRANSPARENT_WHITE_ALPHA0
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                            Color.Transparent
                         )
                     ),
                     shape = CircleShape
@@ -149,13 +150,13 @@ private fun OfflineIllustration(
         Icon(
             imageVector = Icons.Outlined.WifiOff,
             contentDescription = null,
-            tint = ConstColours.MAIN_BRAND_BLUE,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(iconSize)
         )
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF181818)
+@Preview(showBackground = true)
 @Composable
 private fun NoInternetScreenPreview() {
     MomentumTheme {

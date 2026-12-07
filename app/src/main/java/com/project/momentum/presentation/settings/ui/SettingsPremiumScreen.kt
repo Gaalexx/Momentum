@@ -21,7 +21,6 @@ import com.project.momentum.presentation.common.assets.BuyButton
 import com.project.momentum.presentation.common.assets.PremiumFeatureItem
 import com.project.momentum.presentation.common.assets.SubscriptionOptionCard
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 data class SubscriptionOption(
@@ -61,7 +60,7 @@ fun SettingsPremiumScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = modifier
             .fillMaxSize()
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(WindowInsets.systemBars)
     ) {
         // Верхняя панель с заголовком
@@ -77,7 +76,7 @@ fun SettingsPremiumScreen(
             Text(
                 text = stringResource(R.string.settings_section_premium),
                 style = AppTextStyles.Headlines,
-                color = ConstColours.GOLD,
+                color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -99,14 +98,14 @@ fun SettingsPremiumScreen(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.MAIN_BRAND_BLUE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(end = 4.dp)
                 )
 
                 Text(
                     text = stringResource(R.string.settings_premium_title),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.GOLD,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.padding(end = 4.dp)
                 )
 
@@ -114,7 +113,7 @@ fun SettingsPremiumScreen(
                 Text(
                     text = stringResource(R.string.settings_premium_description_1),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.WHITE
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Box(
@@ -125,7 +124,7 @@ fun SettingsPremiumScreen(
                 Text(
                     text = stringResource(R.string.settings_premium_description_2),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.WHITE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -166,7 +165,7 @@ fun SettingsPremiumScreen(
                 Text(
                     text = stringResource(R.string.settings_premium_duration),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.WHITE,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(vertical = 24.dp)
                 )
 

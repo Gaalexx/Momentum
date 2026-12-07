@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +35,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -57,7 +57,7 @@ import com.project.momentum.presentation.common.assets.GlassTextField
 import com.project.momentum.presentation.common.assets.TopBarTemplate
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 
 @Composable
@@ -127,7 +127,7 @@ fun EditingAccountScreen(
         Text(
             text = it,
             style = AppTextStyles.Headlines,
-            color = ConstColours.MAIN_BRAND_BLUE,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 
@@ -147,7 +147,7 @@ fun EditingAccountScreen(
         Text(
             text = title,
             style = AppTextStyles.SubHeadlines,
-            color = ConstColours.MAIN_BRAND_BLUE,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(bottom = dimensionResource(R.dimen.small_padding))
         )
@@ -171,7 +171,7 @@ fun EditingAccountScreen(
             onBackClick = onBackClick,
             modifier = modifier
         ) {
-            val iconTint = Color(0xFFEDEEF2) // TODO: fa fa fa what a faaa
+
 
             Column(
                 modifier = Modifier
@@ -187,8 +187,8 @@ fun EditingAccountScreen(
                         modifier = Modifier
                             .size(120.dp)
                             .clip(CircleShape)
-                            .background(ConstColours.MAIN_BACK_GRAY)
-                            .border(2.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                             .clickable(onClick = onProfileClick)
                     ) {
                         if (uiInfoState.fields.profilePhotoURL == null) {
@@ -204,7 +204,7 @@ fun EditingAccountScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.AccountCircle,
                                     contentDescription = stringResource(R.string.account_avatar),
-                                    tint = iconTint.copy(alpha = 0.7f),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(80.dp)
                                         .align(Alignment.Center)
@@ -237,7 +237,7 @@ fun EditingAccountScreen(
                 HorizontalDivider(
                     modifier = Modifier.padding(top = dimensionResource(R.dimen.medium_padding)),
                     thickness = dimensionResource(R.dimen.thickness_divider),
-                    color = ConstColours.WHITE
+                    color = MaterialTheme.colorScheme.outline
                 )
                 Column(
                     modifier = Modifier
@@ -307,7 +307,7 @@ fun EditingAccountScreen(
 
 @Preview
 @Composable
-fun EditingAccountScreenPreview() {
+fun EditingAccountScreenPreview() = MomentumTheme {
     EditingAccountScreen(
         uiInfoState = EditAccountState.Content(EditAccountFields()),
         userData = AccountInfo("login", "email", "phone"),

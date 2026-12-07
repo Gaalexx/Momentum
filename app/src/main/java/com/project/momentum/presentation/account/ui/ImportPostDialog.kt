@@ -1,5 +1,6 @@
 package com.project.momentum.presentation.account.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -16,12 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.project.momentum.R
+import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.common.assets.DialogEventButton
-import com.project.momentum.presentation.common.theme.ConstColours
 
 @Preview
 @Composable
-fun ImportPostDialogPreview() {
+fun ImportPostDialogPreview() = MomentumTheme {
     ImportPostDialog(addButtonActions = AddButtonActions())
 }
 
@@ -33,7 +34,7 @@ fun ImportPostDialog(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .width(IntrinsicSize.Max),
     ) {
         DialogEventButton(

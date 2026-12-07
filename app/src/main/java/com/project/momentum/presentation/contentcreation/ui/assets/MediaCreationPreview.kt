@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +30,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.project.momentum.presentation.contentcreation.models.ContentCreationMode
 import com.project.momentum.presentation.contentcreation.ui.CameraView
 import com.project.momentum.presentation.common.assets.AudioRadialVisualizer
-import com.project.momentum.presentation.common.theme.ConstColours
 
 private val PreviewCardShape = RoundedCornerShape(60.dp)
 private const val RecordingProgressStartShiftFraction = 0.3425f
@@ -53,7 +52,7 @@ private fun CameraInactivePlaceholder(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ConstColours.MAIN_BACK_GRAY),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
     )
 }
 
@@ -82,7 +81,7 @@ internal fun MediaCreationPreviewCard(
                 .heightIn(max = screenHeight * 0.5f)
                 .aspectRatio(1f)
                 .clip(PreviewCardShape)
-                .background(ConstColours.BLACK),
+                .background(MaterialTheme.colorScheme.surface),
         ) {
             RecordingBorderProgress(
                 progress = progress,
@@ -94,7 +93,7 @@ internal fun MediaCreationPreviewCard(
                     .fillMaxWidth(0.95f)
                     .aspectRatio(1f)
                     .clip(PreviewCardShape)
-                    .background(ConstColours.MAIN_BACK_GRAY)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .align(Alignment.Center),
             ) {
                 when (mode) {
@@ -139,7 +138,7 @@ fun RecordingBorderProgress(
     modifier: Modifier = Modifier,
 ) {
     val progressPath = remember { PathMeasure() }
-    val strokeColor = ConstColours.WHITE
+    val strokeColor = MaterialTheme.colorScheme.primary
 
     Canvas(modifier = modifier) {
         val fullPath = Path().apply {
@@ -210,7 +209,7 @@ private fun PermissionPlaceholder(
                 ContentCreationMode.Audio -> Icons.Outlined.Mic
             },
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.35f),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
             modifier = Modifier.size(56.dp),
         )
     }

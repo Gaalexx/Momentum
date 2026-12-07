@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +43,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -92,7 +92,6 @@ import com.project.momentum.presentation.common.assets.DialogInfo
 import com.project.momentum.presentation.common.assets.VideoView
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -111,7 +110,7 @@ fun ProfileLabel(
             .height(height)
 //            .height(100.dp)
             .clip(RoundedCornerShape(60.dp))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(start = 5.dp)
     ) {
         Row(
@@ -127,7 +126,7 @@ fun ProfileLabel(
                     .height(height * 0.9f)
                     .aspectRatio(1f)
                     .clip(CircleShape)
-                    .border(1.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
             ) {
                 if (!imageUrl.isNullOrBlank()) {
                     AsyncImage(
@@ -140,11 +139,10 @@ fun ProfileLabel(
                             .clip(CircleShape)
                     )
                 } else {
-                    val iconTint = Color(0xFFEDEEF2) // TODO ВЫНЕСТИ В ЦВЕТА КОГДА БУДЕТ НЕ В ПАДЛУ
                     Icon(
                         imageVector = Icons.Outlined.AccountCircle,
                         contentDescription = stringResource(R.string.account_avatar),
-                        tint = iconTint.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier
                             .fillMaxSize()
                             .align(Alignment.Center)
@@ -158,7 +156,7 @@ fun ProfileLabel(
 
             Text(
                 text = name,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 overflow = TextOverflow.Ellipsis,
                 style = AppTextStyles.MainText
             )
@@ -181,14 +179,14 @@ fun ReactToPhoto(
             .clip(shape = RoundedCornerShape(25.dp))
             .fillMaxWidth()
             .background(
-                color = ConstColours.MAIN_BACK_GRAY,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(25.dp)
             )
             .padding(vertical = 7.dp, horizontal = 17.dp)
     ) {
         Text(
             stringResource(R.string.label_write_message),
-            color = ConstColours.WHITE,
+            color = MaterialTheme.colorScheme.onSurface,
             style = AppTextStyles.MainText
         )
         Column(
@@ -302,9 +300,9 @@ fun WatchPhotoScreenFull(
     Surface(
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.systemBars)
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
             .fillMaxSize(),
-        color = ConstColours.BLACK
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column {
             CameraTopBar(
@@ -419,8 +417,8 @@ fun WatchPhotoScreen(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val bg = ConstColours.BLACK
-    val iconTint = ConstColours.WHITE
+    val bg = MaterialTheme.colorScheme.surface
+    val iconTint = MaterialTheme.colorScheme.onSurface
     val context = LocalContext.current
     val captionFocusRequester = remember { FocusRequester() }
     val pagerState = rememberPagerState(initialPage = postIndex, pageCount = { posts.size })
@@ -492,7 +490,7 @@ fun WatchPhotoScreen(
                                 .fillMaxWidth(0.95f)
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(60.dp))
-                                .background(ConstColours.MAIN_BACK_GRAY)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable { onShowReactionDialog(post.id) }
                         ) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -546,7 +544,7 @@ fun WatchPhotoScreen(
                                 Icon(
                                     imageVector = Icons.Default.TextFields,
                                     contentDescription = "SpeechToText",
-                                    tint = ConstColours.WHITE,
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(top = 30.dp, end = 30.dp)
@@ -599,7 +597,7 @@ fun WatchPhotoScreen(
                                 Icon(
                                     imageVector = Icons.Default.TextFields,
                                     contentDescription = "SpeechToText",
-                                    tint = ConstColours.WHITE,
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(top = 30.dp, end = 30.dp)
@@ -653,7 +651,7 @@ fun WatchPhotoScreen(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally),
                         text = post.getDate(),
-                        color = ConstColours.WHITE,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = AppTextStyles.SupportingText
                     )
 
@@ -750,8 +748,8 @@ fun WatchPhotoScreen(
                             .height(dimensionResource(R.dimen.sub_button_size)),
                         stringResource(R.string.reply),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = ConstColours.MAIN_BRAND_BLUE,
-                            contentColor = ConstColours.WHITE
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     )
 
@@ -781,7 +779,7 @@ fun WatchPhotoScreen(
                         .align(Alignment.Center)
                         .fillMaxSize(0.8f)
                         .clip(RoundedCornerShape(15.dp))
-                        .background(color = ConstColours.MAIN_BACK_GRAY)
+                        .background(color = MaterialTheme.colorScheme.surfaceVariant)
                         .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -792,14 +790,14 @@ fun WatchPhotoScreen(
                             modifier = Modifier.padding(bottom = 2.dp),
                             text = stringResource(R.string.transcription),
                             textAlign = TextAlign.Center,
-                            color = ConstColours.WHITE
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Box(
                             modifier = Modifier
                                 .clip(
                                     RoundedCornerShape(15.dp)
                                 )
-                                .background(color = ConstColours.BLACK)
+                                .background(color = MaterialTheme.colorScheme.surface)
                                 .padding(4.dp)
                                 .fillMaxSize()
                         ) {
@@ -812,7 +810,7 @@ fun WatchPhotoScreen(
                                         .verticalScroll(state = rememberScrollState()),
                                     text = currentPost?.transcription
                                         ?: stringResource(R.string.transcripting_error),
-                                    color = ConstColours.WHITE
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -824,7 +822,7 @@ fun WatchPhotoScreen(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@Preview(showBackground = true)
 @Composable
 private fun WatchPhotoScreenPreview() {
     MomentumTheme {

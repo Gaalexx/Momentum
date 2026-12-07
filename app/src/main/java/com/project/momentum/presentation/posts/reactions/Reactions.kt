@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +43,6 @@ import coil.compose.AsyncImage
 import com.project.momentum.domain.posts.model.ReactionData
 import com.project.momentum.domain.posts.model.ReactionType
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
@@ -56,14 +56,14 @@ fun ReactionButton(
             .height(size)
             .aspectRatio(1f)
             .clip(RoundedCornerShape(50))
-            .background(ConstColours.MAIN_BACK_GRAY)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = emoji,
             style = AppTextStyles.MainText,
-            color = ConstColours.WHITE,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -77,8 +77,8 @@ fun ReactionButtonWithCounter(
     avatarURL: String? = null,
     onClick: () -> Unit = {},
 ) {
-    val bg = if (isActive) ConstColours.MAIN_BRAND_BLUE.copy(alpha = 0.3f)
-            else ConstColours.MAIN_BACK_GRAY.copy(alpha = 0.5f)
+    val colors = MaterialTheme.colorScheme
+    val bg = if (isActive) colors.primary.copy(alpha = 0.3f) else colors.surfaceVariant.copy(alpha = 0.5f)
 
     Box(
         modifier = modifier
@@ -97,7 +97,7 @@ fun ReactionButtonWithCounter(
             Text(
                 text = emoji.emoji,
                 style = AppTextStyles.MainText,
-                color = ConstColours.WHITE,
+                color = colors.onSurface,
             )
             if (counter == 1 && avatarURL != null) {
                 AsyncImage(
@@ -112,7 +112,7 @@ fun ReactionButtonWithCounter(
                 Text(
                     text = counter.toString(),
                     style = AppTextStyles.MainText,
-                    color = ConstColours.WHITE,
+                    color = colors.onSurface,
                 )
             }
         }
@@ -147,7 +147,7 @@ fun ReactionsDialog(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(ConstColours.MAIN_BACK_GRAY)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(horizontal = 8.dp),
                 ) {
                     if (reactions.size > maxVisibleItems) {
@@ -168,7 +168,7 @@ fun ReactionsDialog(
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = null,
-                                tint = ConstColours.WHITE.copy(alpha = 0.6f)
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
                         }
                     } else {
@@ -188,7 +188,7 @@ fun ReactionsDialog(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .clip(RoundedCornerShape(20))
-                        .background(ConstColours.MAIN_BACK_GRAY),
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     horizontalArrangement = Arrangement.Absolute.Center,
                     userScrollEnabled = true,
                 ) {
@@ -249,7 +249,7 @@ fun ReactionsRow(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@Preview(showBackground = true)
 @Composable
 private fun ReactionsDialogPreview() {
     MomentumTheme {
@@ -268,7 +268,7 @@ private fun ReactionsDialogPreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@Preview(showBackground = true)
 @Composable
 private fun ReactionButtonPreview() {
     MomentumTheme {

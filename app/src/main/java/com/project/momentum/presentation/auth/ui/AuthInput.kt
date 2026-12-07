@@ -41,7 +41,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.presentation.common.assets.AppTextField
-import com.project.momentum.presentation.common.theme.MomentumGraphiteTheme
+import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
@@ -183,15 +183,17 @@ internal fun AuthCodeInput(
 @Composable
 @Preview
 fun AuthCodeInputPreview() {
-    MomentumGraphiteTheme {
-        AuthCodeInput(
-            value = "1234",
-            onValueChange = {},
-            label = "Preview",
-            sms = false,
-            enabled = true,
-            errorMessage = null,
-            onSubmit = {}
-        )
+    MomentumTheme {
+        AuthScreenStyle {
+            AuthCodeInput(
+                value = "1234",
+                onValueChange = {},
+                label = "Preview",
+                sms = false,
+                enabled = true,
+                errorMessage = null,
+                onSubmit = {}
+            )
+        }
     }
 }

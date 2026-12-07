@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Text
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,11 +31,11 @@ import com.project.momentum.presentation.common.assets.TextFieldRegistration
 import com.project.momentum.presentation.common.assets.TopBarTemplate
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Preview(showBackground = true)
 @Composable
-fun DeleteAccountCheckCodeScreenPreview() {
+fun DeleteAccountCheckCodeScreenPreview() = MomentumTheme {
     TemplateDeleteAccountCheckCode(
         onBackClick = {},
         onContinueClick = {},
@@ -73,10 +71,6 @@ fun TemplateDeleteAccountCheckCode(
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
-            ),
-            continueColors = ButtonDefaults.buttonColors(
-                containerColor = ConstColours.ERROR_RED,
-                contentColor = ConstColours.WHITE
             ),
             continueText = stringResource(R.string.button_delete_account)
         )

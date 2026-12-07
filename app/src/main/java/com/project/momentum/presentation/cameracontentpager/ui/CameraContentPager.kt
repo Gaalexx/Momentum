@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +40,6 @@ import com.project.momentum.presentation.contentcreation.viewmodel.MediaInputVie
 import com.project.momentum.presentation.posts.ui.NoPostsYet
 import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRouteForMain
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
-import com.project.momentum.presentation.common.theme.ConstColours
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -91,9 +91,10 @@ fun CameraContentPager(
     val postsState = postsViewModel.state.collectAsStateWithLifecycle()
     val miState = mediaInputViewModel.state.collectAsStateWithLifecycle()
     Surface(
-        color = ConstColours.BLACK,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(WindowInsets.systemBars)
     ) {
         Column {

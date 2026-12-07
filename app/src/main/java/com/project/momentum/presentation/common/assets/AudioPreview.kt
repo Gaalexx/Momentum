@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +29,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.project.momentum.presentation.contentcreation.ui.assets.RecordingBorderProgress
-import com.project.momentum.presentation.common.theme.ConstColours
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.sqrt
@@ -70,7 +70,7 @@ fun AudioPreviewBox(
                     .fillMaxWidth(0.95f)
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(60.dp))
-                    .background(ConstColours.MAIN_BACK_GRAY)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .align(Alignment.Center),
             ) {
                 AudioRadialVisualizer(

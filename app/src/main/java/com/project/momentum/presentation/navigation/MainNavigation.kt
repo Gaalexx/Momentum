@@ -28,7 +28,6 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.project.momentum.domain.auth.model.LoginType
 import com.project.momentum.presentation.account.ui.AccountRoot
-import com.project.momentum.presentation.auth.ui.AuthSystemBars
 import com.project.momentum.presentation.auth.ui.RegistrationFlow
 import com.project.momentum.presentation.auth.ui.SignInFlow
 import com.project.momentum.presentation.auth.ui.WelcomeScreen
@@ -89,10 +88,6 @@ fun MainScreen(
                     backStack.add(startRoute)
                 }
                 return@SharedTransitionLayout
-            }
-            when (backStack.lastOrNull()) {
-                NavRoutes.Welcome, NavRoutes.RegistrationLogin, NavRoutes.AuthorizationLogin -> AuthSystemBars()
-                else -> Unit
             }
 
             LaunchedEffect(state) {

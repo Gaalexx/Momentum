@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -22,14 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun CaptionBasicInput(
@@ -43,17 +45,18 @@ fun CaptionBasicInput(
         onValueChange = onValueChange,
         singleLine = true,
         modifier = modifier,
-        textStyle = LocalTextStyle.current.copy(color = Color.White, fontSize = 16.sp),
+        textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { innerTextField ->
             Box(
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 if (value.isEmpty()) {
                     Text(
                         placeholder,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         fontSize = 16.sp
                     )
                 }
@@ -92,23 +95,23 @@ fun FriendSearchField(
             Icon(
                 imageVector = Icons.Outlined.Search,
                 contentDescription = "Search",
-                tint = ConstColours.BLACK
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = ConstColours.WHITE,
-            unfocusedContainerColor = ConstColours.WHITE,
-            disabledContainerColor = ConstColours.WHITE,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
 
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
 
-            focusedTextColor = ConstColours.BLACK,
-            unfocusedTextColor = ConstColours.BLACK,
-            disabledTextColor = ConstColours.BLACK,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface,
 
-            cursorColor = ConstColours.BLACK
+            cursorColor = MaterialTheme.colorScheme.primary
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(
@@ -118,12 +121,13 @@ fun FriendSearchField(
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewInputs() {
+private fun PreviewInputs() = MomentumTheme {
     Row(
         Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically

@@ -43,14 +43,15 @@ import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.FormButton
 import com.project.momentum.presentation.common.assets.FormButtonStyle
-import com.project.momentum.presentation.common.theme.MomentumGraphiteTheme
+import com.project.momentum.presentation.common.theme.AuthScreenStyle
+import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
 fun WelcomeScreen(
     onRegister: () -> Unit,
     onLogin: () -> Unit,
     modifier: Modifier = Modifier,
-) = MomentumGraphiteTheme {
+) = AuthScreenStyle {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -195,5 +196,7 @@ private fun WelcomePhoto(@DrawableRes image: Int, modifier: Modifier, angle: Flo
 @Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
 @Composable
 private fun WelcomeScreenPreview() {
-    WelcomeScreen(onRegister = {}, onLogin = {})
+    MomentumTheme {
+        WelcomeScreen(onRegister = {}, onLogin = {})
+    }
 }

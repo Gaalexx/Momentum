@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="momentum_black">#181818</color>
-    <color name="momentum_white">#FFFFFFFF</color>
+    <color name="momentum_background">#15171C</color>
+    <color name="momentum_panel">#272A32</color>
     <color name="momentum_brand_blue">#3766FF</color>
-    <color name="momentum_back_gray">#2B2B2B</color>
-    <color name="momentum_error_red">#B3261E</color>
-    <color name="colorAccent">#3766FF</color>
 </resources>

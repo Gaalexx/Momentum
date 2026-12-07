@@ -13,13 +13,13 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,7 +28,6 @@ import com.project.momentum.presentation.contentcreation.models.ContentCreationM
 import com.project.momentum.presentation.contentcreation.structures.SwipeOffsetHolder
 import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.MyBigCircleForMainScreenActionAdaptive
-import com.project.momentum.presentation.common.theme.ConstColours
 
 
 @Composable
@@ -71,8 +70,8 @@ private fun ModeCircleButton(
         size = 60.dp,
         onClick = onClick,
         icon = icon,
-        backgroundColor = if (selected) ConstColours.BLACK else ConstColours.MAIN_BACK_GRAY,
-        iconColor = ConstColours.WHITE.copy(alpha = activeAlpha),
+        backgroundColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        iconColor = (if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = activeAlpha),
         enabled = enabled,
     )
 }
@@ -92,9 +91,9 @@ internal fun CameraBottomControls(
     offsetHolder: SwipeOffsetHolder
 ) {
     val iconTint = if (captureEnabled) {
-        ConstColours.WHITE
+        MaterialTheme.colorScheme.onSurface
     } else {
-        ConstColours.WHITE.copy(alpha = 0.4f)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
     }
 
 
@@ -112,7 +111,7 @@ internal fun CameraBottomControls(
             Icon(
                 imageVector = Icons.Outlined.WbSunny,
                 contentDescription = stringResource(R.string.icon_flash),
-                tint = if (torchEnabled) ConstColours.MAIN_BRAND_BLUE else iconTint,
+                tint = if (torchEnabled) MaterialTheme.colorScheme.primary else iconTint,
                 modifier = Modifier.fillMaxSize(0.8f),
             )
         }
@@ -189,7 +188,7 @@ internal fun GalleryButton(
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowUp,
             contentDescription = stringResource(R.string.gallery_title),
-            tint = ConstColours.WHITE.copy(alpha = 0.6f),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             modifier = Modifier.size(34.dp),
         )
     }

@@ -26,11 +26,10 @@ import com.project.momentum.presentation.common.assets.SwitchRow
 import com.project.momentum.presentation.common.assets.ThemeCard
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumAndroidSettingsTheme
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
 fun SettingsMainScreenPreview() {
     MomentumTheme {
@@ -70,7 +69,7 @@ fun TemplateSettingsMain(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                color = ConstColours.BLACK,
+                color = MaterialTheme.colorScheme.surface,
             )
             .windowInsetsPadding(WindowInsets.systemBars)
 
@@ -87,7 +86,7 @@ fun TemplateSettingsMain(
             Text(
                 text = stringResource(R.string.settings_main_screen_headliner),
                 style = AppTextStyles.Headlines,
-                color = ConstColours.WHITE,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -102,7 +101,7 @@ fun TemplateSettingsMain(
             Text(
                 text = stringResource(R.string.settings_notifications_section),
                 style = AppTextStyles.SubHeadlines,
-                color = ConstColours.MAIN_BRAND_BLUE,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
@@ -135,7 +134,7 @@ fun TemplateSettingsMain(
             Text(
                 text = stringResource(R.string.settings_themes),
                 style = AppTextStyles.SubHeadlines,
-                color = ConstColours.MAIN_BRAND_BLUE,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
@@ -148,10 +147,6 @@ fun TemplateSettingsMain(
                         ThemeCard(
                             isSelected = isDefaultTheme,
                             onClick = {
-//                                if (!switchesState.serverSettingsState.defaultThemeEnabled) {
-//                                    onEvent(SettingsEvent.OnDefaultThemeEnabled)
-//                                    onThemeChange()
-//                                }
                                 if (!isDefaultTheme) {
                                     onThemeChange()
                                 }
@@ -161,14 +156,10 @@ fun TemplateSettingsMain(
                 }
                 Box(modifier = Modifier.weight(1f)) {
 
-                    MomentumAndroidSettingsTheme{
+                    MomentumAndroidSettingsTheme {
                         ThemeCard(
                             isSelected = !isDefaultTheme,
                             onClick = {
-//                                if (switchesState.serverSettingsState.defaultThemeEnabled) {
-//                                    onEvent(SettingsEvent.OnDefaultThemeEnabled)
-//                                    onThemeChange()
-//                                }
                                 if (isDefaultTheme) {
                                     onThemeChange()
                                 }
@@ -184,7 +175,7 @@ fun TemplateSettingsMain(
                 onClick = onHiddenPosts,
                 icon = Icons.Outlined.RemoveRedEye,
                 text = stringResource(R.string.settings_hidden_posts),
-                textColor = ConstColours.WHITE,
+                textColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(vertical = dimensionResource(R.dimen.medium_padding))
             )
 
@@ -194,7 +185,7 @@ fun TemplateSettingsMain(
                 onClick = onPremiumClick,
                 icon = Icons.Default.Star,
                 text = stringResource(R.string.settings_section_premium),
-                textColor = ConstColours.GOLD,
+                textColor = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.padding(vertical = dimensionResource(R.dimen.medium_padding))
             )
 
@@ -213,7 +204,7 @@ fun TemplateSettingsMain(
                 onClick = onDeleteAccountClick,
                 icon = Icons.Default.Delete,
                 text = stringResource(R.string.settings_section_delete),
-                textColor = ConstColours.DELETE,
+                textColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(vertical = dimensionResource(R.dimen.medium_padding))
             )
 

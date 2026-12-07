@@ -114,7 +114,7 @@ private fun sansStyle(weight: FontWeight, size: Int, lineHeight: Int) = TextStyl
     letterSpacing = 0.sp,
 )
 
-internal val GraphiteTypography = AppTypography.copy(
+internal val AuthTypography = AppTypography.copy(
     displaySmall = sansStyle(FontWeight.Bold, 42, 50),
     headlineLarge = sansStyle(FontWeight.Bold, 32, 38),
     headlineMedium = sansStyle(FontWeight.Medium, 26, 32),

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,10 +39,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -53,11 +56,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.airbnb.lottie.LottieComposition
+import com.airbnb.lottie.LottieProperty
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.airbnb.lottie.compose.rememberLottieDynamicProperties
+import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import com.project.momentum.R
 import com.project.momentum.presentation.contentcreation.mediaconfig.AudioRecordingFormat
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
@@ -72,7 +78,6 @@ import com.project.momentum.presentation.common.assets.AudioPreview
 import com.project.momentum.presentation.common.assets.BigCircleSendPhotoActionAdaptive
 import com.project.momentum.presentation.common.assets.CaptionBasicInput
 import com.project.momentum.presentation.common.assets.VideoPreview
-import com.project.momentum.presentation.common.theme.ConstColours
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 import androidx.compose.foundation.lazy.LazyRow
@@ -198,13 +203,13 @@ fun SendContentScreen(
     val screenWidth = LocalWindowInfo.current.containerDpSize.width
     Scaffold(
         modifier = modifier,
-        containerColor = ConstColours.BLACK,
+        containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { _ ->
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .background(ConstColours.BLACK)
+                .background(MaterialTheme.colorScheme.surface)
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
             CameraTopBar(
@@ -328,6 +333,8 @@ private fun FriendAvatarItemAdaptive(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
+    val inactiveBackground = colors.outline.copy(alpha = 0.3f)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -339,11 +346,7 @@ private fun FriendAvatarItemAdaptive(
                 .weight(0.8f)
                 .clip(CircleShape)
                 .background(
-                    if (isSelected) {
-                        ConstColours.MAIN_BRAND_BLUE
-                    } else {
-                        Color.Gray.copy(alpha = 0.3f)
-                    }
+                    if (isSelected) colors.primary else inactiveBackground
                 )
                 .aspectRatio(1f)
                 .padding(if (isSelected) 2.dp else 0.dp)
@@ -352,13 +355,7 @@ private fun FriendAvatarItemAdaptive(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(
-                        if (isSelected) {
-                            ConstColours.MAIN_BACK_GRAY
-                        } else {
-                            Color.Gray.copy(alpha = 0.3f)
-                        }
-                    )
+                    .background(if (isSelected) colors.surfaceVariant else inactiveBackground)
             ) {
                 if (friend.avatarUrl != null) {
                     AsyncImage(
@@ -371,11 +368,7 @@ private fun FriendAvatarItemAdaptive(
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        tint = if (isSelected) {
-                            Color.White.copy(alpha = 0.8f)
-                        } else {
-                            Color.White.copy(alpha = 0.2f)
-                        },
+                        tint = colors.onSurface.copy(alpha = if (isSelected) 0.8f else 0.2f),
                         modifier = Modifier
                             .fillMaxSize()
                             .align(Alignment.Center)
@@ -386,7 +379,7 @@ private fun FriendAvatarItemAdaptive(
 
         Text(
             text = friend.name ?: friend.email.take(8),
-            color = if (isSelected) ConstColours.MAIN_BRAND_BLUE else Color.White.copy(alpha = 0.5f),
+            color = if (isSelected) colors.primary else colors.onSurface.copy(alpha = 0.5f),
             fontSize = 10.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -417,7 +410,7 @@ private fun SendContentPreviewCard(
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(RoundedCornerShape(60.dp))
-            .background(ConstColours.BLACK)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         if (hasCameraPermission || mediaType == MediaTypeToSend.AUDIO) {
             when (mediaType) {
@@ -427,7 +420,7 @@ private fun SendContentPreviewCard(
                             .fillMaxWidth(0.95f)
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(60.dp))
-                            .background(ConstColours.MAIN_BACK_GRAY)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .align(Alignment.Center)
                     ) {
                         AsyncImage(
@@ -453,13 +446,13 @@ private fun SendContentPreviewCard(
                     .fillMaxWidth(0.95f)
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(60.dp))
-                    .background(Color(0xFF2A2E39))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .align(Alignment.Center)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.PhotoCamera,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.35f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
                     modifier = Modifier.size(56.dp)
                 )
             }
@@ -477,14 +470,29 @@ private fun SendContentPreviewCard(
         )
 
         if (isUploading) {
+            val colors = MaterialTheme.colorScheme
             LottieAnimation(
                 composition = uploadComposition,
                 progress = { uploadProgress },
+                dynamicProperties = rememberLottieDynamicProperties(
+                    uploadFill("Group 1", lerp(colors.primary, colors.scrim, 0.25f)),
+                    uploadFill("Group 2", colors.primary),
+                    uploadFill("Group 3", lerp(colors.primary, colors.onPrimary, 0.25f)),
+                    uploadFill("Group 4", colors.onSurfaceVariant),
+                    uploadFill("Group 5", colors.onSurfaceVariant),
+                ),
                 modifier = Modifier.fillMaxSize()
             )
         }
     }
 }
+
+@Composable
+private fun uploadFill(group: String, color: Color) = rememberLottieDynamicProperty(
+    property = LottieProperty.COLOR,
+    value = color.toArgb(),
+    keyPath = arrayOf("**", group, "Fill 1"),
+)
 
 @Composable
 private fun SendContentBottomControls(
@@ -509,7 +517,7 @@ private fun SendContentBottomControls(
                 imageVector = Icons.Default.Cancel,
                 modifier = Modifier.fillMaxSize(0.8f),
                 contentDescription = stringResource(R.string.icon_flash),
-                tint = ConstColours.WHITE
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -534,7 +542,7 @@ private fun SendContentBottomControls(
                 imageVector = Icons.Outlined.TextFields,
                 modifier = Modifier.fillMaxSize(0.8f),
                 contentDescription = stringResource(R.string.icon_flip_camera),
-                tint = ConstColours.WHITE
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -563,7 +571,7 @@ private fun UploadProgress(modifier: Modifier = Modifier, uploadingState: Upload
 
                 Text(
                     text = "$progress%",
-                    color = ConstColours.WHITE
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             } else {
                 LinearProgressIndicator(
@@ -576,7 +584,7 @@ private fun UploadProgress(modifier: Modifier = Modifier, uploadingState: Upload
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@Preview(showBackground = true)
 @Composable
 private fun CameraLikeScreenPreview() {
     MomentumTheme {

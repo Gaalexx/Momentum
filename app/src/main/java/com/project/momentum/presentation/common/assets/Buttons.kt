@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
@@ -49,8 +47,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,7 +60,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
@@ -72,18 +69,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.project.momentum.R
+import com.project.momentum.presentation.common.theme.AppTextStyles
+import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.contentcreation.structures.SwipeOffsetHolder
 import com.project.momentum.presentation.contentcreation.structures.rememberSwipeOffsetHolder
 import com.project.momentum.presentation.settings.ui.SubscriptionOption
-import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
 import kotlin.math.roundToInt
 
 
@@ -91,8 +86,8 @@ import kotlin.math.roundToInt
 fun BackCircleButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -114,8 +109,8 @@ fun BackCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -137,8 +132,8 @@ fun BackCircleButton(
 fun AddFriendCircleButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -160,8 +155,8 @@ fun AddFriendCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -183,8 +178,8 @@ fun AddFriendCircleButton(
 fun ProfileCircleButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -205,8 +200,8 @@ fun ProfileCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -227,8 +222,8 @@ fun ProfileCircleButton(
 fun EditCircleButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -250,8 +245,8 @@ fun EditCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -273,8 +268,8 @@ fun EditCircleButton(
 fun SettingsCircleButtonAdaptive(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
     filledIcon: Boolean = true,
@@ -298,8 +293,8 @@ fun SettingsCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
     filledIcon: Boolean = true,
@@ -327,8 +322,8 @@ fun CircleButton(
     contentDescription: String? = null,
     size: Dp = 50.dp,
     iconSize: Dp = size * 0.62f,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -360,8 +355,8 @@ fun CircleButtonAdaptive(
     icon: ImageVector,
     contentDescription: String? = null,
     iconScale: Float = 0.62f,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -391,7 +386,7 @@ fun SettingsButtonAdaptive(
     onClick: () -> Unit,
     icon: ImageVector,
     text: String,
-    textColor: Color = ConstColours.WHITE,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     iconColor: Color = textColor,
     contentDescription: String? = null,
     modifier: Modifier = Modifier,
@@ -400,12 +395,12 @@ fun SettingsButtonAdaptive(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = ConstColours.BLACK,
+                color = MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }) {
         Row(
             modifier = Modifier.background(
-                color = ConstColours.BLACK
+                color = MaterialTheme.colorScheme.surface
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -429,7 +424,7 @@ fun SettingsButton(
     onClick: () -> Unit,
     icon: ImageVector,
     text: String,
-    textColor: Color = ConstColours.WHITE,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     iconColor: Color = textColor,
     contentDescription: String? = null,
     modifier: Modifier = Modifier,
@@ -439,7 +434,7 @@ fun SettingsButton(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = ConstColours.BLACK,
+                color = MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }) {
         Row(
@@ -467,8 +462,8 @@ fun FriendsPillButtonAdaptive(
     modifier: Modifier = Modifier,
     text: String = stringResource(R.string.button_friends),
     height: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    contentColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     elevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -491,7 +486,7 @@ fun FriendsPillButtonAdaptive(
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            text = text, style = MaterialTheme.typography.titleMedium, color = ConstColours.WHITE
+            text = text, style = MaterialTheme.typography.titleMedium, color = contentColor
         )
     }
 }
@@ -503,8 +498,8 @@ fun FriendsPillButton(
     text: String = stringResource(R.string.button_friends),
     height: Dp = 50.dp,
     iconSize: Dp = 20.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    contentColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     elevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -529,7 +524,7 @@ fun FriendsPillButton(
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            text = text, style = MaterialTheme.typography.titleMedium, color = ConstColours.WHITE
+            text = text, style = MaterialTheme.typography.titleMedium, color = contentColor
         )
     }
 }
@@ -579,7 +574,7 @@ fun MyBigCircleForMainScreenActionAdaptive(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(ConstColours.MAIN_BACK_GRAY),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
         if (isRecording) {
@@ -603,7 +598,7 @@ fun MyBigCircleForMainScreenActionAdaptive(
                         )
                     }
                     .background(
-                        color = ConstColours.MAIN_BRAND_BLUE, shape = CircleShape
+                        color = MaterialTheme.colorScheme.primary, shape = CircleShape
                     ))
 
 
@@ -624,7 +619,7 @@ fun MyBigCircleForMainScreenActionAdaptive(
                         )
                     }
                     .background(
-                        color = ConstColours.MAIN_BRAND_BLUE, shape = CircleShape
+                        color = MaterialTheme.colorScheme.primary, shape = CircleShape
                     ))
         }
 
@@ -675,7 +670,7 @@ fun MyBigCircleForMainScreenActionAdaptive(
                         offsetHolder.offsetYDif.intValue += dragAmount.y.roundToInt()
                     }
                 }
-                .background(ConstColours.WHITE))
+                .background(MaterialTheme.colorScheme.inverseSurface))
     }
 }
 
@@ -683,8 +678,8 @@ fun MyBigCircleForMainScreenActionAdaptive(
 fun BigCircleSendPhotoActionAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    outerColor: Color = ConstColours.MAIN_BACK_GRAY,
-    innerColor: Color = ConstColours.WHITE,
+    outerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    innerColor: Color = MaterialTheme.colorScheme.inverseSurface,
     ring: Dp = 14.dp,
     enabled: Boolean = true,
 ) {
@@ -704,7 +699,7 @@ fun BigCircleSendPhotoActionAdaptive(
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.Send,
             contentDescription = "Send",
-            tint = ConstColours.BLACK,
+            tint = MaterialTheme.colorScheme.inverseOnSurface,
             modifier = Modifier
                 .fillMaxSize(0.34f)
                 .rotate(-30f)
@@ -717,8 +712,8 @@ fun BigCircleSendPhotoAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 132.dp,
-    outerColor: Color = ConstColours.MAIN_BACK_GRAY,
-    innerColor: Color = ConstColours.WHITE,
+    outerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    innerColor: Color = MaterialTheme.colorScheme.inverseSurface,
     ring: Dp = 14.dp,
     enabled: Boolean = true,
 ) {
@@ -737,9 +732,7 @@ fun BigCircleSendPhotoAction(
 fun EditButtonAdaptive(
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.MAIN_BRAND_BLUE, contentColor = ConstColours.WHITE
-    )
+    colors: ButtonColors = ButtonDefaults.buttonColors()
 ) {
     EditButton(onEditProfile = onEditProfile, modifier = modifier, iconSize = 24.dp, colors = colors)
 }
@@ -749,9 +742,7 @@ fun EditButton(
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
     iconSize: Dp = 18.dp,
-    colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.MAIN_BRAND_BLUE, contentColor = ConstColours.WHITE
-    )
+    colors: ButtonColors = ButtonDefaults.buttonColors()
 ) {
     Button(
         onClick = onEditProfile,
@@ -768,7 +759,7 @@ fun EditButton(
             modifier = Modifier.size(iconSize),
         )
         Spacer(Modifier.width(dimensionResource(R.dimen.extra_small_padding)))
-        Text(text = stringResource(R.string.button_edit), style = AppTextStyles.SubButtonText)
+        Text(text = stringResource(R.string.button_edit), style = AppTextStyles.SubButtonText, color = colors.contentColor)
     }
 }
 
@@ -776,8 +767,8 @@ fun EditButton(
 fun PlusButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -798,8 +789,8 @@ fun PlusButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    backgroundColor: Color = ConstColours.MAIN_BACK_GRAY,
-    iconColor: Color = ConstColours.WHITE,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    iconColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     shadowElevation: Dp = 6.dp,
     enabled: Boolean = true,
 ) {
@@ -822,10 +813,8 @@ fun ContinueButtonAdaptive(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     text: String = stringResource(R.string.button_continue),
-    colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0, contentColor = ConstColours.WHITE
-    ),
-    backGroundColor: Color = ConstColours.MAIN_BRAND_BLUE
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    backGroundColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     AppButton(
         text = text,
@@ -842,9 +831,7 @@ fun ContinueButton(
     modifier: Modifier = Modifier,
     text: String = stringResource(R.string.button_continue),
     height: Dp = dimensionResource(R.dimen.button_size),
-    colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0, contentColor = ConstColours.WHITE
-    )
+    colors: ButtonColors = ButtonDefaults.buttonColors()
 ) {
     ContinueButtonAdaptive(
         onClick = onClick, modifier = modifier.height(height), text = text, colors = colors
@@ -857,8 +844,8 @@ fun CancelButtonAdaptive(
     modifier: Modifier = Modifier,
     text: String = stringResource(R.string.button_cancel),
     colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0,
-        contentColor = ConstColours.MAIN_BRAND_BLUE,
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
     )
 ) {
     AppButton(
@@ -883,8 +870,8 @@ fun CancelButton(
     text: String = stringResource(R.string.button_cancel),
     height: Dp = dimensionResource(R.dimen.button_size),
     colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.TRANSPARENT_WHITE_ALPHA0,
-        contentColor = ConstColours.MAIN_BRAND_BLUE,
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
     )
 ) {
     CancelButtonAdaptive(
@@ -898,7 +885,7 @@ fun BuyButtonAdaptive(
     onClick: () -> Unit,
     text: String = stringResource(R.string.settings_premium_buy),
     colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.GOLD, contentColor = ConstColours.WHITE
+        containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary
     )
 ) {
     AppButton(
@@ -917,7 +904,7 @@ fun BuyButton(
     text: String = stringResource(R.string.settings_premium_buy),
     height: Dp = dimensionResource(R.dimen.button_size),
     colors: ButtonColors = ButtonDefaults.buttonColors(
-        containerColor = ConstColours.GOLD, contentColor = ConstColours.WHITE
+        containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary
     )
 ) {
     BuyButtonAdaptive(
@@ -933,9 +920,9 @@ fun StableSwitch(
     width: Dp = 52.dp,
     height: Dp = 32.dp,
     thumbSize: Dp = 24.dp,
-    enabledTrackColor: Color = ConstColours.MAIN_BRAND_BLUE,
-    disabledTrackColor: Color = ConstColours.MAIN_BACK_GRAY,
-    thumbColor: Color = ConstColours.WHITE
+    enabledTrackColor: Color = MaterialTheme.colorScheme.primary,
+    disabledTrackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    thumbColor: Color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     val trackRadius = height / 2
     val thumbRadius = thumbSize / 2
@@ -978,7 +965,7 @@ fun SwitchRow(
         Text(
             text = text,
             style = AppTextStyles.MainText,
-            color = ConstColours.WHITE,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
 
@@ -1001,14 +988,14 @@ fun PremiumFeatureItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = ConstColours.GOLD,
+            tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(24.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
         Text(
-            text = text, style = AppTextStyles.MainText, color = ConstColours.WHITE
+            text = text, style = AppTextStyles.MainText, color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -1023,8 +1010,7 @@ fun SubscriptionOptionCard(
             .aspectRatio(0.8f)
             .clickable(onClick = onSelect),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) ConstColours.MAIN_BRAND_BLUE.copy(alpha = 0.2f)
-            else ConstColours.MAIN_BACK_GRAY
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -1035,7 +1021,7 @@ fun SubscriptionOptionCard(
                     if (isSelected) {
                         Modifier.border(
                             width = 2.dp,
-                            color = ConstColours.MAIN_BRAND_BLUE,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(12.dp)
                         )
                     } else {
@@ -1055,7 +1041,7 @@ fun SubscriptionOptionCard(
                 Text(
                     text = option.title,
                     style = AppTextStyles.SubHeadlines.copy(fontSize = 14.sp),
-                    color = if (isSelected) ConstColours.MAIN_BRAND_BLUE else ConstColours.WHITE
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -1063,13 +1049,13 @@ fun SubscriptionOptionCard(
                 Text(
                     text = option.price,
                     style = AppTextStyles.Headlines.copy(fontSize = 16.sp),
-                    color = ConstColours.WHITE
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 Text(
                     text = option.month_cost,
                     style = AppTextStyles.SupportingText.copy(fontSize = 12.sp),
-                    color = ConstColours.SUPPORTING_TEXT
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -1078,10 +1064,10 @@ fun SubscriptionOptionCard(
 
 @Composable
 fun ThemeCard(
-    cardColor: Color = ConstColours.MAIN_BACK_GRAY,
-    circleColor1: Color = ConstColours.MAIN_BRAND_BLUE,
-    circleColor2: Color = ConstColours.MAIN_BRAND_BLUE_ALPHA40,
-    circleColor3: Color = ConstColours.WHITE,
+    cardColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    circleColor1: Color = MaterialTheme.colorScheme.primary,
+    circleColor2: Color = MaterialTheme.colorScheme.primaryContainer,
+    circleColor3: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit,
     isSelected: Boolean = false,
 ) {
@@ -1121,7 +1107,7 @@ fun ThemeCard(
                         .fillMaxSize()
                         .border(
                             width = 3.dp,
-                            color = ConstColours.MAIN_BRAND_BLUE,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(16.dp)
                         )
                 )
@@ -1129,7 +1115,7 @@ fun ThemeCard(
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = "Selected",
-                    tint = ConstColours.MAIN_BRAND_BLUE,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .size(28.dp)
@@ -1154,7 +1140,7 @@ fun ButtonForDelete(
     AppButton(
         text = text,
         onClick = onClick,
-        containerColor = ConstColours.WHITE,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = color,
         textStyle = MaterialTheme.typography.titleMedium,
     )
@@ -1163,7 +1149,7 @@ fun ButtonForDelete(
 
 @Preview(name = "Subscription Option Card", group = "Buttons")
 @Composable
-fun SubscriptionOptionCardPreview() {
+fun SubscriptionOptionCardPreview() = MomentumTheme {
     SubscriptionOptionCard(
         option = SubscriptionOption(
             title = "Год",
@@ -1174,15 +1160,16 @@ fun SubscriptionOptionCardPreview() {
 
 @Preview(name = "Subscription Option Card", group = "Buttons")
 @Composable
-fun ThemeCardPreview() {
+fun ThemeCardPreview() = MomentumTheme {
     ThemeCard(
         isSelected = false, onClick = {})
 }
 
 @Preview(name = "Buy Buttons", group = "Buttons")
 @Composable
-fun BuyButtonPreview() {
+fun BuyButtonPreview() = MomentumTheme {
     Column(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         BuyButtonAdaptive(
@@ -1194,8 +1181,9 @@ fun BuyButtonPreview() {
 
 @Preview(name = "Continue And Cancel Buttons", group = "Buttons", showBackground = true)
 @Composable
-fun ContinueButtonPreview() {
+fun ContinueButtonPreview() = MomentumTheme {
     Column(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ContinueButtonAdaptive(
@@ -1213,14 +1201,14 @@ fun ContinueButtonPreview() {
 @Preview(
     name = "HardCoded Circle Buttons",
     group = "HardCoded Buttons",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
+    showBackground = true
 )
 @Composable
-fun PreviewCircleButtonsHardCoded() {
+fun PreviewCircleButtonsHardCoded() = MomentumTheme {
     Row(
         Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -1237,14 +1225,14 @@ fun PreviewCircleButtonsHardCoded() {
 @Preview(
     name = "Adaptive Circle Buttons",
     group = "Adaptive Buttons",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
+    showBackground = true
 )
 @Composable
-fun PreviewCircleButtonsAdaptive() {
+fun PreviewCircleButtonsAdaptive() = MomentumTheme {
     Row(
         Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -1262,14 +1250,14 @@ fun PreviewCircleButtonsAdaptive() {
 @Preview(
     name = "Adaptive Buttons Overview",
     group = "Adaptive Buttons",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
+    showBackground = true
 )
 @Composable
-fun PreviewAdaptiveButtonsOverview() {
+fun PreviewAdaptiveButtonsOverview() = MomentumTheme {
     Column(
         Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -1290,22 +1278,22 @@ fun PreviewAdaptiveButtonsOverview() {
             onClick = {},
             icon = Icons.Filled.Settings,
             text = "Конфиденциальность",
-            textColor = ConstColours.GOLD
+            textColor = MaterialTheme.colorScheme.tertiary
         )
 
         ContinueButtonAdaptive(onClick = {})
         CancelButtonAdaptive(onClick = {})
         BuyButtonAdaptive(onClick = {})
         EditButtonAdaptive(onEditProfile = {})
-        ButtonForDeleteAdaptive(onClick = {}, text = "Удалить", color = ConstColours.ERROR_RED)
+        ButtonForDeleteAdaptive(onClick = {}, text = "Удалить", color = MaterialTheme.colorScheme.error)
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewFriendsPill() {
+private fun PreviewFriendsPill() = MomentumTheme {
     Row(
-        Modifier.padding(16.dp),
+        Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1314,23 +1302,23 @@ private fun PreviewFriendsPill() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewSettingsButton() {
+private fun PreviewSettingsButton() = MomentumTheme {
     Column(
-        Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         SettingsButtonAdaptive(
             onClick = {},
             icon = Icons.Filled.Settings,
             text = "Конфиденциальность",
-            textColor = ConstColours.GOLD
+            textColor = MaterialTheme.colorScheme.tertiary
         )
         SettingsButton(
             onClick = {},
             icon = Icons.Filled.Settings,
             text = "Конфиденциальность",
-            textColor = ConstColours.GOLD
+            textColor = MaterialTheme.colorScheme.tertiary
         )
     }
 }
@@ -1339,14 +1327,14 @@ private fun PreviewSettingsButton() {
 @Preview(
     name = "Adaptive Big Circle Actions",
     group = "Adaptive Buttons",
-    showBackground = true,
-    backgroundColor = 0xFF000000
+    showBackground = true
 )
 @Composable
-fun PreviewBigCircleAdaptive() {
+fun PreviewBigCircleAdaptive() = MomentumTheme {
     Column(
         Modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -1358,11 +1346,11 @@ fun PreviewBigCircleAdaptive() {
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewEdit() {
+private fun PreviewEdit() = MomentumTheme {
     Row(
-        Modifier.padding(16.dp),
+        Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1371,19 +1359,19 @@ private fun PreviewEdit() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Preview(showBackground = true)
 @Composable
-private fun PreviewDeleteButtons() {
+private fun PreviewDeleteButtons() = MomentumTheme {
     Row(
-        Modifier.padding(16.dp),
+        Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ButtonForDeleteAdaptive(
-            onClick = {}, text = "Удалить", color = ConstColours.MAIN_BRAND_BLUE
+            onClick = {}, text = "Удалить", color = MaterialTheme.colorScheme.primary
         )
         ButtonForDelete(
-            onClick = {}, text = "Удалить", color = ConstColours.MAIN_BRAND_BLUE
+            onClick = {}, text = "Удалить", color = MaterialTheme.colorScheme.primary
         )
     }
 }

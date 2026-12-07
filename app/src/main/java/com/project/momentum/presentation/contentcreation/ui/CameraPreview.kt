@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -71,6 +71,7 @@ fun CameraView(
             factory = { previewView },
         )
 
+        val focusColor = MaterialTheme.colorScheme.primary
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -100,7 +101,7 @@ fun CameraView(
         ) {
             focus?.let {
                 drawCircle(
-                    Color.White,
+                    focusColor,
                     progress.value * 15.dp.toPx(),
                     it,
                     style = Stroke(2.dp.toPx())

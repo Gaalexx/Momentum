@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.auth.models.LoginState
+import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.auth.viewmodel.ErrorLogin
 
 @Composable
@@ -66,5 +67,7 @@ fun CreatePasswordScreen(
 @Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
 @Composable
 private fun CreatePasswordScreenPreview() {
-    CreatePasswordScreen(LoginState(), "", {}, {}, {}, {})
+    MomentumTheme {
+        CreatePasswordScreen(LoginState(), "", {}, {}, {}, {})
+    }
 }
