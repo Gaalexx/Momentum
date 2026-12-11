@@ -24,9 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.project.momentum.R
 import com.project.momentum.domain.posts.model.PostData
 import com.project.momentum.presentation.common.assets.BackCircleButton
-import com.project.momentum.presentation.common.assets.FriendsPillButton
-import com.project.momentum.presentation.common.assets.ProfileCircleButton
-import com.project.momentum.presentation.common.assets.SettingsCircleButton
+import com.project.momentum.presentation.common.assets.MainTopBar
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 import com.project.momentum.presentation.common.assets.DialogInfo
@@ -132,22 +130,17 @@ private fun GalleryScreenContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .padding(start = 14.dp, top = 11.dp, bottom = 11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BackCircleButton(onClick = onBackClick)
 
-                Spacer(Modifier.width(12.dp))
-
-                ProfileCircleButton(onClick = onProfileClick)
-
-                Spacer(Modifier.weight(1f))
-
-                FriendsPillButton(onClick = onGoToFriends)
-
-                Spacer(Modifier.weight(1f))
-
-                SettingsCircleButton(onClick = onGoToSettings)
+                MainTopBar(
+                    onProfileClick = onProfileClick,
+                    onGoToFriends = onGoToFriends,
+                    onGoToSettings = onGoToSettings,
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             Spacer(Modifier.height(12.dp))

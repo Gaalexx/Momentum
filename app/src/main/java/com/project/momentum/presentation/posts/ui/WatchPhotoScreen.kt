@@ -1,209 +1,101 @@
 package com.project.momentum.presentation.posts.ui
 
+import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.project.momentum.R
+import com.project.momentum.domain.media.model.MediaType
 import com.project.momentum.domain.posts.model.PostData
-import com.project.momentum.presentation.posts.model.getDate
 import com.project.momentum.domain.posts.model.ReactionData
 import com.project.momentum.domain.posts.model.ReactionType
+import com.project.momentum.presentation.common.assets.AudioView
+import com.project.momentum.presentation.common.assets.DialogInfo
+import com.project.momentum.presentation.common.assets.MainTopBar
+import com.project.momentum.presentation.common.assets.VideoView
+import com.project.momentum.presentation.common.assets.mainTopBarHeight
+import com.project.momentum.presentation.common.common.LoadingOverlay
+import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.posts.reactions.PostDialogContent
 import com.project.momentum.presentation.posts.reactions.ReactionsDialog
 import com.project.momentum.presentation.posts.reactions.ReactionsRow
-import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
-import com.project.momentum.presentation.posts.viewmodel.WatchPhotoEvent
-import com.project.momentum.domain.media.model.MediaType
-import com.project.momentum.presentation.common.assets.AudioView
-import com.project.momentum.presentation.common.assets.CaptionBasicLabel
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import com.project.momentum.presentation.contentcreation.ui.assets.CameraTopBar
-import com.project.momentum.presentation.posts.reactions.PostDialogContent
 import com.project.momentum.presentation.posts.reactions.ShowDialogContent
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
 import com.project.momentum.presentation.posts.viewmodel.PostsState
-import com.project.momentum.presentation.common.assets.ContinueButtonAdaptive
-import com.project.momentum.presentation.common.assets.DialogInfo
-import com.project.momentum.presentation.common.assets.VideoView
-import com.project.momentum.presentation.common.common.LoadingOverlay
-import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
+import com.project.momentum.presentation.posts.viewmodel.WatchPhotoEvent
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
-
-
-@Composable
-fun ProfileLabel(
-    modifier: Modifier = Modifier,
-    name: String,
-    imageUrl: String?,
-    height: Dp,
-) {
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth(0.95f)
-            .height(height)
-//            .height(100.dp)
-            .clip(RoundedCornerShape(60.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(start = 5.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
-                .padding(8.dp)
-                .fillMaxWidth()
-                .height(height)
-                .align(Alignment.Center)
-        ) {
-            Box(
-                modifier = Modifier
-                    .height(height * 0.9f)
-                    .aspectRatio(1f)
-                    .clip(CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
-            ) {
-                if (!imageUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(2.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.AccountCircle,
-                        contentDescription = stringResource(R.string.account_avatar),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .align(Alignment.Center)
-                    )
-                }
-
-            }
-
-            Spacer(Modifier.width(13.dp))
-
-
-            Text(
-                text = name,
-                color = MaterialTheme.colorScheme.onSurface,
-                overflow = TextOverflow.Ellipsis,
-                style = AppTextStyles.MainText
-            )
-
-
-        }
-    }
-
-}
-
-@Composable
-fun ReactToPhoto(
-    onReact: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(bottom = 53.dp, start = 26.dp, end = 26.dp, top = 7.dp)
-            .clip(shape = RoundedCornerShape(25.dp))
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(25.dp)
-            )
-            .padding(vertical = 7.dp, horizontal = 17.dp)
-    ) {
-        Text(
-            stringResource(R.string.label_write_message),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = AppTextStyles.MainText
-        )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-        ) {}
-    }
-}
-
 
 @Composable
 fun WatchPhotoScreenRoute(
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
-    onProfileClick: () -> Unit,
-    onGoToSettings: () -> Unit,
-    onGoToFriends: () -> Unit,
     postIndex: Int,
     userId: String? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
@@ -225,9 +117,6 @@ fun WatchPhotoScreenRoute(
     WatchPhotoScreenFull(
         onGoToTakePhoto = onGoToTakePhoto,
         onGoToGallery = onGoToGallery,
-        onProfileClick = onProfileClick,
-        onGoToSettings = onGoToSettings,
-        onGoToFriends = onGoToFriends,
 
         postDialogInfo = DialogInfo.PostDialogInfo(
             onHidePost = {
@@ -254,9 +143,10 @@ fun WatchPhotoScreenRoute(
             selectedPost = uiState.selectedPost
         ),
 
-        onShowReactionDialog = {
+        onShowReactionDialog = { postId ->
+            postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
             postsViewModel.onWatchPhotoEvent(
-                WatchPhotoEvent.OnShowReactionDialogEvent(!uiState.isShowingActionsDialog)
+                WatchPhotoEvent.OnShowReactionDialogEvent(postId != null)
             )
         },
         onReactionClick = { postId, reaction ->
@@ -282,9 +172,6 @@ fun WatchPhotoScreenRoute(
 fun WatchPhotoScreenFull(
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
-    onProfileClick: () -> Unit,
-    onGoToSettings: () -> Unit,
-    onGoToFriends: () -> Unit,
     onTranscript: (String) -> Unit,
     onPostSelect: (String) -> Unit,
     postDialogInfo: DialogInfo,
@@ -304,33 +191,20 @@ fun WatchPhotoScreenFull(
             .fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column {
-            CameraTopBar(
-                onProfileClick = onProfileClick,
-                onGoToSettings = onGoToSettings,
-                onGoToFriends = onGoToFriends,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .padding(horizontal = 14.dp),
-            )
-
-            Spacer(Modifier.height(5.dp))
-            WatchPhotoScreen(
-                onShowReactionDialog = onShowReactionDialog,
-                onReactionClick = onReactionClick,
-                onGoToTakePhoto = onGoToTakePhoto,
-                onGoToGallery = onGoToGallery,
-                onTranscript = onTranscript,
-                postDialogInfo = postDialogInfo,
-                postIndex = postIndex,
-                posts = posts,
-                currentUserId = uiState.currentUserId,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                onPostSelect = onPostSelect
-            )
-        }
+        WatchPhotoScreen(
+            onShowReactionDialog = onShowReactionDialog,
+            onReactionClick = onReactionClick,
+            onGoToTakePhoto = onGoToTakePhoto,
+            onGoToGallery = onGoToGallery,
+            onTranscript = onTranscript,
+            postDialogInfo = postDialogInfo,
+            postIndex = postIndex,
+            posts = posts,
+            currentUserId = uiState.currentUserId,
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            onPostSelect = onPostSelect
+        )
     }
 }
 
@@ -348,12 +222,12 @@ fun WatchPhotoScreenRouteForMain(
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
 
-    val posts by postsViewModel.getShownPostsFlow().collectAsStateWithLifecycle()
+    val posts by remember(postsViewModel) { postsViewModel.getShownPostsFlow() }.collectAsStateWithLifecycle()
 
     WatchPhotoScreen(
         onShowReactionDialog = { postId ->
             postsViewModel.onWatchPhotoEvent(
-                WatchPhotoEvent.OnShowReactionDialogEvent(!uiState.isShowingActionsDialog)
+                WatchPhotoEvent.OnShowReactionDialogEvent(postId != null)
             )
             postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
         },
@@ -417,496 +291,328 @@ fun WatchPhotoScreen(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val bg = MaterialTheme.colorScheme.surface
-    val iconTint = MaterialTheme.colorScheme.onSurface
-    val context = LocalContext.current
-    val captionFocusRequester = remember { FocusRequester() }
-    val pagerState = rememberPagerState(initialPage = postIndex, pageCount = { posts.size })
-
-    var isEditable by remember { mutableStateOf(false) }
-    var isTranscriptionVisible by remember { mutableStateOf(false) }
-    val backgroundBlur by animateDpAsState(
-        targetValue = if (isEditable) 18.dp else 0.dp,
-        label = "watch_photo_background_blur"
-    )
-    val blurClickInteractionSource = remember { MutableInteractionSource() }
-
-    val currentPost by remember(posts, pagerState.currentPage) {
-        derivedStateOf { posts.getOrNull(pagerState.currentPage) }
+    if (posts.isEmpty()) {
+        LoadingOverlay()
+        return
     }
 
-    LaunchedEffect(currentPost?.id) {
-        isTranscriptionVisible = false
+    val pagerState = rememberPagerState(initialPage = postIndex.coerceIn(posts.indices)) { posts.size }
+    val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
+    var isSeeking by remember(currentPost.id) { mutableStateOf(false) }
+    var showTranscript by remember(currentPost.id) { mutableStateOf(false) }
+    val finishSeeking = {
+        showTranscript = false
+        isSeeking = false
     }
-
-    LaunchedEffect(currentPost?.id) {
-        currentPost?.let {
-            onPostSelect(it.id)
-        }
+    BackHandler(enabled = isSeeking && !postDialogInfo.isShowingActionsDialog) {
+        if (showTranscript) showTranscript = false else finishSeeking()
     }
+    LaunchedEffect(currentPost.id) { onPostSelect(currentPost.id) }
 
-    val screenHeight = LocalWindowInfo.current.containerDpSize.height
-    val screenWidth = LocalWindowInfo.current.containerDpSize.width
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(bg),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (posts.isEmpty()) {
-            LoadingOverlay()
-        } else {
+    val dismissSeek = if (isSeeking) {
+        Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = finishSeeking,
+        )
+    } else Modifier
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).then(dismissSeek)) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                PostBottomBar(
+                    onGoToGallery = onGoToGallery,
+                    onReply = onGoToTakePhoto,
+                    onMore = { onShowReactionDialog(currentPost.id) },
+                    enabled = !isSeeking,
+                    modifier = Modifier.blur(if (isSeeking) 18.dp else 0.dp),
+                )
+            },
+        ) { padding ->
+            val topBarHeight = mainTopBarHeight()
+            val bottomBarHeight = padding.calculateBottomPadding()
             VerticalPager(
                 state = pagerState,
-                userScrollEnabled = !isEditable,
-                modifier = Modifier
-                    .heightIn(max = screenHeight * 0.5f)
-                    .aspectRatio(1f)
-            ) { pageIndex ->
-                val post = posts[pageIndex]
-
-                val postModifier =
-                    if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-                        with(sharedTransitionScope) {
-                            Modifier.sharedElement(
-                                sharedContentState = rememberSharedContentState(
-                                    key = "person-post-${post.id}"
-                                ),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                boundsTransform = { _, _ ->
-                                    tween(750)
-                                }
-                            )
-                        }
-                    } else {
-                        Modifier
+                key = { posts[it].id },
+                userScrollEnabled = !isSeeking,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                val post = posts[page]
+                val isCurrentPage = page == pagerState.currentPage
+                val seekingThisPost = isSeeking && isCurrentPage
+                val pageSemantics = if (isCurrentPage) Modifier else Modifier.clearAndSetSemantics {}
+                val transition = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                    with(sharedTransitionScope) {
+                        Modifier.sharedElement(
+                            sharedContentState = rememberSharedContentState(key = "person-post-${post.id}"),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            boundsTransform = { _, _ -> tween(750) },
+                        )
                     }
+                } else Modifier
 
-                when (post.mediaType) {
-                    MediaType.IMAGE -> {
-                        Box(
-                            modifier = postModifier
-                                .fillMaxWidth(0.95f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(60.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable { onShowReactionDialog(post.id) }
-                        ) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-
-                                AsyncImage(
-                                    model = posts[pageIndex].presignedURL,
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-
-                                if (posts[pageIndex].title.isNotBlank()) {
-                                    CaptionBasicLabel(
-                                        text = posts[pageIndex].title,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .fillMaxWidth(0.9f)
-                                            .padding(16.dp)
-                                            .focusRequester(captionFocusRequester)
-                                    )
-                                }
-
-                            }
-                        }
+                BoxWithConstraints(Modifier.fillMaxSize().then(pageSemantics), contentAlignment = Alignment.TopCenter) {
+                    val contentHeight = maxHeight - topBarHeight - bottomBarHeight
+                    val compact = contentHeight < 420.dp
+                    val sectionGap = if (compact) 10.dp else 22.dp
+                    val authorBottom = if (compact) 10.dp else 18.dp
+                    val captionGap = if (compact) 6.dp else 12.dp
+                    val captionHeight = if (post.title.isBlank()) 0.dp else with(LocalDensity.current) {
+                        26.sp.toDp() + captionGap
                     }
-
-                    MediaType.VIDEO -> {
-                        Box(
-                            modifier = postModifier
-                                .fillMaxWidth()
-                                .aspectRatio(1f)
-                                .combinedClickable(
-                                    onClick = { onShowReactionDialog(post.id) },
-                                    onLongClick = {
-                                        isEditable = !isEditable
-                                        if (!isEditable) {
-                                            isTranscriptionVisible = false
-                                        }
-                                    }
-                                ),
-                            contentAlignment = Alignment.Center
+                    val authorHeight = with(LocalDensity.current) { maxOf(44.dp, 38.sp.toDp() + 2.dp) }
+                    val detailsHeight = sectionGap * 2 + authorHeight + authorBottom + captionHeight + 48.dp + 8.dp
+                    val mediaSize = (contentHeight - detailsHeight).coerceAtLeast(128.dp)
+                    val cardWidth = minOf(maxWidth, mediaSize + 24.dp)
+                    Column(
+                        Modifier.width(cardWidth)
+                            .verticalScroll(rememberScrollState(), enabled = !seekingThisPost)
+                            .padding(start = 12.dp, end = 12.dp, top = topBarHeight, bottom = bottomBarHeight),
+                    ) {
+                        PostAuthor(
+                            post = post,
+                            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = sectionGap, bottom = authorBottom),
+                        )
+                        PostMedia(
+                            post = post,
+                            modifier = transition.fillMaxWidth().aspectRatio(1f),
+                            isPlaying = isCurrentPage,
+                            isSeeking = seekingThisPost,
+                            onTap = { onShowReactionDialog(post.id) },
+                            onLongPress = {
+                                isSeeking = !isSeeking
+                                showTranscript = false
+                            },
+                            onTranscript = {
+                                showTranscript = true
+                                onTranscript(post.id)
+                            },
+                        )
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .blur(if (seekingThisPost) 18.dp else 0.dp)
+                                .padding(start = 10.dp, end = 10.dp, top = sectionGap, bottom = 8.dp),
                         ) {
-                            VideoView(
-                                context = context,
-                                uri = post.presignedURL,
-                                isEditable = isEditable,
-                                isPlaying = pageIndex == pagerState.currentPage
+                            if (post.title.isNotBlank()) {
+                                Text(
+                                    text = post.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontSize = 20.sp,
+                                    lineHeight = 26.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Spacer(Modifier.height(captionGap))
+                            }
+                            ReactionsRow(
+                                curUser = currentUserId,
+                                reactionsData = post.reactions.orEmpty(),
+                                onReactionClick = { reaction ->
+                                    if (seekingThisPost) finishSeeking() else onReactionClick(post.id, reaction)
+                                },
+                                onAddReaction = {
+                                    if (seekingThisPost) finishSeeking() else onShowReactionDialog(post.id)
+                                },
                             )
-
-                            if (isEditable) {
-                                Icon(
-                                    imageVector = Icons.Default.TextFields,
-                                    contentDescription = "SpeechToText",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 30.dp, end = 30.dp)
-                                        .size(64.dp)
-                                        .clickable {
-                                            isTranscriptionVisible = true
-                                            onTranscript(post.id)
-                                        }
-                                )
-                            }
-
-                            if (posts[pageIndex].title.isNotBlank()) {
-                                CaptionBasicLabel(
-                                    text = posts[pageIndex].title,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .fillMaxWidth(0.9f)
-                                        .padding(16.dp)
-                                        .focusRequester(captionFocusRequester)
-                                )
-                            }
-                        }
-                    }
-
-                    MediaType.AUDIO -> {
-                        Box(
-                            modifier = postModifier
-                                .fillMaxWidth()
-                                .aspectRatio(1f)
-                                .combinedClickable(
-                                    onClick = { onShowReactionDialog(post.id) },
-                                    onLongClick = {
-                                        isEditable = !isEditable
-                                        if (!isEditable) {
-                                            isTranscriptionVisible = false
-                                        }
-                                    }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-
-                            AudioView(
-                                context = context,
-                                uri = post.presignedURL,
-                                isEditable = isEditable,
-                                isPlaying = pageIndex == pagerState.currentPage
-                            )
-
-                            if (isEditable) {
-                                Icon(
-                                    imageVector = Icons.Default.TextFields,
-                                    contentDescription = "SpeechToText",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 30.dp, end = 30.dp)
-                                        .size(64.dp)
-                                        .clickable {
-                                            isTranscriptionVisible = true
-                                            onTranscript(post.id)
-                                        }
-                                )
-                            }
-
-                            if (posts[pageIndex].title.isNotBlank()) {
-                                CaptionBasicLabel(
-                                    text = posts[pageIndex].title,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .fillMaxWidth(0.9f)
-                                        .padding(16.dp)
-                                        .focusRequester(captionFocusRequester)
-                                )
-                            }
                         }
                     }
                 }
-
             }
         }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(backgroundBlur)
-                    .clickable(
-                        enabled = isEditable,
-                        interactionSource = blurClickInteractionSource,
-                        indication = null
-                    ) {
-                        isEditable = false
-                        isTranscriptionVisible = false
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally
-
+        if (showTranscript) {
+            PostTranscription(
+                text = currentPost.transcription,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.9f)
+                    .fillMaxHeight(0.32f).padding(bottom = 16.dp),
+            )
+        }
+    }
+    if (postDialogInfo.isShowingActionsDialog) {
+        Dialog(onDismissRequest = { onShowReactionDialog(null) }) {
+            ReactionsDialog(
+                onReactionClick = { reaction ->
+                    onReactionClick(currentPost.id, reaction)
+                    onShowReactionDialog(null)
+                }
             ) {
-                currentPost?.let { post ->
-                    Text(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally),
-                        text = post.getDate(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = AppTextStyles.SupportingText
+                when (postDialogInfo) {
+                    is DialogInfo.PostDialogInfo -> PostDialogContent(
+                        isOwner = currentPost.isOwner,
+                        onHidePost = postDialogInfo.onHidePost,
+                        onDeletePost = postDialogInfo.onDeletePost,
                     )
-
-                    if (post.reactions != null) {
-                        ReactionsRow(
-                            curUser = currentUserId,
-                            reactionsData = post.reactions,
-                            onReactionClick = { reaction ->
-                                onReactionClick(post.id, reaction)
-                            },
-                            modifier = Modifier
-                                .height(65.dp)
-                                .padding(8.dp)
-                        )
-                    } else {
-                        Spacer(
-                            modifier = Modifier
-                                .height(65.dp)
-                                .padding(8.dp)
-                        )
-                    }
-
-                    if (postDialogInfo.isShowingActionsDialog) {
-                        Dialog(
-                            onDismissRequest = { onShowReactionDialog(null) }
-                        ) {
-                            ReactionsDialog(
-                                onReactionClick = { reaction ->
-                                    onReactionClick(post.id, reaction)
-                                    onShowReactionDialog(null)
-                                },
-                            ) {
-                                when (postDialogInfo) {
-                                    is DialogInfo.PostDialogInfo -> PostDialogContent(
-                                        isOwner = post.isOwner,
-                                        onHidePost = postDialogInfo.onHidePost,
-                                        onDeletePost = postDialogInfo.onDeletePost,
-                                    )
-
-                                    is DialogInfo.Hidden -> ShowDialogContent(
-                                        onShowPost = postDialogInfo.onShowPost
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        ProfileLabel(
-                            name = post.userName,
-                            imageUrl = post.avatarPresignedURL,
-                            height = screenHeight * 0.1f
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            bottom = dimensionResource(R.dimen.medium_padding),
-                            top = dimensionResource(R.dimen.small_padding)
-                        ),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    IconButton(
-                        onClick = {
-                            if (!isEditable) {
-                                onGoToGallery()
-                            }
-                        },
-                        modifier = Modifier.size(dimensionResource(R.dimen.sub_button_size))
-                    ) {
-                        Icon(
-                            Icons.Default.Photo,
-                            modifier = Modifier.size(40.dp),
-                            contentDescription = stringResource(R.string.icon_flash),
-                            tint = iconTint
-                        )
-                    }
-
-                    ContinueButtonAdaptive(
-                        onClick = {
-                            if (!isEditable) {
-                                onGoToTakePhoto()
-                            }
-                        },
-                        modifier = Modifier
-                            .width(screenWidth * 0.5f)
-                            .height(dimensionResource(R.dimen.sub_button_size)),
-                        stringResource(R.string.reply),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    )
-
-                    IconButton(
-                        onClick = {
-                            if (!isEditable) {
-                                currentPost?.let { post ->
-                                    onShowReactionDialog(post.id)
-                                }
-                            }
-                        },
-                        modifier = Modifier.size(dimensionResource(R.dimen.sub_button_size))
-                    ) {
-                        Icon(
-                            Icons.Outlined.MoreHoriz,
-                            modifier = Modifier.size(40.dp),
-                            contentDescription = stringResource(R.string.icon_flip_camera),
-                            tint = iconTint
-                        )
-                    }
-                }
-            }
-
-            if (isTranscriptionVisible) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .fillMaxSize(0.8f)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(color = MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(bottom = 2.dp),
-                            text = stringResource(R.string.transcription),
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(
-                                    RoundedCornerShape(15.dp)
-                                )
-                                .background(color = MaterialTheme.colorScheme.surface)
-                                .padding(4.dp)
-                                .fillMaxSize()
-                        ) {
-                            if (currentPost?.transcription == null) {
-                                LoadingOverlay()
-                            } else {
-                                Text(
-                                    modifier = Modifier
-                                        .padding(3.dp)
-                                        .verticalScroll(state = rememberScrollState()),
-                                    text = currentPost?.transcription
-                                        ?: stringResource(R.string.transcripting_error),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-
+                    is DialogInfo.Hidden -> ShowDialogContent(onShowPost = postDialogInfo.onShowPost)
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun PostAuthor(post: PostData, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val locale = LocalConfiguration.current.locales[0]
+    val date = remember(locale, post.createdAt) {
+        post.createdAtInstantOrNull()?.let { instant ->
+            val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMMd")
+            DateTimeFormatter.ofPattern(pattern, locale).withZone(ZoneId.systemDefault()).format(instant)
+        }
+    }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(lerp(colors.secondaryContainer, colors.primary, 0.25f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val name = post.userName.trim()
+            if (name.isEmpty()) {
+                Icon(Icons.Outlined.AccountCircle, contentDescription = null, tint = colors.onPrimaryContainer)
+            } else {
+                Text(
+                    text = name.substring(0, name.offsetByCodePoints(0, 1)).uppercase(locale),
+                    color = colors.onPrimaryContainer,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+            if (!post.avatarPresignedURL.isNullOrBlank()) {
+                AsyncImage(
+                    model = post.avatarPresignedURL,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = post.userName,
+                color = colors.onSurface,
+                style = MaterialTheme.typography.titleSmall,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (date != null) {
+                Text(
+                    text = date,
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Normal,
+                    lineHeight = 18.sp,
+                    letterSpacing = 0.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostMedia(
+    post: PostData,
+    modifier: Modifier,
+    isPlaying: Boolean,
+    isSeeking: Boolean,
+    onTap: () -> Unit,
+    onLongPress: () -> Unit,
+    onTranscript: () -> Unit,
+) {
+    val context = LocalContext.current
+    if (post.mediaType == MediaType.IMAGE) {
+        AsyncImage(
+            model = post.presignedURL,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClickLabel = stringResource(R.string.post_add_reaction), onClick = onTap),
+        )
+        return
+    }
+
+    Box(modifier.combinedClickable(onClick = onTap, onLongClick = onLongPress)) {
+        if (post.mediaType == MediaType.VIDEO) {
+            VideoView(context, post.presignedURL, isEditable = isSeeking, isPlaying = isPlaying)
+        } else {
+            AudioView(context, post.presignedURL, isEditable = isSeeking, isPlaying = isPlaying)
+        }
+        if (isSeeking) {
+            IconButton(
+                onClick = onTranscript,
+                modifier = Modifier.align(Alignment.TopEnd).padding(24.dp).size(48.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.TextFields,
+                    contentDescription = stringResource(R.string.transcription),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostTranscription(text: String?, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.transcription), style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            if (text == null) {
+                LoadingOverlay()
+            } else {
+                Text(
+                    text = text,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+@Preview(locale = "ru", widthDp = 390, heightDp = 844, showBackground = true)
 @Composable
 private fun WatchPhotoScreenPreview() {
+    val post = PostData(
+        id = "1",
+        userId = "maria",
+        userName = "Мария",
+        title = "Кофе с утра",
+        presignedURL = "",
+        mediaType = MediaType.IMAGE,
+        isOwner = false,
+        createdAt = "2026-03-12T14:38:50Z",
+        reactions = listOf(
+            ReactionData(ReactionType.HEART, listOf("1")),
+            ReactionData(ReactionType.CLOWN, listOf("2", "3", "4")),
+        ),
+    )
     MomentumTheme {
-        WatchPhotoScreenFull(
-            onShowReactionDialog = {},
-            onReactionClick = { _, _ -> },
-            onGoToTakePhoto = {},
-            onGoToGallery = {},
-            onGoToSettings = {},
-            onProfileClick = {},
-            onPostSelect = {},
-            onGoToFriends = {},
-            postDialogInfo = DialogInfo.PostDialogInfo(),
-            onTranscript = { _ -> },
-            postIndex = 0,
-            posts = listOf(
-                PostData(
-                    id = "1",
-                    userId = "preview-user",
-                    userName = "PreviewName",
-                    title = "Description",
-                    presignedURL = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-                    mediaType = MediaType.IMAGE,
-                    isOwner = false,
-                    reactions = listOf(
-                        ReactionData(
-                            emoji = ReactionType.HEART,
-                            users = listOf("user1")
-                        ),
-                        ReactionData(
-                            emoji = ReactionType.CLOWN,
-                            users = listOf("user1", "user2", "preview-user")
-                        ),
-                    ),
-                    createdAt = "2026-03-12T14:38:50.690942Z"
-                ),
-                PostData(
-                    id = "2",
-                    userId = "preview-user",
-                    userName = "PreviewName2",
-                    title = "Description2",
-                    presignedURL = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-                    mediaType = MediaType.IMAGE,
-                    isOwner = false,
-                    createdAt = "2026-03-12T14:38:50.690942Z"
-                )
-            ),
-            uiState = PostsState(
-                posts = listOf(
-                    PostData(
-                        id = "1",
-                        userId = "preview-user",
-                        userName = "PreviewName",
-                        title = "Description",
-                        presignedURL = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-                        mediaType = MediaType.IMAGE,
-                        isOwner = false,
-                        reactions = listOf(
-                            ReactionData(
-                                emoji = ReactionType.HEART,
-                                users = listOf("user1")
-                            ),
-                            ReactionData(
-                                emoji = ReactionType.CLOWN,
-                                users = listOf("user1", "user2", "preview-user")
-                            ),
-                        ),
-                        createdAt = "2026-03-12T14:38:50.690942Z"
-                    ),
-                    PostData(
-                        id = "2",
-                        userId = "preview-user",
-                        userName = "PreviewName2",
-                        title = "Description2",
-                        presignedURL = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-                        mediaType = MediaType.IMAGE,
-                        isOwner = true,
-                        createdAt = "2026-03-12T14:38:50.690942Z"
-                    )
-                ),
-                hiddenPosts = listOf(),
-                isRefreshing = false,
-                currentUserId = "123"
+        Box(Modifier.fillMaxSize()) {
+            WatchPhotoScreenFull(
+                onGoToTakePhoto = {},
+                onGoToGallery = {},
+                onTranscript = {},
+                onPostSelect = {},
+                postDialogInfo = DialogInfo.PostDialogInfo(),
+                onShowReactionDialog = {},
+                onReactionClick = { _, _ -> },
+                postIndex = 0,
+                posts = listOf(post),
+                uiState = PostsState(posts = listOf(post), hiddenPosts = emptyList(), isRefreshing = false, currentUserId = "me"),
             )
-        )
+            MainTopBar(
+                onProfileClick = {},
+                onGoToFriends = {},
+                onGoToSettings = {},
+                modifier = Modifier.statusBarsPadding(),
+            )
+        }
     }
 }

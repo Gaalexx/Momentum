@@ -189,6 +189,7 @@
 
     <string name="placeholder_code">X X X X X X</string>
     <string name="reply">Ответить</string>
+    <string name="post_add_reaction">Добавить реакцию</string>
     <string name="play">Проиграть</string>
 
     <!-- Settings Errors -->

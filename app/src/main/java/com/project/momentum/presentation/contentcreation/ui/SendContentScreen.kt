@@ -68,7 +68,7 @@ import com.project.momentum.R
 import com.project.momentum.presentation.contentcreation.mediaconfig.AudioRecordingFormat
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
 import com.project.momentum.presentation.contentcreation.permissions.rememberCameraPermissionState
-import com.project.momentum.presentation.contentcreation.ui.assets.CameraTopBar
+import com.project.momentum.presentation.common.assets.MainTopBar
 import com.project.momentum.presentation.contentcreation.viewmodel.ContentCreationViewModel
 import com.project.momentum.presentation.contentcreation.viewmodel.UploadEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.UploadState
@@ -212,17 +212,11 @@ fun SendContentScreen(
                 .background(MaterialTheme.colorScheme.surface)
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
-            CameraTopBar(
+            MainTopBar(
                 onProfileClick = onProfileClick,
-                onGoToSettings = onGoToSettings,
                 onGoToFriends = onGoToFriends,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .padding(horizontal = 14.dp),
+                onGoToSettings = onGoToSettings,
             )
-
-            Spacer(Modifier.height(5.dp))
 
             Box(
                 modifier = modifier.fillMaxWidth(),

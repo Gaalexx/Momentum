@@ -16,9 +16,6 @@ import com.project.momentum.presentation.common.assets.DialogInfo
 fun WatchHiddenPhotoScreenRoute(
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
-    onProfileClick: () -> Unit,
-    onGoToSettings: () -> Unit,
-    onGoToFriends: () -> Unit,
     postIndex: Int,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
@@ -27,14 +24,11 @@ fun WatchHiddenPhotoScreenRoute(
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
 
-    val hiddenPosts by postsViewModel.getHiddenPostsFlow().collectAsStateWithLifecycle()
+    val hiddenPosts by remember(postsViewModel) { postsViewModel.getHiddenPostsFlow() }.collectAsStateWithLifecycle()
 
     WatchPhotoScreenFull(
         onGoToTakePhoto = onGoToTakePhoto,
         onGoToGallery = onGoToGallery,
-        onProfileClick = onProfileClick,
-        onGoToSettings = onGoToSettings,
-        onGoToFriends = onGoToFriends,
 
         postDialogInfo = DialogInfo.Hidden(
             onShowPost = {

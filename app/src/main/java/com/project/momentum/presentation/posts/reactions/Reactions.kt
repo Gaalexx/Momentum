@@ -6,25 +6,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,13 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import com.project.momentum.R
 import com.project.momentum.domain.posts.model.ReactionData
 import com.project.momentum.domain.posts.model.ReactionType
+import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.theme.AppTextStyles
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
@@ -74,47 +79,27 @@ fun ReactionButtonWithCounter(
     counter: Int,
     modifier: Modifier = Modifier,
     isActive: Boolean = false,
-    avatarURL: String? = null,
     onClick: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
-    val bg = if (isActive) colors.primary.copy(alpha = 0.3f) else colors.surfaceVariant.copy(alpha = 0.5f)
-
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+    Surface(
+        checked = isActive,
+        onCheckedChange = { onClick() },
+        modifier = modifier,
+        shape = CircleShape,
+        color = if (isActive) colors.primaryContainer else colors.surfaceVariant,
+        contentColor = if (isActive) colors.onPrimaryContainer else colors.onSurface,
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 4.dp),
+                .widthIn(min = 64.dp)
+                .heightIn(min = 36.dp)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            Text(
-                text = emoji.emoji,
-                style = AppTextStyles.MainText,
-                color = colors.onSurface,
-            )
-            if (counter == 1 && avatarURL != null) {
-                AsyncImage(
-                    model = avatarURL,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(50))
-                )
-            }
-            else {
-                Text(
-                    text = counter.toString(),
-                    style = AppTextStyles.MainText,
-                    color = colors.onSurface,
-                )
-            }
+            Text(emoji.emoji, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            Text(counter.toString(), style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }
@@ -224,26 +209,34 @@ fun ReactionsRow(
     curUser: String,
     reactionsData: List<ReactionData>,
     onReactionClick: (ReactionType) -> Unit,
-    modifier: Modifier = Modifier
+    onAddReaction: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyRow (
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        contentPadding = PaddingValues(4.dp),
-        userScrollEnabled = true,
-        modifier = modifier.fillMaxWidth()
+    LazyRow(
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items(
-            items = reactionsData.sortedByDescending{ it.users.size },
-            key = { it.emoji.serverKey }
-        ) {
+            items = reactionsData.sortedByDescending { it.users.size },
+            key = { it.emoji.serverKey },
+        ) { reaction ->
             ReactionButtonWithCounter(
-                emoji = it.emoji,
-                counter = it.users.size,
-                modifier = Modifier
-                    .width(60.dp)
-                    .fillMaxHeight(),
-                isActive = curUser in it.users,
-                onClick = remember(it.emoji.serverKey) { { onReactionClick(it.emoji) } }
+                emoji = reaction.emoji,
+                counter = reaction.users.size,
+                isActive = curUser in reaction.users,
+                onClick = { onReactionClick(reaction.emoji) },
+            )
+        }
+        item {
+            CircleButton(
+                onClick = onAddReaction,
+                icon = Icons.Rounded.Add,
+                modifier = Modifier.minimumInteractiveComponentSize(),
+                contentDescription = stringResource(R.string.post_add_reaction),
+                size = 44.dp,
+                iconSize = 20.dp,
+                shadowElevation = 0.dp,
             )
         }
     }

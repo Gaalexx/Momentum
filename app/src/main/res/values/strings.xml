@@ -187,6 +187,7 @@
     <!-- Words -->
     <string name="placeholder_code">X X X X X X</string>
     <string name="reply">Reply</string>
+    <string name="post_add_reaction">Add reaction</string>
     <string name="play">Play</string>
 
     <!-- Settings Errors -->
