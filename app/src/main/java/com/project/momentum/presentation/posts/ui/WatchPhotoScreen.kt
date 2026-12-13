@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -296,7 +297,8 @@ fun WatchPhotoScreen(
         return
     }
 
-    val pagerState = rememberPagerState(initialPage = postIndex.coerceIn(posts.indices)) { posts.size }
+    val pagerState =
+        rememberPagerState(initialPage = postIndex.coerceIn(posts.indices)) { posts.size }
     val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
     var isSeeking by remember(currentPost.id) { mutableStateOf(false) }
     var showTranscript by remember(currentPost.id) { mutableStateOf(false) }
@@ -316,7 +318,12 @@ fun WatchPhotoScreen(
             onClick = finishSeeking,
         )
     } else Modifier
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).then(dismissSeek)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .then(dismissSeek)
+    ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
@@ -338,46 +345,73 @@ fun WatchPhotoScreen(
                 key = { posts[it].id },
                 userScrollEnabled = !isSeeking,
                 modifier = Modifier.fillMaxSize(),
+                flingBehavior = PagerDefaults.flingBehavior(
+                    state = pagerState,
+                    snapPositionalThreshold = 0.15f
+                )
             ) { page ->
                 val post = posts[page]
                 val isCurrentPage = page == pagerState.currentPage
                 val seekingThisPost = isSeeking && isCurrentPage
-                val pageSemantics = if (isCurrentPage) Modifier else Modifier.clearAndSetSemantics {}
-                val transition = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-                    with(sharedTransitionScope) {
-                        Modifier.sharedElement(
-                            sharedContentState = rememberSharedContentState(key = "person-post-${post.id}"),
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            boundsTransform = { _, _ -> tween(750) },
-                        )
-                    }
-                } else Modifier
+                val pageSemantics =
+                    if (isCurrentPage) Modifier else Modifier.clearAndSetSemantics {}
+                val transition =
+                    if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                        with(sharedTransitionScope) {
+                            Modifier.sharedElement(
+                                sharedContentState = rememberSharedContentState(key = "person-post-${post.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                                boundsTransform = { _, _ -> tween(750) },
+                            )
+                        }
+                    } else Modifier
 
-                BoxWithConstraints(Modifier.fillMaxSize().then(pageSemantics), contentAlignment = Alignment.TopCenter) {
+                BoxWithConstraints(
+                    Modifier
+                        .fillMaxSize()
+                        .then(pageSemantics),
+                    contentAlignment = Alignment.TopCenter
+                ) {
                     val contentHeight = maxHeight - topBarHeight - bottomBarHeight
                     val compact = contentHeight < 420.dp
                     val sectionGap = if (compact) 10.dp else 22.dp
                     val authorBottom = if (compact) 10.dp else 18.dp
                     val captionGap = if (compact) 6.dp else 12.dp
-                    val captionHeight = if (post.title.isBlank()) 0.dp else with(LocalDensity.current) {
-                        26.sp.toDp() + captionGap
-                    }
-                    val authorHeight = with(LocalDensity.current) { maxOf(44.dp, 38.sp.toDp() + 2.dp) }
-                    val detailsHeight = sectionGap * 2 + authorHeight + authorBottom + captionHeight + 48.dp + 8.dp
+                    val captionHeight =
+                        if (post.title.isBlank()) 0.dp else with(LocalDensity.current) {
+                            26.sp.toDp() + captionGap
+                        }
+                    val authorHeight =
+                        with(LocalDensity.current) { maxOf(44.dp, 38.sp.toDp() + 2.dp) }
+                    val detailsHeight =
+                        sectionGap * 2 + authorHeight + authorBottom + captionHeight + 48.dp + 8.dp
                     val mediaSize = (contentHeight - detailsHeight).coerceAtLeast(128.dp)
                     val cardWidth = minOf(maxWidth, mediaSize + 24.dp)
                     Column(
-                        Modifier.width(cardWidth)
+                        Modifier
+                            .width(cardWidth)
                             .verticalScroll(rememberScrollState(), enabled = !seekingThisPost)
-                            .padding(start = 12.dp, end = 12.dp, top = topBarHeight, bottom = bottomBarHeight),
+                            .padding(
+                                start = 12.dp,
+                                end = 12.dp,
+                                top = topBarHeight,
+                                bottom = bottomBarHeight
+                            ),
                     ) {
                         PostAuthor(
                             post = post,
-                            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = sectionGap, bottom = authorBottom),
+                            modifier = Modifier.padding(
+                                start = 10.dp,
+                                end = 10.dp,
+                                top = sectionGap,
+                                bottom = authorBottom
+                            ),
                         )
                         PostMedia(
                             post = post,
-                            modifier = transition.fillMaxWidth().aspectRatio(1f),
+                            modifier = transition
+                                .fillMaxWidth()
+                                .aspectRatio(1f),
                             isPlaying = isCurrentPage,
                             isSeeking = seekingThisPost,
                             onTap = { onShowReactionDialog(post.id) },
@@ -391,9 +425,15 @@ fun WatchPhotoScreen(
                             },
                         )
                         Column(
-                            Modifier.fillMaxWidth()
+                            Modifier
+                                .fillMaxWidth()
                                 .blur(if (seekingThisPost) 18.dp else 0.dp)
-                                .padding(start = 10.dp, end = 10.dp, top = sectionGap, bottom = 8.dp),
+                                .padding(
+                                    start = 10.dp,
+                                    end = 10.dp,
+                                    top = sectionGap,
+                                    bottom = 8.dp
+                                ),
                         ) {
                             if (post.title.isNotBlank()) {
                                 Text(
@@ -409,10 +449,15 @@ fun WatchPhotoScreen(
                                 curUser = currentUserId,
                                 reactionsData = post.reactions.orEmpty(),
                                 onReactionClick = { reaction ->
-                                    if (seekingThisPost) finishSeeking() else onReactionClick(post.id, reaction)
+                                    if (seekingThisPost) finishSeeking() else onReactionClick(
+                                        post.id,
+                                        reaction
+                                    )
                                 },
                                 onAddReaction = {
-                                    if (seekingThisPost) finishSeeking() else onShowReactionDialog(post.id)
+                                    if (seekingThisPost) finishSeeking() else onShowReactionDialog(
+                                        post.id
+                                    )
                                 },
                             )
                         }
@@ -423,8 +468,11 @@ fun WatchPhotoScreen(
         if (showTranscript) {
             PostTranscription(
                 text = currentPost.transcription,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.9f)
-                    .fillMaxHeight(0.32f).padding(bottom = 16.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(0.9f)
+                    .fillMaxHeight(0.32f)
+                    .padding(bottom = 16.dp),
             )
         }
     }
@@ -442,6 +490,7 @@ fun WatchPhotoScreen(
                         onHidePost = postDialogInfo.onHidePost,
                         onDeletePost = postDialogInfo.onDeletePost,
                     )
+
                     is DialogInfo.Hidden -> ShowDialogContent(onShowPost = postDialogInfo.onShowPost)
                 }
             }
@@ -456,7 +505,8 @@ private fun PostAuthor(post: PostData, modifier: Modifier = Modifier) {
     val date = remember(locale, post.createdAt) {
         post.createdAtInstantOrNull()?.let { instant ->
             val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMMd")
-            DateTimeFormatter.ofPattern(pattern, locale).withZone(ZoneId.systemDefault()).format(instant)
+            DateTimeFormatter.ofPattern(pattern, locale).withZone(ZoneId.systemDefault())
+                .format(instant)
         }
     }
     Row(
@@ -465,12 +515,19 @@ private fun PostAuthor(post: PostData, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(44.dp).clip(CircleShape).background(lerp(colors.secondaryContainer, colors.primary, 0.25f)),
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(lerp(colors.secondaryContainer, colors.primary, 0.25f)),
             contentAlignment = Alignment.Center,
         ) {
             val name = post.userName.trim()
             if (name.isEmpty()) {
-                Icon(Icons.Outlined.AccountCircle, contentDescription = null, tint = colors.onPrimaryContainer)
+                Icon(
+                    Icons.Outlined.AccountCircle,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer
+                )
             } else {
                 Text(
                     text = name.substring(0, name.offsetByCodePoints(0, 1)).uppercase(locale),
@@ -528,9 +585,13 @@ private fun PostMedia(
             model = post.presignedURL,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = modifier.clip(RoundedCornerShape(28.dp))
+            modifier = modifier
+                .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(onClickLabel = stringResource(R.string.post_add_reaction), onClick = onTap),
+                .clickable(
+                    onClickLabel = stringResource(R.string.post_add_reaction),
+                    onClick = onTap
+                ),
         )
         return
     }
@@ -544,7 +605,10 @@ private fun PostMedia(
         if (isSeeking) {
             IconButton(
                 onClick = onTranscript,
-                modifier = Modifier.align(Alignment.TopEnd).padding(24.dp).size(48.dp)
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(24.dp)
+                    .size(48.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
             ) {
                 Icon(
@@ -559,9 +623,16 @@ private fun PostMedia(
 
 @Composable
 private fun PostTranscription(text: String?, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.transcription), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.transcription),
+                style = MaterialTheme.typography.titleSmall
+            )
             Spacer(Modifier.height(8.dp))
             if (text == null) {
                 LoadingOverlay()
@@ -605,7 +676,12 @@ private fun WatchPhotoScreenPreview() {
                 onReactionClick = { _, _ -> },
                 postIndex = 0,
                 posts = listOf(post),
-                uiState = PostsState(posts = listOf(post), hiddenPosts = emptyList(), isRefreshing = false, currentUserId = "me"),
+                uiState = PostsState(
+                    posts = listOf(post),
+                    hiddenPosts = emptyList(),
+                    isRefreshing = false,
+                    currentUserId = "me"
+                ),
             )
             MainTopBar(
                 onProfileClick = {},
