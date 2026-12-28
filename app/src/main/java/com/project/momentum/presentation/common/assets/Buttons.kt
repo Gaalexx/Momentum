@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,13 +71,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
 import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.contentcreation.structures.SwipeOffsetHolder
 import com.project.momentum.presentation.contentcreation.structures.rememberSwipeOffsetHolder
-import com.project.momentum.presentation.settings.ui.SubscriptionOption
 import kotlin.math.roundToInt
 
 
@@ -915,7 +912,6 @@ fun BuyButton(
 @Composable
 fun StableSwitch(
     enabled: Boolean,
-    onEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = 52.dp,
     height: Dp = 32.dp,
@@ -925,10 +921,10 @@ fun StableSwitch(
     thumbColor: Color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     val trackRadius = height / 2
-    val thumbRadius = thumbSize / 2
+    val inset = (height - thumbSize) / 2
 
     val thumbOffset by animateDpAsState(
-        targetValue = if (enabled) width - thumbSize - 6.dp else 6.dp, label = "thumbOffset"
+        targetValue = if (enabled) width - thumbSize - inset else inset, label = "thumbOffset"
     )
 
     Box(
@@ -936,9 +932,7 @@ fun StableSwitch(
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(trackRadius))
-            .background(if (enabled) enabledTrackColor else disabledTrackColor)
-            .clickable { onEnabledChange(!enabled) }
-            .padding(horizontal = 0.dp),
+            .background(if (enabled) enabledTrackColor else disabledTrackColor),
         contentAlignment = Alignment.CenterStart) {
         Box(
             modifier = Modifier
@@ -950,117 +944,6 @@ fun StableSwitch(
     }
 }
 
-
-@Composable
-fun SwitchRow(
-    text: String, enabled: Boolean, onEnabledChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = text,
-            style = AppTextStyles.MainText,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-
-        StableSwitch(
-            enabled = enabled, onEnabledChange = onEnabledChange
-        )
-    }
-}
-
-@Composable
-fun PremiumFeatureItem(
-    text: String, icon: ImageVector
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.size(24.dp)
-        )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            text = text, style = AppTextStyles.MainText, color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-fun SubscriptionOptionCard(
-    option: SubscriptionOption, isSelected: Boolean, onSelect: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(0.8f)
-            .clickable(onClick = onSelect),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(
-                    if (isSelected) {
-                        Modifier.border(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                    } else {
-                        Modifier
-                    }
-                )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = option.title,
-                    style = AppTextStyles.SubHeadlines.copy(fontSize = 14.sp),
-                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = option.price,
-                    style = AppTextStyles.Headlines.copy(fontSize = 16.sp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-
-                Text(
-                    text = option.month_cost,
-                    style = AppTextStyles.SupportingText.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 fun ThemeCard(
@@ -1146,17 +1029,6 @@ fun ButtonForDelete(
     )
 }
 
-
-@Preview(name = "Subscription Option Card", group = "Buttons")
-@Composable
-fun SubscriptionOptionCardPreview() = MomentumTheme {
-    SubscriptionOptionCard(
-        option = SubscriptionOption(
-            title = "Год",
-            price = "1200",
-            month_cost = "100",
-        ), isSelected = false, onSelect = {})
-}
 
 @Preview(name = "Subscription Option Card", group = "Buttons")
 @Composable

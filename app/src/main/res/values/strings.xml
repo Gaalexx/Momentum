@@ -152,27 +152,44 @@
     <string name="settings_privacy_account_visibility">Account visibility</string>
     <string name="settings_privacy_recommend_to_contacts">Recommend me to contacts</string>
     <string name="settings_friend_requests">Friend requests</string>
-    <string name="settings_themes">Themes</string>
+    <string name="settings_system_theme">System default</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_permission_description">Momentum can notify you of new posts, reactions and friend requests.</string>
+    <string name="settings_notifications_disabled">To receive Momentum notifications, allow them in Android settings.</string>
+    <string name="settings_not_now">Not now</string>
+    <string name="settings_got_it">Got it</string>
+    <string name="settings_subscription">Subscription</string>
+    <string name="settings_premium_included">Included</string>
+    <string name="settings_buy_for">Buy for %1$s</string>
+    <string name="settings_payment_unavailable">Payments are not available yet.</string>
+    <string name="settings_delete_title">Confirm deletion</string>
+    <string name="settings_delete_hint">Enter the six-digit code from the Momentum email.</string>
+    <string name="settings_delete_confirmation">Delete account?</string>
+    <string name="settings_delete_description">Confirm that you want to delete your Momentum account.</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_send_failed">Couldn’t send the code. Try again.</string>
+    <string name="settings_delete_failed">Couldn’t delete the account. Try again.</string>
+    <string name="settings_themes">Appearance</string>
     <string name="settings_hidden_posts">Hidden posts</string>
 
     <!-- Settings Premium Screen -->
-    <string name="settings_premium_title">Premium </string>
+    <string name="settings_premium_title">Momentum Premium</string>
     <string name="settings_premium_description_1">- more warmth,</string>
     <string name="settings_premium_description_2">fewer limits</string>
-    <string name="settings_premium_feature_voice">Voice message transcription in 1 click</string>
-    <string name="settings_premium_feature_no_limits">No limits on videos and voice messages</string>
-    <string name="settings_premium_feature_friends">No friend limits</string>
+    <string name="settings_premium_feature_voice">Voice message transcripts</string>
+    <string name="settings_premium_feature_no_limits">Unlimited videos and voice messages</string>
+    <string name="settings_premium_feature_friends">Unlimited friends</string>
     <string name="settings_premium_feature_no_ads">No ads</string>
     <string name="settings_premium_feature_cloud">Unlimited cloud storage</string>
-    <string name="settings_premium_duration">Subscription duration:</string>
+    <string name="settings_premium_duration">Subscription period</string>
     <string name="settings_premium_one_month">Month</string>
-    <string name="settings_premium_one_month_cost">299₽</string>
+    <string name="settings_premium_one_month_cost">299 ₽</string>
     <string name="settings_premium_three_month">3 months</string>
-    <string name="settings_premium_three_month_cost">799₽</string>
-    <string name="settings_premium_three_month_cost_per_month">266.3₽/month</string>
+    <string name="settings_premium_three_month_cost">799 ₽</string>
+    <string name="settings_premium_three_month_cost_per_month">266.3 ₽/month</string>
     <string name="settings_premium_one_year">Year</string>
-    <string name="settings_premium_one_year_cost">2990₽</string>
-    <string name="settings_premium_one_year_cost_per_month">249.1₽/month</string>
+    <string name="settings_premium_one_year_cost">2 990 ₽</string>
+    <string name="settings_premium_one_year_cost_per_month">249.1 ₽/month</string>
     <string name="settings_premium_buy">Buy Premium</string>
 
     <!-- Settings Notifications Screen -->

@@ -94,6 +94,7 @@ internal fun AuthCodeInput(
     enabled: Boolean,
     errorMessage: String?,
     onSubmit: () -> Unit,
+    showPlaceholders: Boolean = false,
 ) {
     var selection by remember { mutableStateOf(TextRange(value.length)) }
     var focused by remember { mutableStateOf(false) }
@@ -169,6 +170,12 @@ internal fun AuthCodeInput(
                                     Modifier
                                         .size(2.dp, 23.dp)
                                         .background(MaterialTheme.colorScheme.primary)
+                                )
+                            } else if (showPlaceholders) {
+                                Spacer(
+                                    Modifier
+                                        .size(6.dp, 2.dp)
+                                        .background(MaterialTheme.colorScheme.onSurfaceVariant)
                                 )
                             }
                         }

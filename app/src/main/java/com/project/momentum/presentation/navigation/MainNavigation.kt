@@ -50,9 +50,9 @@ import com.project.momentum.presentation.friends.ui.FriendsScreenRoute
 import com.project.momentum.presentation.offline.ui.NoInternetScreen
 import com.project.momentum.presentation.posts.ui.GalleryScreen
 import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRoute
-import com.project.momentum.presentation.settings.ui.DeleteAccountCheckCodeScreen
-import com.project.momentum.presentation.settings.ui.SettingsMainScreen
-import com.project.momentum.presentation.settings.ui.SettingsPremiumScreen
+import com.project.momentum.presentation.settings.ui.DeleteAccountCheckCodeScreenRoot
+import com.project.momentum.presentation.settings.ui.SettingsMainScreenRoot
+import com.project.momentum.presentation.settings.ui.SettingsPremiumScreenRoot
 import com.project.momentum.presentation.navigation.viewmodel.AppStartState
 import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
 import com.project.momentum.presentation.common.assets.MainTopBar
@@ -304,7 +304,7 @@ fun MainScreen(
 
                 entry<NavRoutes.Settings> {
                     val isDefaultTheme by themeManager.isDefaultTheme.collectAsState()
-                    SettingsMainScreen(
+                    SettingsMainScreenRoot(
                         onBackClick = {
                             closeOverlay()
                         },
@@ -446,7 +446,7 @@ fun MainScreen(
 
 
                 entry<NavRoutes.DeleteAccountCheckCode> {
-                    DeleteAccountCheckCodeScreen(
+                    DeleteAccountCheckCodeScreenRoot(
                         onBackClick = {
                             closeOverlay()
                         },
@@ -463,14 +463,7 @@ fun MainScreen(
                 }
 
                 entry<NavRoutes.Premium> {
-                    SettingsPremiumScreen(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onBuyClick = {
-
-                        }
-                    )
+                    SettingsPremiumScreenRoot(onBackClick = ::closeOverlay)
                 }
             }
 

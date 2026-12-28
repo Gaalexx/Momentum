@@ -49,6 +49,7 @@ internal fun AuthFormLayout(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     registrationStep: Int? = null,
+    @StringRes title: Int = if (registrationStep == null) R.string.label_authorization else R.string.label_create_account,
     content: @Composable (spacingScale: Float) -> Unit,
 ) = AuthScreenStyle {
     BoxWithConstraints(
@@ -67,7 +68,7 @@ internal fun AuthFormLayout(
                 .verticalScroll(rememberScrollState())
         ) {
             AppTopBar(
-                label = if (registrationStep == null) R.string.label_authorization else R.string.label_create_account,
+                label = title,
                 modifier = Modifier.heightIn(min = 64.dp),
                 titleColor = MaterialTheme.colorScheme.onSurface,
                 titleStyle = MaterialTheme.typography.titleLarge,

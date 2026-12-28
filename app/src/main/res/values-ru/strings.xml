@@ -152,28 +152,45 @@
     <string name="settings_privacy_account_visibility">Видимость аккаунта</string>
     <string name="settings_privacy_recommend_to_contacts">Рекомендовать меня контактам</string>
     <string name="settings_friend_requests">Запросы в друзья</string>
-    <string name="settings_themes">Темы</string>
+    <string name="settings_system_theme">Как в системе</string>
+    <string name="settings_account">Аккаунт</string>
+    <string name="settings_permission_description">Momentum сможет сообщать о новых публикациях, реакциях и запросах в друзья.</string>
+    <string name="settings_notifications_disabled">Чтобы получать уведомления Momentum, разрешите их в настройках Android.</string>
+    <string name="settings_not_now">Не сейчас</string>
+    <string name="settings_got_it">Понятно</string>
+    <string name="settings_subscription">Подписка</string>
+    <string name="settings_premium_included">В подписке</string>
+    <string name="settings_buy_for">Купить за %1$s</string>
+    <string name="settings_payment_unavailable">Оплата пока недоступна.</string>
+    <string name="settings_delete_title">Подтвердите удаление</string>
+    <string name="settings_delete_hint">Введите шестизначный код из письма Momentum.</string>
+    <string name="settings_delete_confirmation">Удалить аккаунт?</string>
+    <string name="settings_delete_description">Подтвердите, что хотите удалить свой аккаунт Momentum.</string>
+    <string name="settings_cancel">Отмена</string>
+    <string name="settings_send_failed">Не удалось отправить код. Попробуйте ещё раз.</string>
+    <string name="settings_delete_failed">Не удалось удалить аккаунт. Попробуйте ещё раз.</string>
+    <string name="settings_themes">Оформление</string>
     <string name="settings_hidden_posts">Скрытые посты</string>
 
 
     <!-- Settings Premium Screen -->
-    <string name="settings_premium_title">Premium </string>
+    <string name="settings_premium_title">Momentum Premium</string>
     <string name="settings_premium_description_1">- больше тепла,</string>
     <string name="settings_premium_description_2">меньше ограничений</string>
-    <string name="settings_premium_feature_voice">Расшифровка голосовых в 1 клик</string>
-    <string name="settings_premium_feature_no_limits">Без лимитов на видео и голосовые</string>
-    <string name="settings_premium_feature_friends">Без лимитов друзей</string>
+    <string name="settings_premium_feature_voice">Расшифровка голосовых</string>
+    <string name="settings_premium_feature_no_limits">Видео и голосовые без лимита</string>
+    <string name="settings_premium_feature_friends">Сколько угодно друзей</string>
     <string name="settings_premium_feature_no_ads">Без рекламы</string>
     <string name="settings_premium_feature_cloud">Безлимитное облачное хранение</string>
-    <string name="settings_premium_duration">Длительность подписки:</string>
+    <string name="settings_premium_duration">Период подписки</string>
     <string name="settings_premium_one_month">Месяц</string>
-    <string name="settings_premium_one_month_cost">299₽</string>
+    <string name="settings_premium_one_month_cost">299 ₽</string>
     <string name="settings_premium_three_month">3 месяца</string>
-    <string name="settings_premium_three_month_cost">799₽</string>
-    <string name="settings_premium_three_month_cost_per_month">266,3₽/мес</string>
+    <string name="settings_premium_three_month_cost">799 ₽</string>
+    <string name="settings_premium_three_month_cost_per_month">266,3 ₽/мес.</string>
     <string name="settings_premium_one_year">Год</string>
-    <string name="settings_premium_one_year_cost">2990₽</string>
-    <string name="settings_premium_one_year_cost_per_month">249,1₽/мес</string>
+    <string name="settings_premium_one_year_cost">2 990 ₽</string>
+    <string name="settings_premium_one_year_cost_per_month">249,1 ₽/мес.</string>
     <string name="settings_premium_buy">Купить премиум</string>
 
     <!-- Settings Notifications Screen -->
