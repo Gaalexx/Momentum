@@ -1,31 +1,20 @@
 package com.project.momentum.presentation.friends.ui.assets
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Surface
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.PersonRemove
-import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,282 +22,160 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import com.project.momentum.R
 import com.project.momentum.domain.friends.model.User
+import com.project.momentum.presentation.common.assets.ActionSheet
+import com.project.momentum.presentation.common.assets.AppButton
+import com.project.momentum.presentation.common.assets.AppTextField
+import com.project.momentum.presentation.common.assets.FormButton
+import com.project.momentum.presentation.common.assets.FormButtonStyle
+import com.project.momentum.presentation.common.assets.ProfileAvatar
 import com.project.momentum.presentation.friends.viewmodel.FriendsScreenEvent
 import com.project.momentum.presentation.friends.viewmodel.SelectedIndex
-import com.project.momentum.presentation.common.assets.CancelButtonAdaptive
-import com.project.momentum.presentation.common.assets.ContinueButtonAdaptive
-import com.project.momentum.presentation.common.assets.TextFieldRegistration
-import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.MomentumTheme
-
 
 @Composable
-fun SingleChoiceSegmentedButton(
-    modifier: Modifier = Modifier,
-    selectedIndex: SelectedIndex = SelectedIndex.EMAIL,
-    onEvent: (FriendsScreenEvent) -> Unit
-) {
-    val options = listOf(
-        stringResource(R.string.email),
-        stringResource(R.string.login)
-    )
-
-    SingleChoiceSegmentedButtonRow(
-        modifier = modifier
-    ) {
-        options.forEachIndexed { index, label ->
-            SegmentedButton(
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = options.size
-                ),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                    activeContainerColor = MaterialTheme.colorScheme.primary,
-                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                    activeBorderColor = MaterialTheme.colorScheme.primary,
-                    inactiveBorderColor = MaterialTheme.colorScheme.outline
-                ),
-                onClick = {
-                    onEvent(
-                        FriendsScreenEvent.ChangeSelectedIndex(
-                            SelectedIndex.fromIndex(
-                                index
-                            )
-                        )
-                    )
-                },
-                selected = index == selectedIndex.index,
-                label = {
-                    Text(
-                        label,
-                        style = AppTextStyles.ButtonText
-                    )
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun AddFriendDialog(
+internal fun AddFriendDialog(
     value: String,
     selectedIndex: SelectedIndex,
-    onEvent: (FriendsScreenEvent) -> Unit = {},
-    placeholder: String = "",
-    onValueChange: (String) -> Unit,
-    isError: Boolean = false,
-    errorText: String? = "",
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onEvent: (FriendsScreenEvent) -> Unit,
+    errorText: String?
 ) {
+    val colors = MaterialTheme.colorScheme
+    val byEmail = selectedIndex == SelectedIndex.EMAIL
+    val label = stringResource(if (byEmail) R.string.email else R.string.login)
+    val sendRequest = {
+        val identifier = value.trim()
+        if (identifier.isNotEmpty()) {
+            val request = if (byEmail) {
+                FriendsScreenEvent.CreateFriendRequest.EmailRequest(identifier)
+            } else {
+                FriendsScreenEvent.CreateFriendRequest.LoginRequest(identifier)
+            }
+            onEvent(request)
+        }
+    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth(0.9f)
-            .fillMaxHeight(0.4f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface)
+    ActionSheet(
+        title = R.string.friend_search,
+        onDismiss = { onEvent(FriendsScreenEvent.ShowAddFriendDialogEvent(false)) }
     ) {
-
-        Column(
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .align(Alignment.Center)
+                .fillMaxWidth()
+                .selectableGroup()
+                .background(colors.surfaceVariant, MaterialTheme.shapes.large)
+                .padding(4.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.friend_search),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = AppTextStyles.Headlines
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(2f),
-                contentAlignment = Alignment.Center
-            ) {
-                TextFieldRegistration(
-                    value = value,
-                    onValueChange = onValueChange,
-                    isError = isError,
-                    errorText = errorText,
-                    placeholder = placeholder,
+            listOf(SelectedIndex.EMAIL, SelectedIndex.LOGIN).forEach { method ->
+                val selected = selectedIndex == method
+                val title = if (method == SelectedIndex.EMAIL) R.string.by_email else R.string.by_login
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.8f),
-                    keyboardOptions = keyboardOptions, // TODO: изменять в зависимости от selectedIndex
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                SingleChoiceSegmentedButton(
-                    modifier = Modifier.fillMaxWidth(0.8f),
-                    selectedIndex,
-                    onEvent
-                )
-            }
-            Spacer(
-                modifier = Modifier.weight(1f)
-            )
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                Button(
-                    onClick = {
-                        when (selectedIndex) {
-                            SelectedIndex.EMAIL -> onEvent(
-                                FriendsScreenEvent.CreateFriendRequest.EmailRequest(
-                                    value
-                                )
-                            )
-
-                            SelectedIndex.LOGIN -> onEvent(
-                                FriendsScreenEvent.CreateFriendRequest.LoginRequest(
-                                    value
-                                )
-                            )
-
-                            else -> Unit
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth(0.8f)
-                        .fillMaxHeight(0.8f),
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(if (selected) colors.primary else Color.Transparent)
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onEvent(FriendsScreenEvent.ChangeSelectedIndex(method)) }
+                        )
+                        .heightIn(min = 39.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = stringResource(R.string.send_request),
-                        style = AppTextStyles.ButtonText
+                        text = stringResource(title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
-
-
         }
-
-    }
-
-}
-
-@Composable
-fun DeleteFriendDialog(
-    friendToDelete: User,
-    onAccept: () -> Unit = {},
-    onDismiss: () -> Unit = {}
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(0.8f)
-            .fillMaxHeight(0.2f),
-        shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .align(Alignment.CenterHorizontally),
-                contentAlignment = Alignment.Center
-            ) {
+        Spacer(Modifier.height(35.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onSurfaceVariant
+        )
+        Spacer(Modifier.height(4.dp))
+        AppTextField(
+            value = value,
+            onValueChange = { onEvent(FriendsScreenEvent.AddFriendQueryChange(it)) },
+            modifier = Modifier.semantics { contentDescription = label },
+            isError = errorText != null,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (byEmail) KeyboardType.Email else KeyboardType.Text,
+                imeAction = ImeAction.Send
+            ),
+            keyboardActions = KeyboardActions(onSend = { sendRequest() })
+        )
+        Box(modifier = Modifier.heightIn(min = 104.dp)) {
+            if (errorText != null) {
                 Text(
-                    modifier = Modifier
-                        .padding(start = 5.dp, end = 5.dp)
-                        ,
-                    text = stringResource(
-                        R.string.do_you_want_to_delete_a_friend,
-                        friendToDelete.name
-                    ),
-                    style = AppTextStyles.SubHeadlines,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .weight(0.75f)
-                    .align(Alignment.CenterHorizontally)
-                    .padding(5.dp)
-            ) {
-                ContinueButtonAdaptive(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .padding(2.dp),
-                    onClick = {onAccept()},
-                    backGroundColor = MaterialTheme.colorScheme.error,
-                    colors = ButtonDefaults.buttonColors(
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    text = stringResource(R.string.delete)
-                )
-                CancelButtonAdaptive(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .padding(2.dp),
-                    onClick = {onDismiss()},
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
+                    text = errorText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.error,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewPager() = MomentumTheme {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        AddFriendDialog(
-            "Что это",
-            onEvent = {},
-            selectedIndex = SelectedIndex.LOGIN,
-            placeholder = "Введите имя",
-            onValueChange = {},
-            isError = true,
-            errorText = "Ошибочка вышла"
+        FormButton(
+            text = stringResource(R.string.send_request),
+            onClick = sendRequest,
+            enabled = value.isNotBlank()
         )
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun PreviewDeleteFriendDialog() = MomentumTheme {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        DeleteFriendDialog(
-            User("123", "Друк", "1231231")
+internal fun DeleteFriendDialog(
+    friend: User,
+    onAccept: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ActionSheet(title = R.string.remove_friend_title, onDismiss = onDismiss) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(15.dp)
+        ) {
+            ProfileAvatar(
+                name = friend.name,
+                url = friend.avatarUrl,
+                modifier = Modifier.size(44.dp)
+            )
+            Text(
+                text = friend.name,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.height(46.dp))
+        AppButton(
+            text = stringResource(R.string.remove_friend),
+            onClick = onAccept,
+            textStyle = MaterialTheme.typography.labelLarge,
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+        )
+        Spacer(Modifier.height(12.dp))
+        FormButton(
+            text = stringResource(R.string.button_cancel),
+            onClick = onDismiss,
+            style = FormButtonStyle.Secondary
         )
     }
 }

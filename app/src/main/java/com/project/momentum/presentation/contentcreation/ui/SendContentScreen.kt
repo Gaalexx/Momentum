@@ -68,7 +68,7 @@ import com.project.momentum.R
 import com.project.momentum.presentation.contentcreation.mediaconfig.AudioRecordingFormat
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
 import com.project.momentum.presentation.contentcreation.permissions.rememberCameraPermissionState
-import com.project.momentum.presentation.common.assets.MainTopBar
+import com.project.momentum.presentation.common.assets.mainTopBarHeight
 import com.project.momentum.presentation.contentcreation.viewmodel.ContentCreationViewModel
 import com.project.momentum.presentation.contentcreation.viewmodel.UploadEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.UploadState
@@ -106,9 +106,6 @@ import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 fun SendContentScreen(
     modifier: Modifier = Modifier,
     onGoToTakePhoto: () -> Unit,
-    onProfileClick: () -> Unit,
-    onGoToSettings: () -> Unit,
-    onGoToFriends: () -> Unit,
     onError: () -> Unit,
     uri: Uri,
     mediaType: MediaTypeToSend,
@@ -200,7 +197,6 @@ fun SendContentScreen(
     }
 
     val screenHeight = LocalWindowInfo.current.containerDpSize.height
-    val screenWidth = LocalWindowInfo.current.containerDpSize.width
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -212,11 +208,7 @@ fun SendContentScreen(
                 .background(MaterialTheme.colorScheme.surface)
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
-            MainTopBar(
-                onProfileClick = onProfileClick,
-                onGoToFriends = onGoToFriends,
-                onGoToSettings = onGoToSettings,
-            )
+            Spacer(modifier = Modifier.height(mainTopBarHeight()))
 
             Box(
                 modifier = modifier.fillMaxWidth(),
@@ -584,10 +576,7 @@ private fun CameraLikeScreenPreview() {
     MomentumTheme {
         SendContentScreen(
             onGoToTakePhoto = {},
-            onProfileClick = {},
-            onGoToSettings = {},
             onError = {},
-            onGoToFriends = {},
             mediaType = MediaTypeToSend.VIDEO,
             uri = Uri.parse("https://avatars.mds.yandex.net/i?id=bd0db579c3e6b8b77e497c3185128489_l-13017849-images-thumbs&n=13")
         )

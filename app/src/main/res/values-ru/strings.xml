@@ -35,9 +35,26 @@
     <string name="offline_open_settings">Открыть настройки</string>
     <string name="offline_auto_refresh">Когда соединение восстановится, попробуйте повторить попытку.</string>
 
-    <string name="button_go_to_camera">К созданию поста</string>
-    <string name="button_import_media_from_vk">Загрузить медия из ВК</string>
-    <string name="button_import_media_from_device">Загрузить медиа с устройства</string>
+    <string name="button_go_to_camera">Снять в приложении</string>
+    <string name="button_import_media_from_vk">Импортировать из ВК</string>
+    <string name="button_import_media_from_device">Выбрать на устройстве</string>
+    <string name="account_title">Мой профиль</string>
+    <string name="friend_profile_title">Профиль друга</string>
+    <string name="account_empty">Здесь пока нет публикаций</string>
+    <string name="add_publication">Добавить публикацию</string>
+    <string name="gallery_loading">Загружаем галерею…</string>
+    <string name="gallery_undated">Без даты</string>
+    <string name="play_audio">Воспроизвести аудио</string>
+    <string name="play_video">Воспроизвести видео</string>
+    <string name="close_sheet">Закрыть</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="friends_search_results">Результаты поиска</string>
+    <string name="accept_friend_request">Принять заявку от %1$s</string>
+    <string name="reject_friend_request">Отклонить заявку от %1$s</string>
+    <string name="remove_friend">Удалить из друзей</string>
+    <string name="remove_friend_title">Удалить из друзей?</string>
+    <string name="by_email">По почте</string>
+    <string name="by_login">По логину</string>
     <string name="account_online_status">В сети</string>
     <string name="account_offline_status">Не в сети</string>
     <string name="account_my_publications">Публикации</string>
@@ -48,7 +65,7 @@
     <string name="gallery_photo">Фото</string>
 
     <string name="photo_grid_photo">Фото %s</string>
-    <string name="photo_grid_error">Ошибка загрузки</string>
+    <string name="photo_grid_error">Не загрузилось</string>
     <string name="add_photo">Добавление фото</string>
 
     <string name="rec_img_model_">https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5b2573b6-2575-48f4-b8b4-8d7756ecd5b7</string>
@@ -79,11 +96,11 @@
     <string name="friends_screen_headliner">Друзья</string>
     <string name="friends_screen_sub_headliner">Мои друзья</string>
     <string name="friend_requests">Заявки в друзья</string>
-    <string name="friends_screen_search_loading">Загрузка друзей…</string>
-    <string name="friends_screen_search_nothing">Друзья не найдены</string>
-    <string name="friends_screen_search_support_mess">Попробуйте изменить запрос</string>
-    <string name="friends_screen_no_friends">У вас пока нет друзей</string>
-    <string name="friends_screen_no_friends_support_mess">Попробуйте изменить запрос</string>
+    <string name="friends_screen_search_loading">Загружаем друзей…</string>
+    <string name="friends_screen_search_nothing">Никого не нашли</string>
+    <string name="friends_screen_search_support_mess">Попробуйте другое имя или описание.</string>
+    <string name="friends_screen_no_friends">Друзей пока нет</string>
+    <string name="friends_screen_no_friends_support_mess">Добавьте друга по почте или логину.</string>
 
     <string name="do_you_want_to_delete_a_friend">Вы точно хотите удалить %s из друзей?</string>
 
@@ -223,6 +240,9 @@
 
     <!-- Posts-->
     <string name="no_posts_yet">Здесь пока нет постов</string>
+    <string name="post_reaction_title">Реакция на момент</string>
+    <string name="post_all_reactions">Показать все реакции</string>
+    <string name="post_collapse_reactions">Свернуть реакции</string>
     <string name="button_delete_post">Удалить пост</string>
     <string name="button_hide_post_for_me">Скрыть пост для меня</string>
     <string name="button_show_post_for_me">Показать пост</string>

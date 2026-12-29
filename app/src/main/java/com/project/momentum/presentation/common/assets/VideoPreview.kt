@@ -3,12 +3,15 @@ package com.project.momentum.presentation.common.assets
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,28 +22,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
-import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.compose.PlayerSurface
-import com.project.momentum.presentation.contentcreation.ui.assets.RecordingBorderProgress
-import kotlinx.coroutines.delay
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.IntSize
-import androidx.media3.common.Player
-import kotlin.math.PI
-import kotlin.math.atan
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import coil.compose.AsyncImage
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.compose.PlayerSurface
 import coil.decode.VideoFrameDecoder
 import coil.request.ImageRequest
 import coil.request.videoFrameMillis
-
+import com.project.momentum.presentation.contentcreation.ui.assets.RecordingBorderProgress
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.atan
 
 @Composable
 fun CircularSeekArea(
@@ -230,26 +228,17 @@ fun VideoView(
 }
 
 @Composable
-fun VideoThumbnail(
-    url: String,
-    modifier: Modifier = Modifier,
-    cacheKey: String = url,
-) {
+internal fun videoThumbnailRequest(url: String): ImageRequest {
     val context = LocalContext.current
-    val frameMillis = 250L
-
-    AsyncImage(
-        model = ImageRequest.Builder(context)
+    return remember(context, url) {
+        ImageRequest.Builder(context)
             .data(url)
-            .videoFrameMillis(frameMillis)
+            .videoFrameMillis(250L)
             .decoderFactory { result, options, _ ->
                 VideoFrameDecoder(result.source, options)
             }
-            .memoryCacheKey("video-thumbnail:$cacheKey:$frameMillis")
+            .memoryCacheKey("video-thumbnail:$url:250")
             .crossfade(true)
-            .build(),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = modifier,
-    )
+            .build()
+    }
 }

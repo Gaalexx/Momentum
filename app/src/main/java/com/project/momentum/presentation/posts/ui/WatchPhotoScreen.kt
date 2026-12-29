@@ -44,7 +44,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,7 +64,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -81,17 +79,14 @@ import com.project.momentum.presentation.common.assets.VideoView
 import com.project.momentum.presentation.common.assets.mainTopBarHeight
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.MomentumTheme
-import com.project.momentum.presentation.posts.reactions.PostDialogContent
-import com.project.momentum.presentation.posts.reactions.ReactionsDialog
+import com.project.momentum.presentation.posts.reactions.PostActionSheet
 import com.project.momentum.presentation.posts.reactions.ReactionsRow
-import com.project.momentum.presentation.posts.reactions.ShowDialogContent
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
 import com.project.momentum.presentation.posts.viewmodel.PostsState
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 import com.project.momentum.presentation.posts.viewmodel.WatchPhotoEvent
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun WatchPhotoScreenRoute(
@@ -106,50 +101,15 @@ fun WatchPhotoScreenRoute(
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
 
-    val userPosts by remember(userId) {
-        if (userId != null) {
-            postsViewModel.getUserPostsFlow(userId)
-        } else {
-            MutableStateFlow(null)
-        }
+    val posts by remember(postsViewModel, userId) {
+        if (userId == null) postsViewModel.shownPosts else postsViewModel.getUserPostsFlow(userId)
     }.collectAsStateWithLifecycle()
-    val posts = if (userId == null) uiState.posts else (userPosts ?: listOf())
 
     WatchPhotoScreenFull(
         onGoToTakePhoto = onGoToTakePhoto,
         onGoToGallery = onGoToGallery,
-
-        postDialogInfo = DialogInfo.PostDialogInfo(
-            onHidePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnHidePost(
-                        uiState.selectedPost
-                            ?: throw Exception("GalleryScreenContent:OnHidePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            onDeletePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnDeletePost(
-                        uiState.selectedPost
-                            ?: throw Exception("GalleryScreenContent:OnDeletePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            isShowingActionsDialog = uiState.isShowingActionsDialog,
-            selectedPost = uiState.selectedPost
-        ),
-
-        onShowReactionDialog = { postId ->
-            postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
-            postsViewModel.onWatchPhotoEvent(
-                WatchPhotoEvent.OnShowReactionDialogEvent(postId != null)
-            )
-        },
+        postDialogInfo = uiState.postDialogInfo(postsViewModel::onEvent),
+        onShowPostActions = { postsViewModel.onEvent(GalleryEvent.SelectPost(it)) },
         onReactionClick = { postId, reaction ->
             postsViewModel.onWatchPhotoEvent(
                 WatchPhotoEvent.OnReactionClick(postId, reaction)
@@ -157,9 +117,6 @@ fun WatchPhotoScreenRoute(
         },
         onTranscript = { postId ->
             postsViewModel.onEvent(GalleryEvent.GetSpeechTranscription(postId))
-        },
-        onPostSelect = { postId ->
-            postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
         },
         postIndex = postIndex,
         posts = posts,
@@ -174,9 +131,8 @@ fun WatchPhotoScreenFull(
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
     onTranscript: (String) -> Unit,
-    onPostSelect: (String) -> Unit,
     postDialogInfo: DialogInfo,
-    onShowReactionDialog: (String?) -> Unit,
+    onShowPostActions: (String?) -> Unit,
     onReactionClick: (String, ReactionType) -> Unit,
     postIndex: Int,
     uiState: PostsState,
@@ -193,7 +149,7 @@ fun WatchPhotoScreenFull(
         color = MaterialTheme.colorScheme.surface
     ) {
         WatchPhotoScreen(
-            onShowReactionDialog = onShowReactionDialog,
+            onShowPostActions = onShowPostActions,
             onReactionClick = onReactionClick,
             onGoToTakePhoto = onGoToTakePhoto,
             onGoToGallery = onGoToGallery,
@@ -204,7 +160,6 @@ fun WatchPhotoScreenFull(
             currentUserId = uiState.currentUserId,
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = animatedVisibilityScope,
-            onPostSelect = onPostSelect
         )
     }
 }
@@ -223,15 +178,10 @@ fun WatchPhotoScreenRouteForMain(
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
 
-    val posts by remember(postsViewModel) { postsViewModel.getShownPostsFlow() }.collectAsStateWithLifecycle()
+    val posts by postsViewModel.shownPosts.collectAsStateWithLifecycle()
 
     WatchPhotoScreen(
-        onShowReactionDialog = { postId ->
-            postsViewModel.onWatchPhotoEvent(
-                WatchPhotoEvent.OnShowReactionDialogEvent(postId != null)
-            )
-            postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
-        },
+        onShowPostActions = { postsViewModel.onEvent(GalleryEvent.SelectPost(it)) },
         onReactionClick = { postId, reaction ->
             postsViewModel.onWatchPhotoEvent(
                 WatchPhotoEvent.OnReactionClick(postId, reaction)
@@ -239,35 +189,9 @@ fun WatchPhotoScreenRouteForMain(
         },
         onGoToTakePhoto = onGoToTakePhoto,
         onGoToGallery = onGoToGallery,
-        postDialogInfo = DialogInfo.PostDialogInfo(
-            onHidePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnHidePost(
-                        uiState.selectedPost
-                            ?: throw Exception("GalleryScreenContent:OnHidePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            onDeletePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnDeletePost(
-                        uiState.selectedPost
-                            ?: throw Exception("GalleryScreenContent:OnDeletePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            isShowingActionsDialog = uiState.isShowingActionsDialog,
-            selectedPost = uiState.selectedPost
-        ),
+        postDialogInfo = uiState.postDialogInfo(postsViewModel::onEvent),
         onTranscript = { postId ->
             postsViewModel.onEvent(GalleryEvent.GetSpeechTranscription(postId))
-        },
-        onPostSelect = { postId ->
-            postsViewModel.onEvent(GalleryEvent.SelectPost(postId))
         },
         postIndex = postIndex,
         posts = posts,
@@ -279,11 +203,10 @@ fun WatchPhotoScreenRouteForMain(
 
 @Composable
 fun WatchPhotoScreen(
-    onShowReactionDialog: (String?) -> Unit,
+    onShowPostActions: (String?) -> Unit,
     onReactionClick: (String, ReactionType) -> Unit,
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
-    onPostSelect: (String) -> Unit,
     postDialogInfo: DialogInfo,
     onTranscript: (String) -> Unit,
     postIndex: Int,
@@ -306,10 +229,9 @@ fun WatchPhotoScreen(
         showTranscript = false
         isSeeking = false
     }
-    BackHandler(enabled = isSeeking && !postDialogInfo.isShowingActionsDialog) {
+    BackHandler(enabled = isSeeking && postDialogInfo.selectedPost == null) {
         if (showTranscript) showTranscript = false else finishSeeking()
     }
-    LaunchedEffect(currentPost.id) { onPostSelect(currentPost.id) }
 
     val dismissSeek = if (isSeeking) {
         Modifier.clickable(
@@ -332,7 +254,7 @@ fun WatchPhotoScreen(
                 PostBottomBar(
                     onGoToGallery = onGoToGallery,
                     onReply = onGoToTakePhoto,
-                    onMore = { onShowReactionDialog(currentPost.id) },
+                    onMore = { onShowPostActions(currentPost.id) },
                     enabled = !isSeeking,
                     modifier = Modifier.blur(if (isSeeking) 18.dp else 0.dp),
                 )
@@ -414,7 +336,7 @@ fun WatchPhotoScreen(
                                 .aspectRatio(1f),
                             isPlaying = isCurrentPage,
                             isSeeking = seekingThisPost,
-                            onTap = { onShowReactionDialog(post.id) },
+                            onTap = { onShowPostActions(post.id) },
                             onLongPress = {
                                 isSeeking = !isSeeking
                                 showTranscript = false
@@ -455,7 +377,7 @@ fun WatchPhotoScreen(
                                     )
                                 },
                                 onAddReaction = {
-                                    if (seekingThisPost) finishSeeking() else onShowReactionDialog(
+                                    if (seekingThisPost) finishSeeking() else onShowPostActions(
                                         post.id
                                     )
                                 },
@@ -476,25 +398,15 @@ fun WatchPhotoScreen(
             )
         }
     }
-    if (postDialogInfo.isShowingActionsDialog) {
-        Dialog(onDismissRequest = { onShowReactionDialog(null) }) {
-            ReactionsDialog(
-                onReactionClick = { reaction ->
-                    onReactionClick(currentPost.id, reaction)
-                    onShowReactionDialog(null)
-                }
-            ) {
-                when (postDialogInfo) {
-                    is DialogInfo.PostDialogInfo -> PostDialogContent(
-                        isOwner = currentPost.isOwner,
-                        onHidePost = postDialogInfo.onHidePost,
-                        onDeletePost = postDialogInfo.onDeletePost,
-                    )
 
-                    is DialogInfo.Hidden -> ShowDialogContent(onShowPost = postDialogInfo.onShowPost)
-                }
-            }
-        }
+    postDialogInfo.selectedPost?.let { selectedPost ->
+        PostActionSheet(
+            post = selectedPost,
+            currentUserId = currentUserId,
+            info = postDialogInfo,
+            onReactionClick = { reaction -> onReactionClick(selectedPost.id, reaction) },
+            onDismiss = { onShowPostActions(null) }
+        )
     }
 }
 
@@ -670,9 +582,8 @@ private fun WatchPhotoScreenPreview() {
                 onGoToTakePhoto = {},
                 onGoToGallery = {},
                 onTranscript = {},
-                onPostSelect = {},
                 postDialogInfo = DialogInfo.PostDialogInfo(),
-                onShowReactionDialog = {},
+                onShowPostActions = {},
                 onReactionClick = { _, _ -> },
                 postIndex = 0,
                 posts = listOf(post),

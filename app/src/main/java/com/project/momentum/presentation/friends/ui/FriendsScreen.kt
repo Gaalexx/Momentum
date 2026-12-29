@@ -1,86 +1,60 @@
 package com.project.momentum.presentation.friends.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import coil.compose.AsyncImage
-import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.MomentumTheme
-import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.project.momentum.R
-import com.project.momentum.presentation.friends.viewmodel.FriendsScreenEvent
-import com.project.momentum.presentation.friends.viewmodel.FriendsViewModel
-import com.project.momentum.presentation.common.assets.BackCircleButton
+import com.project.momentum.domain.friends.model.FriendRequest
+import com.project.momentum.domain.friends.model.User
+import com.project.momentum.presentation.common.assets.AppButton
+import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.FriendSearchField
-import com.project.momentum.presentation.common.assets.AddFriendCircleButton
+import com.project.momentum.presentation.common.assets.ProfileTopBar
+import com.project.momentum.presentation.common.theme.AuthScreenStyle
+import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.friends.ui.assets.AddFriendDialog
 import com.project.momentum.presentation.friends.ui.assets.DeleteFriendDialog
-import com.project.momentum.presentation.friends.ui.assets.FriendRequestCarousel
+import com.project.momentum.presentation.friends.ui.assets.FriendItem
+import com.project.momentum.presentation.friends.ui.assets.FriendRequestCard
+import com.project.momentum.presentation.friends.viewmodel.FriendsScreenEvent
 import com.project.momentum.presentation.friends.viewmodel.FriendsScreenState
-import kotlinx.coroutines.launch
-import com.project.momentum.domain.friends.model.User
-import com.project.momentum.domain.friends.model.FriendRequest
-import kotlin.math.roundToInt
-
+import com.project.momentum.presentation.friends.viewmodel.FriendsViewModel
 
 @Composable
 fun FriendsScreenRoute(
@@ -91,639 +65,285 @@ fun FriendsScreenRoute(
     viewModel: FriendsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
-    val addFriend: () -> Unit =
-        { viewModel.onEvent(FriendsScreenEvent.ShowAddFriendDialogEvent(true)) }
-    val onEvent = viewModel::onEvent
-    val errorState = uiState.errorState
-    val errorTextId = uiState.errorText
 
     FriendsScreen(
-        onBackClick,
-        onFriendClick,
-        uiState,
-        addFriend,
-        onEvent,
-        errorState,
-        errorTextId,
-        sharedTransitionScope,
-        animatedVisibilityScope
+        uiState = uiState,
+        onEvent = viewModel::onEvent,
+        onBackClick = onBackClick,
+        onFriendClick = onFriendClick,
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope
     )
-
 }
 
 @Composable
-fun FriendsScreen(
+private fun FriendsScreen(
+    uiState: FriendsScreenState,
+    onEvent: (FriendsScreenEvent) -> Unit,
     onBackClick: () -> Unit,
     onFriendClick: (User) -> Unit,
-    uiState: FriendsScreenState,
-    addFriend: () -> Unit,
-    onEvent: (FriendsScreenEvent) -> Unit,
-    errorState: Boolean = false,
-    errorTextId: Int?,
     sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-) {
-    val bg = MaterialTheme.colorScheme.surface
-    val textColor = MaterialTheme.colorScheme.onSurface
-
-
-    val userFriends = uiState.friends
-    val isLoading = uiState.isLoading
-    val showAddFriendDialog = uiState.showAddFriendDialog
-    val showDeleteFriendDialog = uiState.showDeleteFriendDialog
-    val addFriendQuery = uiState.addFriendQuery
-    val searchQuery = uiState.searchQuery
-    val selectedIndex = uiState.selectedIndex
-
-
-    val filteredFriends = remember(userFriends, searchQuery) {
-        if (searchQuery.isEmpty()) {
-            userFriends
-        } else {
-            userFriends.filter { friend ->
-                friend.name.contains(searchQuery, ignoreCase = true) ||
-                        (friend.description?.contains(searchQuery, ignoreCase = true) == true)
-            }
-        }
-    }
-
-    val configuration = LocalConfiguration.current
-    val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    animatedVisibilityScope: AnimatedVisibilityScope? = null
+) = AuthScreenStyle {
+    val addFriend = { onEvent(FriendsScreenEvent.ShowAddFriendDialogEvent(true)) }
+    val friends = uiState.visibleFriends
+    val requests = uiState.visibleRequests
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(bg)
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(
-                vertical = if (isPortrait) 14.dp else 8.dp,
-                horizontal = if (isPortrait) 0.dp else 8.dp
-            )
+            .background(MaterialTheme.colorScheme.surface)
+            .systemBarsPadding()
+            .imePadding()
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = if (isPortrait) 14.dp else 24.dp,
-                    vertical = if (isPortrait) 10.dp else 16.dp
-                )
+        ProfileTopBar(
+            title = R.string.friends_screen_headliner,
+            onBackClick = onBackClick
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start
-            ) {
-                BackCircleButton(
-                    onClick = onBackClick
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                AddFriendCircleButton(
-                    onClick = { addFriend() }
-                )
-
-            }
-
-            Text(
-                text = stringResource(R.string.friends_screen_headliner),
-                color = textColor,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(top = 15.dp)
-                    .align(Alignment.Center)
+            CircleButton(
+                onClick = addFriend,
+                icon = Icons.Filled.PersonAdd,
+                contentDescription = stringResource(R.string.friend_search),
+                size = 44.dp,
+                iconSize = 22.dp,
+                iconColor = MaterialTheme.colorScheme.primary,
+                shadowElevation = 0.dp
             )
         }
-
-        Spacer(modifier = Modifier.height(if (isPortrait) 40.dp else 24.dp))
-
         FriendSearchField(
-            query = searchQuery,
+            query = uiState.searchQuery,
             onQueryChange = { onEvent(FriendsScreenEvent.SearchQueryChange(it)) },
-            modifier = Modifier.padding(horizontal = 16.dp),
-            onSearch = { /* Можно добавить логику поиска */ }
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 17.dp)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         PullToRefreshBox(
-            modifier = Modifier
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             onRefresh = { onEvent(FriendsScreenEvent.RefreshPageEvent) },
             isRefreshing = uiState.isRefreshing
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (isLoading) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                color = MaterialTheme.colorScheme.primary,
-                                strokeWidth = 3.dp
-                            )
-                            Text(
-                                text = stringResource(R.string.friends_screen_search_loading),
-                                color = textColor,
-                                style = AppTextStyles.MainText
-                            )
-                        }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
+            ) {
+                if (uiState.isLoading) {
+                    item { FriendsLoading() }
+                    return@LazyColumn
+                }
+
+                if (requests.isNotEmpty()) {
+                    item { FriendsHeading(stringResource(R.string.friend_requests), requests.size) }
+                    items(
+                        items = requests,
+                        key = { "request-${it.id}" }
+                    ) { request ->
+                        FriendRequestCard(
+                            request = request,
+                            onEvent = onEvent,
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(bottom = 6.dp)
+                        )
+                    }
+                }
+
+                if (friends.isEmpty()) {
+                    item {
+                        EmptyFriends(
+                            searching = uiState.isSearching,
+                            onAddFriend = addFriend,
+                            modifier = Modifier.padding(top = if (requests.isEmpty()) 135.dp else 36.dp)
+                        )
                     }
                 } else {
-
-                    if (uiState.friendRequests.isNotEmpty()) {
-
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = if (isPortrait) 28.dp else 32.dp,
-                                    vertical = 8.dp
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.friend_requests),
-                                color = textColor,
-                                style = AppTextStyles.Headlines,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = uiState.friendRequests.size.toString(),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = AppTextStyles.Headlines,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        FriendRequestCarousel(
-                            uiState.friendRequests,
-                            onEvent
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = if (isPortrait) 28.dp else 32.dp,
-                                vertical = 8.dp
-                            ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.friends_screen_sub_headliner),
-                            color = textColor,
-                            style = AppTextStyles.Headlines,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = userFriends.size.toString(),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = AppTextStyles.Headlines,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (filteredFriends.isEmpty()) {
-                        if (searchQuery.isNotEmpty()) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .weight(1f)
-                                    .padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "😕",
-                                    fontSize = 48.sp,
-                                    modifier = Modifier.padding(bottom = 16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.friends_screen_search_nothing),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = stringResource(R.string.friends_screen_search_support_mess),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 14.sp,
-                                    modifier = Modifier.padding(top = 8.dp)
-                                )
-                            }
+                    item {
+                        if (!uiState.isSearching) {
+                            FriendsHeading(stringResource(R.string.friends_screen_sub_headliner), friends.size)
                         } else {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .weight(1f)
-                                    .padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "👥",
-                                    fontSize = 48.sp,
-                                    modifier = Modifier.padding(bottom = 16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.friends_screen_no_friends),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = stringResource(R.string.friends_screen_no_friends_support_mess),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 14.sp,
-                                    modifier = Modifier.padding(top = 8.dp)
-                                )
-                            }
+                            FriendsHeading(stringResource(R.string.friends_search_results))
                         }
-                    } else {
-                        LazyColumn(
+                    }
+                    items(
+                        items = friends,
+                        key = { it.id }
+                    ) { friend ->
+                        FriendItem(
+                            friend = friend,
+                            onClick = { onFriendClick(friend) },
+                            onRemove = {
+                                onEvent(FriendsScreenEvent.ShowDeleteFriendDialogEvent(true, friend))
+                            },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .padding(
-                                    horizontal = if (isPortrait) 16.dp else 24.dp,
-                                    vertical = 8.dp
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(
-                                items = filteredFriends,
-                                key = { it.id }
-                            ) { friend ->
-                                FriendItem(
-                                    modifier = Modifier.animateItem(),
-                                    friend = friend,
-                                    sharedTransitionScope = sharedTransitionScope,
-                                    animatedVisibilityScope = animatedVisibilityScope,
-                                    onFriendClick = onFriendClick,
-                                    onItemSwipe = {
-                                        onEvent(
-                                            FriendsScreenEvent.ShowDeleteFriendDialogEvent(
-                                                true,
-                                                friend
-                                            )
-                                        )
-                                    }
-                                )
-                            }
-                        }
+                                .animateItem()
+                                .padding(bottom = 7.dp)
+                        )
                     }
                 }
             }
-
-        }
-    }
-    if (showDeleteFriendDialog) {
-        Dialog(
-            onDismissRequest = {
-                onEvent(
-                    FriendsScreenEvent.ShowDeleteFriendDialogEvent(
-                        false,
-                        uiState.friendToDelete
-                    )
-                )
-            }
-        ) {
-            DeleteFriendDialog(
-                friendToDelete = uiState.friendToDelete,
-                onAccept = {
-                    onEvent(
-                        FriendsScreenEvent.DeleteFriendEvent
-                    )
-                    onEvent(
-                        FriendsScreenEvent.ShowDeleteFriendDialogEvent(
-                            false,
-                            uiState.friendToDelete
-                        )
-                    )
-                },
-                onDismiss = {
-                    onEvent(
-                        FriendsScreenEvent.ShowDeleteFriendDialogEvent(
-                            false,
-                            uiState.friendToDelete
-                        )
-                    )
-                }
-            )
         }
     }
 
-    if (showAddFriendDialog) {
-        Dialog(
-            onDismissRequest = { onEvent(FriendsScreenEvent.ShowAddFriendDialogEvent(false)) }
-        ) {
-            AddFriendDialog(
-                value = addFriendQuery,
-                selectedIndex = selectedIndex,
-                onEvent = onEvent,
-                onValueChange = { onEvent(FriendsScreenEvent.AddFriendQueryChange(it)) },
-                isError = errorState,
-                errorText = if (errorTextId != null && errorState) stringResource(errorTextId) else ""
+    if (uiState.showDeleteFriendDialog) {
+        val dismiss = {
+            onEvent(FriendsScreenEvent.ShowDeleteFriendDialogEvent(false, uiState.friendToDelete))
+        }
+        DeleteFriendDialog(
+            friend = uiState.friendToDelete,
+            onAccept = {
+                onEvent(FriendsScreenEvent.DeleteFriendEvent)
+                dismiss()
+            },
+            onDismiss = dismiss
+        )
+    }
+
+    if (uiState.showAddFriendDialog) {
+        AddFriendDialog(
+            value = uiState.addFriendQuery,
+            selectedIndex = uiState.selectedIndex,
+            onEvent = onEvent,
+            errorText = uiState.errorText?.takeIf { uiState.errorState }?.let { stringResource(it) }
+        )
+    }
+}
+
+@Composable
+private fun FriendsHeading(title: String, count: Int? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = if (count == null) 35.dp else 27.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+            fontSize = 21.sp,
+            lineHeight = 28.sp,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        if (count != null) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .widthIn(min = 30.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }
     }
 }
 
-
 @Composable
-fun FriendButton(
-    modifier: Modifier = Modifier,
-    friend: User,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+private fun EmptyFriends(
+    searching: Boolean,
+    onAddFriend: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-
-    val avatarModifier = if (
-        sharedTransitionScope != null && animatedVisibilityScope != null
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        with(sharedTransitionScope) {
-            modifier.sharedElement(
-                sharedContentState = rememberSharedContentState(
-                    key = "person-avatar-${friend.id}"
-                ),
-                animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = { _, _ ->
-                    tween(750)
-                }
+        Icon(
+            imageVector = if (searching) Icons.Outlined.Search else Icons.Outlined.Group,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                .padding(18.dp)
+                .size(30.dp)
+        )
+        Spacer(Modifier.height(25.dp))
+        Text(
+            text = stringResource(
+                if (searching) R.string.friends_screen_search_nothing else R.string.friends_screen_no_friends
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            fontSize = 24.sp,
+            lineHeight = 35.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = stringResource(
+                if (searching) R.string.friends_screen_search_support_mess
+                else R.string.friends_screen_no_friends_support_mess
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        if (!searching) {
+            Spacer(Modifier.height(40.dp))
+            AppButton(
+                text = stringResource(R.string.friend_search),
+                onClick = onAddFriend,
+                textStyle = MaterialTheme.typography.labelLarge,
+                shape = MaterialTheme.shapes.large,
+                maxLines = 2,
+                modifier = Modifier
+                    .widthIn(min = 218.dp)
+                    .heightIn(min = 48.dp)
             )
         }
-    } else {
-        modifier
-    }
-
-    Box(
-        modifier = avatarModifier
-            .aspectRatio(1.0f)
-            .clip(CircleShape)
-            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-    ) {
-        if (friend.avatarUrl.isNullOrBlank()) {
-            Icon(
-                imageVector = Icons.Outlined.AccountCircle,
-                contentDescription = stringResource(R.string.account_avatar),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .align(Alignment.Center)
-            )
-        } else {
-            AsyncImage(
-                model = friend.avatarUrl,
-                contentDescription = stringResource(R.string.account_avatar),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(2.dp)
-                    .clip(CircleShape)
-            )
-        }
-
     }
 }
 
-
 @Composable
-fun FriendItem(
-    modifier: Modifier = Modifier,
-    friend: User,
-    onFriendClick: (User) -> Unit,
-    onFriendLongTap: () -> Unit = {},
-    onItemSwipe: () -> Unit = {},
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-) {
-
-    val swipeState = rememberSwipeToDismissBoxState()
-    val scope = rememberCoroutineScope()
-
-
-
-    SwipeToDismissBox(
-        state = swipeState,
-        backgroundContent = {
-            Box(
+private fun FriendsLoading() {
+    val color = MaterialTheme.colorScheme.surfaceVariant
+    Column(modifier = Modifier.padding(top = 32.dp)) {
+        Text(
+            text = stringResource(R.string.friends_screen_search_loading),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+        repeat(3) { index ->
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        color = MaterialTheme.colorScheme.error,
-                        shape = RoundedCornerShape(15.dp)
-                    )
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                    tint = MaterialTheme.colorScheme.onError
-                )
-            }
-        },
-        enableDismissFromStartToEnd = false,
-        onDismiss = { it ->
-            if (it == SwipeToDismissBoxValue.EndToStart) {
-                onItemSwipe()
-                scope.launch {
-                    swipeState.reset()
+                Spacer(Modifier.size(44.dp).background(color, CircleShape))
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Spacer(Modifier.size((108 + index * 12).dp, 12.dp).background(color, CircleShape))
+                    Spacer(Modifier.size((174 - index * 15).dp, 8.dp).background(color, CircleShape))
                 }
             }
         }
-    ) {
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(15.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .combinedClickable(
-                    onClick = { onFriendClick(friend) },
-                    onLongClick = { onFriendLongTap() }
-                )
-        ) {
-            Box(
-                modifier = Modifier.padding(end = 12.dp)
-            ) {
-                FriendButton(
-                    friend = friend,
-                    modifier = Modifier
-                        .width(67.dp)
-                        .height(67.dp)
-                        .padding(3.dp),
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
-                )
-
-                if (friend.isOnline) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(16.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                            .border(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = CircleShape
-                            )
-                    )
-                }
-            }
-            if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-                with(sharedTransitionScope) {
-                    if (friend.description != null) {
-
-                        Column {
-                            Text(
-                                modifier = Modifier.sharedBounds(
-                                    sharedContentState = rememberSharedContentState(
-                                        key = "person-name-${friend.id}"
-                                    ),
-                                    animatedVisibilityScope = animatedVisibilityScope,
-                                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
-                                    boundsTransform = { _, _ ->
-                                        tween(750)
-                                    }
-                                ),
-                                text = friend.name,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = AppTextStyles.MainText
-                            )
-                            if (friend.description.isNotEmpty()) {
-                                Text(
-                                    friend.description,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = AppTextStyles.SupportingText
-                                )
-                            }
-                        }
-                    } else {
-                        Text(
-                            modifier = Modifier.sharedBounds(
-                                sharedContentState = rememberSharedContentState(
-                                    key = "person-name-${friend.id}"
-                                ),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
-                                boundsTransform = { _, _ ->
-                                    tween(750)
-                                }
-                            ),
-                            text = friend.name,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = AppTextStyles.MainText
-                        )
-                    }
-                }
-            } else {
-                if (friend.description != null) {
-                    Column {
-                        Text(
-                            modifier = Modifier,
-                            text = friend.name,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = AppTextStyles.MainText
-                        )
-                        if (friend.description.isNotEmpty()) {
-                            Text(
-                                friend.description,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = AppTextStyles.SupportingText
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        modifier = Modifier,
-                        text = friend.name,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = AppTextStyles.MainText
-                    )
-                }
-            }
-
-        }
-
     }
-
-
 }
 
-@Preview(
-    name = "Friend Item",
-    showBackground = true
-)
+@Preview(showBackground = true)
 @Composable
-fun FriendsScreenPreview() = MomentumTheme {
+private fun FriendsScreenPreview() = MomentumTheme {
     FriendsScreen(
-        {},
-        {},
-        FriendsScreenState(
-            friends = listOf(User("123", "User 1", "email1"), User("321", "User 2", "email2")),
+        uiState = FriendsScreenState(
+            friends = listOf(
+                User("1", "Мирослав", "", description = "Люблю горы, кофе и хорошие книги."),
+                User("2", "Мария", "", description = "Собираю плейлисты и бегаю по утрам."),
+                User("3", "Никита", ""),
+                User("4", "Ольга", "", description = "Учу языки и рисую скетчи")
+            ),
             friendRequests = listOf(
-                FriendRequest("312", "132", "User 3"),
-                FriendRequest("313", "134", "User 4"),
-                FriendRequest("22", "2322", "User 5")
+                FriendRequest("1", "5", "Никита"),
+                FriendRequest("2", "6", "Ольга")
             )
         ),
-        {}, {},
-        errorState = false, errorTextId = null
+        onBackClick = {},
+        onFriendClick = {},
+        onEvent = {}
     )
-}
-
-
-@Preview(
-    name = "Friend Item",
-    showBackground = true
-)
-@Composable
-fun FriendItemPreview() {
-    MomentumTheme {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(16.dp)
-        ) {
-            FriendItem(
-                friend = User(
-                    id = "preview1",
-                    name = "Тестовый Друг",
-                    email = "test.email",
-                    avatarUrl = null,
-                    isOnline = true,
-                ),
-                onFriendClick = {}
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            FriendItem(
-                friend = User(
-                    id = "preview2",
-                    name = "Друг со статусом",
-                    email = "test.email.2",
-                    avatarUrl = null,
-                    description = "С описанием"
-                ),
-                onFriendClick = {}
-            )
-        }
-    }
 }

@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -23,29 +25,27 @@ import java.time.Instant
 import javax.inject.Inject
 
 data class PostsState(
-    val posts: List<PostData>,
-    val hiddenPosts: List<String>,
-    val isRefreshing: Boolean,
-    val currentUserId: String,
-    val selectedPost: String? = null,
-    val isShowingActionsDialog: Boolean = false,
-)
+    val posts: List<PostData> = emptyList(),
+    val hiddenPosts: List<String> = emptyList(),
+    val isRefreshing: Boolean = false,
+    val currentUserId: String = "",
+    val selectedPostId: String? = null
+) {
+    val selectedPost = selectedPostId?.let { id -> posts.firstOrNull { it.id == id } }
+}
 
 sealed interface GalleryEvent {
     data object OnLoadPosts : GalleryEvent
     data object OnRefreshPosts : GalleryEvent
     data class OnLocalLoadPosts(val posts: List<PostData>) : GalleryEvent
-    data class OnShowActionsDialog(val isShowing: Boolean) : GalleryEvent
-    data class OnDeletePost(val postId: String) : GalleryEvent
-    data class OnHidePost(val postId: String) : GalleryEvent
-    data class OnShowPost(val postId: String) : GalleryEvent
-    data class SelectPost(val post: String?) : GalleryEvent
+    data object OnDeletePost : GalleryEvent
+    data object OnHidePost : GalleryEvent
+    data object OnShowPost : GalleryEvent
+    data class SelectPost(val postId: String?) : GalleryEvent
     data class GetSpeechTranscription(val postId: String) : GalleryEvent
 }
 
 sealed interface WatchPhotoEvent {
-    data class OnShowReactionDialogEvent(val isShowing: Boolean) : WatchPhotoEvent
-
     data class OnReactionClick(
         val postId: String,
         val reaction: ReactionType,
@@ -63,8 +63,18 @@ class PostsViewModel @Inject constructor(
         const val TAG = "PostsViewModel"
     }
 
-    private val _state = MutableStateFlow<PostsState>(PostsState(listOf(), listOf(), false, "", ""))
+    private val _state = MutableStateFlow(PostsState())
     val state = _state.asStateFlow()
+
+    val shownPosts = postsFlow(hidden = false)
+    val hiddenPosts = postsFlow(hidden = true)
+    internal val gallerySections = shownPosts
+        .map { it.groupByDate() }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     init {
         loadAllPosts()
@@ -75,21 +85,19 @@ class PostsViewModel @Inject constructor(
 
     fun onEvent(event: GalleryEvent) {
         when (event) {
-            is GalleryEvent.OnLoadPosts -> loadAllPosts()
-            is GalleryEvent.OnRefreshPosts -> refreshPosts()
+            GalleryEvent.OnLoadPosts -> loadAllPosts()
+            GalleryEvent.OnRefreshPosts -> refreshPosts()
             is GalleryEvent.OnLocalLoadPosts -> loadLocalPosts(event)
-            is GalleryEvent.OnShowActionsDialog -> showActionsDialogChange(event)
-            is GalleryEvent.OnDeletePost -> deletePost(event)
-            is GalleryEvent.OnHidePost -> hidePost(event)
-            is GalleryEvent.OnShowPost -> showPost(event)
-            is GalleryEvent.SelectPost -> selectPost(event)
+            GalleryEvent.OnDeletePost -> withSelectedPost(::deletePost)
+            GalleryEvent.OnHidePost -> withSelectedPost(::hidePost)
+            GalleryEvent.OnShowPost -> withSelectedPost(::showPost)
+            is GalleryEvent.SelectPost -> _state.update { it.copy(selectedPostId = event.postId) }
             is GalleryEvent.GetSpeechTranscription -> getSpeechTranscription(event)
         }
     }
 
     fun onWatchPhotoEvent(event: WatchPhotoEvent) {
         when (event) {
-            is WatchPhotoEvent.OnShowReactionDialogEvent -> showReactionDialogChange(event)
             is WatchPhotoEvent.OnReactionClick -> try {
                 onReactionClick(event)
             } catch (e: Exception) {
@@ -135,12 +143,16 @@ class PostsViewModel @Inject constructor(
         }
     }
 
-    private fun deletePost(event: GalleryEvent.OnDeletePost) {
+    private fun withSelectedPost(action: (String) -> Unit) {
+        val selectedPost = _state.getAndUpdate { it.copy(selectedPostId = null) }.selectedPost
+        if (selectedPost != null) action(selectedPost.id)
+    }
+
+    private fun deletePost(postId: String) {
         viewModelScope.launch {
             try {
-                Log.e("DEBUG DELETE", event.postId)
-                if (repo.deletePost(event.postId)) {
-                    _state.update { it.copy(posts = it.posts.filter { post -> post.id != event.postId }) }
+                if (repo.deletePost(postId)) {
+                    _state.update { it.copy(posts = it.posts.filter { post -> post.id != postId }) }
                 } else {
                     Log.e(TAG, "Unknown error while deleting post")
                 }
@@ -150,63 +162,44 @@ class PostsViewModel @Inject constructor(
         }
     }
 
-    private fun hidePost(event: GalleryEvent.OnHidePost) {
-        val oldState = state.value
-
+    private fun hidePost(postId: String) {
         _state.update {
-            it.copy(hiddenPosts = it.hiddenPosts + listOf(event.postId))
+            it.copy(hiddenPosts = it.hiddenPosts + postId)
         }
 
         viewModelScope.launch {
             try {
-                if (!repo.hidePost(event.postId)) {
-                    _state.update { oldState }
+                if (!repo.hidePost(postId)) {
+                    _state.update { it.copy(hiddenPosts = it.hiddenPosts - postId) }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error hiding post ${e.message ?: ""}", e)
-                _state.update { oldState }
+                _state.update { it.copy(hiddenPosts = it.hiddenPosts - postId) }
             }
         }
     }
 
-    private fun showPost(event: GalleryEvent.OnShowPost) {
-        val oldState = state.value
-
+    private fun showPost(postId: String) {
         _state.update {
-            it.copy(hiddenPosts = it.hiddenPosts - event.postId)
+            it.copy(hiddenPosts = it.hiddenPosts - postId)
         }
 
         viewModelScope.launch {
             try {
-                if (!repo.showPost(event.postId)) {
-                    _state.update { oldState }
+                if (!repo.showPost(postId)) {
+                    _state.update { it.copy(hiddenPosts = it.hiddenPosts + postId) }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error showing post ${e.message ?: ""}", e)
-                _state.update { oldState }
+                _state.update { it.copy(hiddenPosts = it.hiddenPosts + postId) }
             }
-        }
-    }
-
-    private fun selectPost(event: GalleryEvent.SelectPost) {
-        _state.update {
-            it.copy(selectedPost = event.post)
-        }
-    }
-
-    private fun showActionsDialogChange(event: GalleryEvent.OnShowActionsDialog) {
-        _state.update {
-            it.copy(isShowingActionsDialog = event.isShowing)
-        }
-    }
-
-    private fun showReactionDialogChange(event: WatchPhotoEvent.OnShowReactionDialogEvent) {
-        _state.update {
-            it.copy(isShowingActionsDialog = event.isShowing)
         }
     }
 
     private fun onReactionClick(event: WatchPhotoEvent.OnReactionClick) {
+        _state.update { state ->
+            if (state.selectedPostId == event.postId) state.copy(selectedPostId = null) else state
+        }
         val currentUserId = sessionManager.getUserId()
             ?: throw Exception("PostsViewModel:onReactionClick: Unauthorized user cant see reactions") // TODO: custom Exception
 
@@ -222,14 +215,14 @@ class PostsViewModel @Inject constructor(
 
         if (post.reactions?.find { it.emoji == event.reaction }
                 ?.users?.any { it == currentUserId } ?: false) {
-            deleteReaction(currentUserId, event.postId, event.reaction)
+            deleteReaction(currentUserId, post, event.reaction)
         } else {
-            sendReaction(currentUserId, event.postId, event.reaction)
+            sendReaction(currentUserId, post, event.reaction)
         }
     }
 
-    private fun deleteReaction(userId: String, postId: String, currentReaction: ReactionType) {
-        val oldState = _state.value
+    private fun deleteReaction(userId: String, oldPost: PostData, currentReaction: ReactionType) {
+        val postId = oldPost.id
 
         _state.update { state ->
             state.copy(
@@ -255,17 +248,17 @@ class PostsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 if (!repo.deleteReaction(postId, currentReaction)) {
-                    _state.update { oldState }
+                    restoreReactions(oldPost)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting reaction ${e.message ?: ""}", e)
-                _state.update { oldState }
+                restoreReactions(oldPost)
             }
         }
     }
 
-    private fun sendReaction(userId: String, postId: String, currentReaction: ReactionType) {
-        val oldState = _state.value
+    private fun sendReaction(userId: String, oldPost: PostData, currentReaction: ReactionType) {
+        val postId = oldPost.id
 
         _state.update { state ->
             state.copy(
@@ -299,12 +292,22 @@ class PostsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 if (!repo.sendReaction(postId, currentReaction)) {
-                    _state.update { oldState }
+                    restoreReactions(oldPost)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error sending reaction ${e.message ?: ""}", e)
-                _state.update { oldState }
+                restoreReactions(oldPost)
             }
+        }
+    }
+
+    private fun restoreReactions(previous: PostData) {
+        _state.update { state ->
+            state.copy(
+                posts = state.posts.map { post ->
+                    if (post.id == previous.id) post.copy(reactions = previous.reactions) else post
+                }
+            )
         }
     }
 
@@ -354,38 +357,28 @@ class PostsViewModel @Inject constructor(
     }
 
     fun getUserPostsFlow(userId: String): StateFlow<List<PostData>> {
-        return state.map { s ->
-            s.posts
-                .filter { it.userId == userId && it.id !in s.hiddenPosts }
-                .sortedByDescending { it.createdAtInstantOrNull() ?: Instant.MIN }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = listOf()
-        )
+        return shownPosts
+            .map { posts -> posts.filter { it.userId == userId } }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
     }
 
-    fun getShownPostsFlow(): StateFlow<List<PostData>> {
-        return state.map { s ->
-            s.posts
-                .filter { it.id !in s.hiddenPosts }
-                .sortedByDescending { it.createdAtInstantOrNull() ?: Instant.MIN }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = listOf()
-        )
-    }
-
-    fun getHiddenPostsFlow(): StateFlow<List<PostData>> {
-        return state.map { s ->
-            s.posts
-                .filter { it.id in s.hiddenPosts }
-                .sortedByDescending { it.createdAtInstantOrNull() ?: Instant.MIN }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = listOf()
-        )
+    private fun postsFlow(hidden: Boolean): StateFlow<List<PostData>> {
+        return state
+            .map { it.posts to it.hiddenPosts }
+            .distinctUntilChanged()
+            .map { (posts, hiddenIds) ->
+                val hiddenPostIds = hiddenIds.toSet()
+                posts.filter { (it.id in hiddenPostIds) == hidden }
+                    .sortedByDescending { it.createdAtInstantOrNull() ?: Instant.MIN }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
     }
 }

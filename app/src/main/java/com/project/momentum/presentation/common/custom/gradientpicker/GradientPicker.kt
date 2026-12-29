@@ -5,7 +5,8 @@ import androidx.compose.ui.graphics.Brush
 import kotlin.random.Random
 
 object GradientPicker {
-    fun pick(scheme: ColorScheme): Brush {
+    fun pick(scheme: ColorScheme, seed: Int): Brush {
+        val random = Random(seed)
         val stops = listOf(
             scheme.primary,
             scheme.primaryContainer,
@@ -13,7 +14,7 @@ object GradientPicker {
             scheme.secondaryContainer,
             scheme.tertiary,
             scheme.tertiaryContainer,
-        ).shuffled().take(2)
-        return if (Random.nextBoolean()) Brush.linearGradient(stops) else Brush.horizontalGradient(stops)
+        ).shuffled(random).take(2)
+        return if (random.nextBoolean()) Brush.linearGradient(stops) else Brush.horizontalGradient(stops)
     }
 }

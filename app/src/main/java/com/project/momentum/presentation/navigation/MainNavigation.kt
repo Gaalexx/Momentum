@@ -260,18 +260,7 @@ fun MainScreen(
                             openOverlay(NavRoutes.ContentWatch(post = post))
                             closeAllUntilUpperElement()
                         },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account("gallery"))
-                        },
-                        onBackClick = {
-                            closeGallery()
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings("gallery"))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
+                        onBackClick = ::closeGallery,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                     )
@@ -412,15 +401,6 @@ fun MainScreen(
                         onGoToTakePhoto = {
                             closeOverlay()
                         },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings(currentBackTo()))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account(currentBackTo()))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
                         onError = {
                             openOverlay(NavRoutes.NoInternetConnection)
                         }
@@ -491,22 +471,32 @@ fun MainScreen(
                 }
             )
         }
-        if (backStack.lastOrNull().hasPager()) {
+        if (backStack.lastOrNull().showsMainTopBar()) {
             MainTopBar(
                 onProfileClick = { openOverlay(NavRoutes.Account(currentBackTo())) },
                 onGoToFriends = { openOverlay(NavRoutes.Friends) },
                 onGoToSettings = { openOverlay(NavRoutes.Settings(currentBackTo())) },
-                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-                ),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(
+                            WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+                        )
+                    )
             )
         }
     }
 }
 
-private fun NavKey?.hasPager(): Boolean = when (this) {
-    NavRoutes.Camera, NavRoutes.Recorder, is NavRoutes.ContentWatch,
-    is NavRoutes.PreviewPhoto, is NavRoutes.PreviewHiddenPhoto -> true
+private fun NavKey?.showsMainTopBar(): Boolean = when (this) {
+    NavRoutes.Camera,
+    NavRoutes.Recorder,
+    NavRoutes.Gallery,
+    is NavRoutes.SendPhoto,
+    is NavRoutes.ContentWatch,
+    is NavRoutes.PreviewPhoto,
+    is NavRoutes.PreviewHiddenPhoto -> true
+
     else -> false
 }
 

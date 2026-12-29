@@ -17,6 +17,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -73,7 +74,7 @@ fun CameraContentPager(
     }
 
 
-    val postsState = postsViewModel.state.collectAsStateWithLifecycle()
+    val posts by postsViewModel.shownPosts.collectAsStateWithLifecycle()
     val miState = mediaInputViewModel.state.collectAsStateWithLifecycle()
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -94,7 +95,7 @@ fun CameraContentPager(
                     MyMediaCreationRoot(onGoToPreview = onGoToPreview)
                 }
 
-                1 -> if (postsState.value.posts.isNotEmpty()) {
+                1 -> if (posts.isNotEmpty()) {
                     WatchPhotoScreenRouteForMain(
                         onGoToTakePhoto = {
                             scope.launch {
@@ -102,7 +103,8 @@ fun CameraContentPager(
                             }
                         },
                         onGoToGallery = onGoToGallery,
-                        postIndex = currentPost.coerceIn(0, postsState.value.posts.lastIndex),
+                        postIndex = currentPost.coerceIn(posts.indices),
+                        postsViewModel = postsViewModel,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope
                     )
