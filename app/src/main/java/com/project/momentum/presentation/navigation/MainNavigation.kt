@@ -7,10 +7,15 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +66,36 @@ import com.project.momentum.presentation.common.theme.ThemeManager
 import com.project.momentum.presentation.posts.ui.WatchHiddenPhotoScreenRoute
 import com.project.momentum.presentation.settings.ui.HiddenPosts
 
+private const val NAV_ENTER_DURATION_MS = 300
+private const val NAV_EXIT_DURATION_MS = 250
+private const val CAMERA_SCENE = "momentum.camera"
+
+@OptIn(ExperimentalAnimationApi::class)
+private fun cameraOverlayTransitions(enter: EnterTransition, exit: ExitTransition) =
+    NavDisplay.transitionSpec {
+        if (initialState.metadata[CAMERA_SCENE] == true) {
+            enter togetherWith ExitTransition.KeepUntilTransitionsFinished
+        } else null
+    } + NavDisplay.popTransitionSpec {
+        if (targetState.metadata[CAMERA_SCENE] == true) EnterTransition.None togetherWith exit else null
+    } + NavDisplay.predictivePopTransitionSpec { _ ->
+        if (targetState.metadata[CAMERA_SCENE] == true) EnterTransition.None togetherWith exit else null
+    }
+
+private val profileTransitions = cameraOverlayTransitions(
+    enter = slideInHorizontally(tween(NAV_ENTER_DURATION_MS)) { -it },
+    exit = slideOutHorizontally(tween(NAV_EXIT_DURATION_MS)) { -it }
+)
+
+private val settingsTransitions = cameraOverlayTransitions(
+    enter = slideInHorizontally(tween(NAV_ENTER_DURATION_MS)) { it },
+    exit = slideOutHorizontally(tween(NAV_EXIT_DURATION_MS)) { it }
+)
+
+private val friendsTransitions = cameraOverlayTransitions(
+    enter = expandVertically(tween(NAV_ENTER_DURATION_MS), expandFrom = Alignment.Top),
+    exit = shrinkVertically(tween(NAV_EXIT_DURATION_MS), shrinkTowards = Alignment.Top)
+)
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalAnimationApi::class)
 @Composable
@@ -157,6 +192,27 @@ fun MainScreen(
         }
     }
 
+    @Composable
+    fun BoxScope.NavigationTopBar() {
+        fun openFromTopBar(route: NavRoutes) {
+            val current = backStack.lastOrNull()
+            if (current == NavRoutes.Camera || current.usesGlobalTopBar()) openOverlay(route)
+        }
+
+        MainTopBar(
+            onProfileClick = { openFromTopBar(NavRoutes.Account(currentBackTo())) },
+            onGoToFriends = { openFromTopBar(NavRoutes.Friends) },
+            onGoToSettings = { openFromTopBar(NavRoutes.Settings(currentBackTo())) },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+                    )
+                )
+        )
+    }
+
     val saveableStateHolder = rememberSaveableStateHolder()
     val savedStateDecorator = rememberSaveableStateHolderNavEntryDecorator<NavKey>(saveableStateHolder)
     val entryDecorators = if (backStack.firstOrNull() == NavRoutes.Welcome) {
@@ -204,15 +260,18 @@ fun MainScreen(
 
                 // Экраны создания контента
 
-                entry<NavRoutes.Camera> {
-                    CameraContentPager(
-                        initialMode = ContentCreationMode.Camera,
-                        onGoToGallery = {
-                            openOverlay(NavRoutes.Gallery)
-                        },
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = LocalNavAnimatedContentScope.current
-                    )
+                entry<NavRoutes.Camera>(metadata = mapOf(CAMERA_SCENE to true)) {
+                    Box(Modifier.fillMaxSize()) {
+                        CameraContentPager(
+                            initialMode = ContentCreationMode.Camera,
+                            onGoToGallery = {
+                                openOverlay(NavRoutes.Gallery)
+                            },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = LocalNavAnimatedContentScope.current
+                        )
+                        if (!backStack.lastOrNull().usesGlobalTopBar()) NavigationTopBar()
+                    }
                 }
 
                 entry<NavRoutes.ContentWatch> { post ->
@@ -279,7 +338,7 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.Settings> {
+                entry<NavRoutes.Settings>(metadata = settingsTransitions) {
                     val isDefaultTheme by themeManager.isDefaultTheme.collectAsState()
                     SettingsMainScreenRoot(
                         onBackClick = {
@@ -303,7 +362,7 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.Account> {
+                entry<NavRoutes.Account>(metadata = profileTransitions) {
                     AccountRoot(
                         onPostClick = { post, userId ->
                             openOverlay(
@@ -340,7 +399,7 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.Friends> {
+                entry<NavRoutes.Friends>(metadata = friendsTransitions) {
                     FriendsScreenRoute(
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
@@ -436,14 +495,14 @@ fun MainScreen(
 
             NavDisplay(
                 entries = entries,
-                transitionSpec = { fadeIn(animationSpec = tween(750)) togetherWith ExitTransition.KeepUntilTransitionsFinished },
+                transitionSpec = {
+                    fadeIn(tween(NAV_ENTER_DURATION_MS)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+                },
                 popTransitionSpec = {
-                    EnterTransition.None togetherWith
-                            fadeOut(animationSpec = tween(750))
+                    EnterTransition.None togetherWith fadeOut(tween(NAV_EXIT_DURATION_MS))
                 },
                 predictivePopTransitionSpec = { _ ->
-                    EnterTransition.None togetherWith
-                            fadeOut(animationSpec = tween(750))
+                    EnterTransition.None togetherWith fadeOut(tween(NAV_EXIT_DURATION_MS))
                 },
                 onBack = {
                     if (backStack.size > 1) {
@@ -452,25 +511,13 @@ fun MainScreen(
                 }
             )
         }
-        if (backStack.lastOrNull().showsMainTopBar()) {
-            MainTopBar(
-                onProfileClick = { openOverlay(NavRoutes.Account(currentBackTo())) },
-                onGoToFriends = { openOverlay(NavRoutes.Friends) },
-                onGoToSettings = { openOverlay(NavRoutes.Settings(currentBackTo())) },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(
-                            WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                        )
-                    )
-            )
+        if (backStack.lastOrNull().usesGlobalTopBar()) {
+            NavigationTopBar()
         }
     }
 }
 
-private fun NavKey?.showsMainTopBar(): Boolean = when (this) {
-    NavRoutes.Camera,
+private fun NavKey?.usesGlobalTopBar(): Boolean = when (this) {
     NavRoutes.Recorder,
     NavRoutes.Gallery,
     is NavRoutes.DeviceMedia,
