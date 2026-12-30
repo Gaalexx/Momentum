@@ -42,7 +42,7 @@ import com.project.momentum.presentation.auth.ui.WelcomeScreen
 import com.project.momentum.presentation.cameracontentpager.ui.CameraContentPager
 import com.project.momentum.presentation.cameracontentpager.ui.MainScreenPage
 import com.project.momentum.presentation.contentcreation.models.ContentCreationMode
-import com.project.momentum.presentation.contentcreation.ui.SendContentScreen
+import com.project.momentum.presentation.contentcreation.ui.DeviceMediaPreview
 import com.project.momentum.presentation.editingaccount.ui.EditingAccountRoot
 import com.project.momentum.presentation.editingaccount.viewmodel.AccountInfo
 import com.project.momentum.presentation.friends.ui.FriendAccountRoot
@@ -207,13 +207,9 @@ fun MainScreen(
                 entry<NavRoutes.Camera> {
                     CameraContentPager(
                         initialMode = ContentCreationMode.Camera,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
                         onGoToGallery = {
                             openOverlay(NavRoutes.Gallery)
                         },
-                        onGoToTakePhoto = {},
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current
                     )
@@ -224,13 +220,9 @@ fun MainScreen(
                     CameraContentPager(
                         mainScreenPage = MainScreenPage.MEDIA_VIEW,
                         initialMode = ContentCreationMode.Camera,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
                         onGoToGallery = {
                             openOverlay(NavRoutes.Gallery)
                         },
-                        onGoToTakePhoto = {},
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                         currentPost = post.post
@@ -242,13 +234,9 @@ fun MainScreen(
                 entry<NavRoutes.Recorder> {
                     CameraContentPager(
                         initialMode = ContentCreationMode.Audio,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
                         onGoToGallery = {
                             openOverlay(NavRoutes.Gallery)
                         },
-                        onGoToTakePhoto = {},
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current
                     )
@@ -326,7 +314,7 @@ fun MainScreen(
                             )
                         },
                         onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
+                            openOverlay(NavRoutes.DeviceMedia(uri.toString(), mediaType))
                         },
                         onEditClick = { uiInfoState ->
                             openOverlay(
@@ -392,18 +380,11 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.SendPhoto> { route ->
-                    val uri = Uri.parse(route.uri)
-                    val mediaType = route.mediaTypeToSend
-                    SendContentScreen(
-                        uri = uri,
-                        mediaType = mediaType,
-                        onGoToTakePhoto = {
-                            closeOverlay()
-                        },
-                        onError = {
-                            openOverlay(NavRoutes.NoInternetConnection)
-                        }
+                entry<NavRoutes.DeviceMedia> { route ->
+                    DeviceMediaPreview(
+                        uri = Uri.parse(route.uri),
+                        mediaType = route.mediaTypeToSend,
+                        onClose = ::closeOverlay
                     )
                 }
 
@@ -492,7 +473,7 @@ private fun NavKey?.showsMainTopBar(): Boolean = when (this) {
     NavRoutes.Camera,
     NavRoutes.Recorder,
     NavRoutes.Gallery,
-    is NavRoutes.SendPhoto,
+    is NavRoutes.DeviceMedia,
     is NavRoutes.ContentWatch,
     is NavRoutes.PreviewPhoto,
     is NavRoutes.PreviewHiddenPhoto -> true

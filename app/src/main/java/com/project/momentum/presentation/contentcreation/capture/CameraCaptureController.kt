@@ -23,19 +23,18 @@ import com.project.momentum.presentation.contentcreation.mediaconfig.PhotoRecord
 import com.project.momentum.presentation.contentcreation.mediaconfig.VideoRecordingFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
-import kotlinx.coroutines.CompletableDeferred
+import java.io.File
+import java.io.FileOutputStream
+import javax.inject.Inject
+import kotlin.coroutines.resumeWithException
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
-import javax.inject.Inject
-import kotlin.coroutines.resumeWithException
-
 
 @ViewModelScoped
 class CameraCaptureController @Inject constructor(
@@ -45,10 +44,10 @@ class CameraCaptureController @Inject constructor(
 
     private companion object {
         const val TAG = "CAMERA REPOSITORY"
+        const val PREVIEW_MAX_EDGE = 1440
     }
 
-    var _videoRecording: Recording? = null
-        private set
+    private var recording: Recording? = null
 
     private val _lensFacing = MutableStateFlow(CameraSelector.LENS_FACING_FRONT)
     val lensFacing = _lensFacing.asStateFlow()
@@ -66,9 +65,8 @@ class CameraCaptureController @Inject constructor(
     }
         private set
 
-
     fun flipCamera() {
-        if (_videoRecording != null) {
+        if (recording != null) {
             Log.e(TAG, "Flip camera error!")
             return
         }
@@ -85,6 +83,7 @@ class CameraCaptureController @Inject constructor(
             .build()
 
         if (_controller.hasCamera(selector)) {
+            if (_torchEnabled.value) toggleTorch()
             _controller.cameraSelector = selector
             _lensFacing.update {
                 newLens
@@ -106,36 +105,47 @@ class CameraCaptureController @Inject constructor(
         return false
     }
 
-    suspend fun onTakePhoto(): Uri {
+    suspend fun onTakePhoto(onCaptured: (Bitmap) -> Unit): Uri {
         val output = File(context.filesDir, PhotoRecordingFormat.FILE_NAME)
-        val result: Bitmap = takePicture()
-        withContext(Dispatchers.IO) {
-            FileOutputStream(output).use { out ->
-                result.compress(Bitmap.CompressFormat.JPEG, 100, out)
+        val original = takePicture()
+        var preview: Bitmap? = null
+        try {
+            preview = withContext(io) { original.toPreview() }
+            onCaptured(preview)
+            withContext(io) {
+                FileOutputStream(output).use { out ->
+                    check(original.compress(Bitmap.CompressFormat.JPEG, 100, out))
+                }
             }
+        } finally {
+            // Small captures can be displayed directly and are still owned by the draft.
+            if (original !== preview) original.recycle()
         }
-        result.recycle()
         return output.toUri()
     }
 
+    private fun Bitmap.toPreview(): Bitmap {
+        val edge = maxOf(width, height)
+        if (edge <= PREVIEW_MAX_EDGE) return this
+        val scale = PREVIEW_MAX_EDGE.toFloat() / edge
+        return Bitmap.createScaledBitmap(this, (width * scale).roundToInt(), (height * scale).roundToInt(), true)
+    }
 
     private suspend fun takePicture(): Bitmap = suspendCancellableCoroutine { cont ->
         _controller.takePicture(
-            context.mainExecutor,
+            io.asExecutor(),
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
-                    super.onCaptureSuccess(image)
-
                     try {
                         val rect = image.cropRect
                         val degrees = image.imageInfo.rotationDegrees.toFloat()
                         val full = image.toBitmap()
                         val matrix = android.graphics.Matrix().apply {
+                            postRotate(degrees)
                             if (_lensFacing.value == CameraSelector.LENS_FACING_FRONT) {
-                                preScale(1f, -1f)
+                                postScale(-1f, 1f)
                             }
                         }
-                        matrix.postRotate(degrees)
                         val result = Bitmap.createBitmap(
                             full, rect.left, rect.top, rect.width(), rect.height(), matrix, true
                         )
@@ -153,7 +163,7 @@ class CameraCaptureController @Inject constructor(
 
                 override fun onError(exception: ImageCaptureException) {
                     super.onError(exception)
-                    Log.e(TAG, "Photo error occurred")
+                    cont.resumeWithException(exception)
                 }
 
             }
@@ -161,44 +171,25 @@ class CameraCaptureController @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun onRecordVideo(result: CompletableDeferred<Uri?>): Uri? {
-        if (_videoRecording != null) {
-            _videoRecording!!.stop()
-            _videoRecording = null
-            return result.await()
-        }
-
+    fun startVideo(onFinalized: (Uri?) -> Unit) {
         val output = File(context.filesDir, VideoRecordingFormat.FILE_NAME)
-
-        try {
-            _videoRecording = _controller.startRecording(
-                FileOutputOptions.Builder(output).build(),
-                AudioConfig.create(true),
-                ContextCompat.getMainExecutor(context),
-            ) { event ->
-                when (event) {
-                    is VideoRecordEvent.Finalize -> {
-                        if (event.hasError()) {
-                            _videoRecording?.close()
-                            _videoRecording = null
-                            Log.e(TAG, "Video recording failed")
-
-                            result.complete(null)
-                        } else {
-                            result.complete(event.outputResults.outputUri)
-                        }
-                    }
-                }
+        recording = _controller.startRecording(
+            FileOutputOptions.Builder(output).build(),
+            AudioConfig.create(true),
+            ContextCompat.getMainExecutor(context)
+        ) { event ->
+            if (event is VideoRecordEvent.Finalize) {
+                recording = null
+                onFinalized(if (event.hasError()) null else output.toUri())
             }
-        } catch (e: Exception) {
-            result.complete(null)
         }
-        return null
     }
 
-    fun recordingIsActive(): Boolean {
-        return _videoRecording != null
+    fun pauseVideo() = checkNotNull(recording).pause()
+
+    fun resumeVideo() = checkNotNull(recording).resume()
+
+    fun stopVideo() {
+        recording?.stop()
     }
-
-
 }

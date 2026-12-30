@@ -247,4 +247,32 @@
     <string name="transcription">Transcription</string>
 
     <string name="snackbar_select_friend">Choose at least 1 friend</string>
+
+    <string name="capture_camera">Camera</string>
+    <string name="capture_audio">Audio</string>
+    <string name="capture_no_camera">No camera access</string>
+    <string name="capture_no_mic">No microphone access</string>
+    <string name="capture_allow_camera">Allow Momentum to use the camera in your phone settings.</string>
+    <string name="capture_allow_mic">Allow Momentum to use the microphone in your phone settings.</string>
+    <string name="capture_failed">Couldn’t save the moment. Try again.</string>
+    <string name="capture_moments">Moments</string>
+    <string name="capture_pause">Pause recording</string>
+    <string name="capture_resume">Resume recording</string>
+    <string name="capture_lock">Lock recording</string>
+    <string name="capture_locked">Recording locked</string>
+    <string name="capture_start">Start recording</string>
+    <string name="capture_stop">Stop recording</string>
+    <string name="capture_photo">Take a photo</string>
+    <string name="share_caption">Add a caption</string>
+    <string name="share_recipients">Send to</string>
+    <string name="share_selected">Selected %1$d</string>
+    <string name="share_none">None selected</string>
+    <string name="share_voice">Voice message</string>
+    <string name="share_pause">Pause</string>
+    <string name="share_uploading">Sending…</string>
+    <string name="share_progress">Sending…</string>
+    <string name="share_percentage">%1$d%%</string>
+    <string name="share_error">Couldn’t send. Try again.</string>
+    <string name="share_discard">Discard and go back</string>
+    <string name="share_friends_error">Couldn’t load friends.</string>
 </resources>

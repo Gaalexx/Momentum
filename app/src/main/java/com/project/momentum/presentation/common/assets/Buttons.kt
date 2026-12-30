@@ -1,15 +1,10 @@
 package com.project.momentum.presentation.common.assets
 
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,23 +44,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,9 +59,6 @@ import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.AppTextStyles
 import com.project.momentum.presentation.common.theme.MomentumTheme
-import com.project.momentum.presentation.contentcreation.structures.SwipeOffsetHolder
-import com.project.momentum.presentation.contentcreation.structures.rememberSwipeOffsetHolder
-import kotlin.math.roundToInt
 
 
 @Composable
@@ -526,150 +508,6 @@ fun FriendsPillButton(
     }
 }
 
-
-@Composable
-fun MyBigCircleForMainScreenActionAdaptive(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-    onLongPressStart: () -> Unit,
-    onLongPressEnd: () -> Unit,
-    enabled: Boolean = true,
-    isRecording: Boolean = false,
-    offsetHolder: SwipeOffsetHolder = rememberSwipeOffsetHolder(45.dp)
-) {
-    var longMode by remember { mutableStateOf(false) }
-    val progress = remember { Animatable(0f) }
-    val haptic = LocalHapticFeedback.current
-
-
-    LaunchedEffect(isRecording) {
-        if (isRecording) {
-
-            progress.snapTo(0f)
-
-            while (true) {
-                progress.animateTo(
-                    targetValue = 1f, animationSpec = tween(
-                        durationMillis = 950, easing = FastOutSlowInEasing
-                    )
-                )
-
-                progress.animateTo(
-                    targetValue = 0f, animationSpec = tween(
-                        durationMillis = 1200, easing = FastOutSlowInEasing
-                    )
-                )
-            }
-
-        } else {
-            progress.stop()
-            progress.snapTo(0f)
-        }
-    }
-
-
-    Box(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center
-    ) {
-        if (isRecording) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(0.84f)
-                    .graphicsLayer {
-
-                        val outerProgress =
-                            progress.value * progress.value * (3f - 2f * progress.value)
-
-                        val scale = 1f + 0.14f * outerProgress
-
-                        scaleX = scale
-                        scaleY = scale
-
-                        alpha = 0.15f + 0.20f * progress.value
-
-                        renderEffect = BlurEffect(
-                            radiusX = 30f, radiusY = 30f, edgeTreatment = TileMode.Decal
-                        )
-                    }
-                    .background(
-                        color = MaterialTheme.colorScheme.primary, shape = CircleShape
-                    ))
-
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(0.81f)
-                    .graphicsLayer {
-
-                        val scale = 1f + 0.08f * progress.value
-
-                        scaleX = scale
-                        scaleY = scale
-
-                        alpha = 0.35f + 0.30f * progress.value
-
-                        renderEffect = BlurEffect(
-                            radiusX = 12f, radiusY = 12f, edgeTreatment = TileMode.Decal
-                        )
-                    }
-                    .background(
-                        color = MaterialTheme.colorScheme.primary, shape = CircleShape
-                    ))
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize(0.8f)
-                .clip(CircleShape)
-                .pointerInput(enabled) {
-
-                    if (!enabled) {
-                        return@pointerInput
-                    }
-
-                    detectTapGestures(
-                        onTap = {
-                            if (!offsetHolder.isLocked.value) {
-                                onClick()
-                            } else {
-                                onLongPressEnd()
-                                offsetHolder.isLocked.value = false
-                                longMode = false
-                            }
-                        },
-
-                        onLongPress = {
-                            longMode = true
-
-                            onLongPressStart()
-
-                            haptic.performHapticFeedback(
-                                HapticFeedbackType.LongPress
-                            )
-                        },
-
-                        onPress = {
-                            tryAwaitRelease()
-
-                            if (longMode && !offsetHolder.isLocked.value) {
-                                onLongPressEnd()
-                                longMode = false
-                            }
-                        })
-                }
-                .pointerInput(Unit) {
-                    if (offsetHolder.isLocked.value) return@pointerInput
-                    detectDragGesturesAfterLongPress { change, dragAmount ->
-                        change.consume()
-                        offsetHolder.offsetYDif.intValue += dragAmount.y.roundToInt()
-                    }
-                }
-                .background(MaterialTheme.colorScheme.inverseSurface))
-    }
-}
 
 @Composable
 fun BigCircleSendPhotoActionAdaptive(

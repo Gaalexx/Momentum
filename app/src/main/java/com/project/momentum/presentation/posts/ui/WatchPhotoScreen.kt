@@ -47,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -170,15 +171,13 @@ fun WatchPhotoScreenRouteForMain(
     onGoToTakePhoto: () -> Unit,
     onGoToGallery: () -> Unit,
     postIndex: Int,
-    userId: String? = null,
+    posts: List<PostData>,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     postsViewModel: PostsViewModel = hiltViewModel()
 ) {
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
-
-    val posts by postsViewModel.shownPosts.collectAsStateWithLifecycle()
 
     WatchPhotoScreen(
         onShowPostActions = { postsViewModel.onEvent(GalleryEvent.SelectPost(it)) },
@@ -220,8 +219,10 @@ fun WatchPhotoScreen(
         return
     }
 
+    // Scaffold can recompose pager content after the page count has changed.
+    val pagerPosts by rememberUpdatedState(posts)
     val pagerState =
-        rememberPagerState(initialPage = postIndex.coerceIn(posts.indices)) { posts.size }
+        rememberPagerState(initialPage = postIndex.coerceIn(posts.indices)) { pagerPosts.size }
     val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
     var isSeeking by remember(currentPost.id) { mutableStateOf(false) }
     var showTranscript by remember(currentPost.id) { mutableStateOf(false) }
@@ -264,7 +265,7 @@ fun WatchPhotoScreen(
             val bottomBarHeight = padding.calculateBottomPadding()
             VerticalPager(
                 state = pagerState,
-                key = { posts[it].id },
+                key = { index -> pagerPosts.getOrNull(index)?.id ?: index },
                 userScrollEnabled = !isSeeking,
                 modifier = Modifier.fillMaxSize(),
                 flingBehavior = PagerDefaults.flingBehavior(
@@ -272,7 +273,7 @@ fun WatchPhotoScreen(
                     snapPositionalThreshold = 0.15f
                 )
             ) { page ->
-                val post = posts[page]
+                val post = pagerPosts.getOrNull(page) ?: return@VerticalPager
                 val isCurrentPage = page == pagerState.currentPage
                 val seekingThisPost = isSeeking && isCurrentPage
                 val pageSemantics =

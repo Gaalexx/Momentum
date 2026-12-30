@@ -96,5 +96,5 @@ NavRoutes : NavKey {
     ) : NavRoutes()
 
     @Serializable
-    data class SendPhoto(val uri: String, val mediaTypeToSend: MediaTypeToSend) : NavRoutes()
+    data class DeviceMedia(val uri: String, val mediaTypeToSend: MediaTypeToSend) : NavRoutes()
 }

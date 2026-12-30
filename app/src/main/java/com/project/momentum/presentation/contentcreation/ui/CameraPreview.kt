@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,13 +27,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 @Composable
-fun CameraView(
+internal fun CameraView(
     controller: LifecycleCameraController,
+    onStreamChanged: (PreviewView?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -41,14 +44,26 @@ fun CameraView(
 
     val progress = remember { Animatable(0f) }
 
-    val previewView = remember {
+    val previewView = remember(controller, lifecycleOwner) {
         PreviewView(context).apply {
-            this.controller = controller
-            controller.bindToLifecycle(lifecycleOwner)
             controller.isTapToFocusEnabled = false
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             scaleType = PreviewView.ScaleType.FILL_CENTER
             layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+        }
+    }
+
+    DisposableEffect(previewView) {
+        previewView.controller = controller
+        controller.bindToLifecycle(lifecycleOwner)
+        val observer = Observer<PreviewView.StreamState> { state ->
+            onStreamChanged(previewView.takeIf { state == PreviewView.StreamState.STREAMING })
+        }
+        previewView.previewStreamState.observe(lifecycleOwner, observer)
+        onDispose {
+            previewView.previewStreamState.removeObserver(observer)
+            onStreamChanged(null)
+            if (previewView.controller == controller) previewView.controller = null
         }
     }
 

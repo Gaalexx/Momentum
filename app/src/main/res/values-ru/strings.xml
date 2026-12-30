@@ -71,8 +71,8 @@
     <string name="rec_img_model_">https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5b2573b6-2575-48f4-b8b4-8d7756ecd5b7</string>
 
     <string name="icon_more">More</string>
-    <string name="icon_flash">Flash</string>
-    <string name="icon_flip_camera">Flip camera</string>
+    <string name="icon_flash">Вспышка</string>
+    <string name="icon_flip_camera">Сменить камеру</string>
 
     <string name="label_write_message">Написать сообщение...</string>
     <string name="label_write_comment">Введите комментарий...</string>
@@ -250,4 +250,32 @@
     <string name="transcription">Расшифровка голоса</string>
 
     <string name="snackbar_select_friend">Выберите хотя бы одного друга</string>
+
+    <string name="capture_camera">Камера</string>
+    <string name="capture_audio">Аудио</string>
+    <string name="capture_no_camera">Нет доступа к камере</string>
+    <string name="capture_no_mic">Нет доступа к микрофону</string>
+    <string name="capture_allow_camera">Разрешите Momentum использовать камеру в настройках телефона.</string>
+    <string name="capture_allow_mic">Разрешите Momentum использовать микрофон в настройках телефона.</string>
+    <string name="capture_failed">Не удалось сохранить момент. Попробуйте ещё раз.</string>
+    <string name="capture_moments">Моменты</string>
+    <string name="capture_pause">Приостановить запись</string>
+    <string name="capture_resume">Продолжить запись</string>
+    <string name="capture_lock">Зафиксировать запись</string>
+    <string name="capture_locked">Запись зафиксирована</string>
+    <string name="capture_start">Начать запись</string>
+    <string name="capture_stop">Остановить запись</string>
+    <string name="capture_photo">Сделать фото</string>
+    <string name="share_caption">Добавить подпись</string>
+    <string name="share_recipients">Кому отправить</string>
+    <string name="share_selected">Выбрано %1$d</string>
+    <string name="share_none">Не выбрано</string>
+    <string name="share_voice">Голосовое</string>
+    <string name="share_pause">Пауза</string>
+    <string name="share_uploading">Отправляем…</string>
+    <string name="share_progress">Отправка…</string>
+    <string name="share_percentage">%1$d%%</string>
+    <string name="share_error">Не удалось отправить. Попробуйте ещё раз.</string>
+    <string name="share_discard">Отменить и вернуться</string>
+    <string name="share_friends_error">Не удалось загрузить список друзей.</string>
 </resources>
