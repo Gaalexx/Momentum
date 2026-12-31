@@ -1,22 +1,36 @@
 package com.project.momentum.presentation.navigation
 
 import android.net.Uri
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -27,33 +41,59 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.project.momentum.domain.auth.model.LoginType
 import com.project.momentum.presentation.account.ui.AccountRoot
-import com.project.momentum.presentation.auth.ui.AuthorizationAccountRoot
-import com.project.momentum.presentation.auth.ui.AuthorizationPasswordRoot
-import com.project.momentum.presentation.auth.ui.CreateAccountRoot
-import com.project.momentum.presentation.auth.ui.CreatePasswordRoot
-import com.project.momentum.presentation.auth.ui.InsertCodeRoot
-import com.project.momentum.presentation.auth.ui.PasswordRecoveryRoot
+import com.project.momentum.presentation.auth.ui.RegistrationFlow
+import com.project.momentum.presentation.auth.ui.SignInFlow
+import com.project.momentum.presentation.auth.ui.WelcomeScreen
 import com.project.momentum.presentation.cameracontentpager.ui.CameraContentPager
 import com.project.momentum.presentation.cameracontentpager.ui.MainScreenPage
+import com.project.momentum.presentation.common.assets.MainTopBar
+import com.project.momentum.presentation.common.theme.ThemeManager
 import com.project.momentum.presentation.contentcreation.models.ContentCreationMode
-import com.project.momentum.presentation.contentcreation.ui.SendContentScreen
+import com.project.momentum.presentation.contentcreation.ui.DeviceMediaPreview
 import com.project.momentum.presentation.editingaccount.ui.EditingAccountRoot
 import com.project.momentum.presentation.editingaccount.viewmodel.AccountInfo
 import com.project.momentum.presentation.friends.ui.FriendAccountRoot
 import com.project.momentum.presentation.friends.ui.FriendsScreenRoute
+import com.project.momentum.presentation.navigation.viewmodel.AppStartState
+import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
 import com.project.momentum.presentation.offline.ui.NoInternetScreen
 import com.project.momentum.presentation.posts.ui.GalleryScreen
 import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRoute
-import com.project.momentum.presentation.settings.ui.DeleteAccountCheckCodeScreen
-import com.project.momentum.presentation.settings.ui.SettingsMainScreen
-import com.project.momentum.presentation.settings.ui.SettingsPremiumScreen
-import com.project.momentum.presentation.navigation.viewmodel.AppStartState
-import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
-import com.project.momentum.presentation.common.common.LoadingOverlay
-import com.project.momentum.presentation.common.theme.ThemeManager
-import com.project.momentum.presentation.posts.ui.WatchHiddenPhotoScreenRoute
+import com.project.momentum.presentation.settings.ui.DeleteAccountCheckCodeScreenRoot
 import com.project.momentum.presentation.settings.ui.HiddenPosts
+import com.project.momentum.presentation.settings.ui.SettingsMainScreenRoot
+import com.project.momentum.presentation.settings.ui.SettingsPremiumScreenRoot
 
+private const val NAV_ENTER_DURATION_MS = 300
+private const val NAV_EXIT_DURATION_MS = 250
+private const val CAMERA_SCENE = "momentum.camera"
+
+@OptIn(ExperimentalAnimationApi::class)
+private fun cameraOverlayTransitions(enter: EnterTransition, exit: ExitTransition) =
+    NavDisplay.transitionSpec {
+        if (initialState.metadata[CAMERA_SCENE] == true) {
+            enter togetherWith ExitTransition.KeepUntilTransitionsFinished
+        } else null
+    } + NavDisplay.popTransitionSpec {
+        if (targetState.metadata[CAMERA_SCENE] == true) EnterTransition.None togetherWith exit else null
+    } + NavDisplay.predictivePopTransitionSpec { _ ->
+        if (targetState.metadata[CAMERA_SCENE] == true) EnterTransition.None togetherWith exit else null
+    }
+
+private val profileTransitions = cameraOverlayTransitions(
+    enter = slideInHorizontally(tween(NAV_ENTER_DURATION_MS)) { -it },
+    exit = slideOutHorizontally(tween(NAV_EXIT_DURATION_MS)) { -it }
+)
+
+private val settingsTransitions = cameraOverlayTransitions(
+    enter = slideInHorizontally(tween(NAV_ENTER_DURATION_MS)) { it },
+    exit = slideOutHorizontally(tween(NAV_EXIT_DURATION_MS)) { it }
+)
+
+private val friendsTransitions = cameraOverlayTransitions(
+    enter = expandVertically(tween(NAV_ENTER_DURATION_MS), expandFrom = Alignment.Top),
+    exit = shrinkVertically(tween(NAV_EXIT_DURATION_MS), shrinkTowards = Alignment.Top)
+)
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalAnimationApi::class)
 @Composable
@@ -61,205 +101,164 @@ fun MainScreen(
     themeManager: ThemeManager
 ) {
 
-    SharedTransitionLayout {
-        val appStartViewModel: AppStartViewModel = hiltViewModel()
-        val state = appStartViewModel.state
-        val sharedTransitionScope = this
+    val appStartViewModel: AppStartViewModel = hiltViewModel()
+    val state = appStartViewModel.state
 
-        LaunchedEffect(Unit) {
-            appStartViewModel.restoreSession()
+    LaunchedEffect(Unit) {
+        appStartViewModel.restoreSession()
+    }
+
+    val startRoute = when (state) {
+        AppStartState.Authorized -> NavRoutes.Camera
+        AppStartState.Unauthorized -> NavRoutes.Welcome
+        AppStartState.Loading -> return AppLoadingScreen()
+        AppStartState.NoInternetConnection -> NavRoutes.NoInternetConnection
+    }
+
+    val backStack: NavBackStack<NavKey> = rememberNavBackStack(startRoute)
+
+    if (backStack.firstOrNull() == NavRoutes.RegistrationLogin) {
+        LaunchedEffect(backStack) {
+            backStack.clear()
+            backStack.add(startRoute)
         }
+        return
+    }
 
-        val startRoute = when (state) {
-            AppStartState.Authorized -> NavRoutes.Camera
-            AppStartState.Unauthorized -> NavRoutes.RegistrationLogin
-            AppStartState.Loading -> null
-            AppStartState.NoInternetConnection -> NavRoutes.NoInternetConnection
+    LaunchedEffect(state) {
+        if (state == AppStartState.Authorized && backStack.firstOrNull() !is NavRoutes.Camera) {
+            backStack.clear()
+            backStack.add(NavRoutes.Camera)
         }
+    }
 
+    fun setBase(route: NavRoutes) {
+        if (backStack.isEmpty()) {
+            backStack.add(route)
+            return
+        }
+        backStack[0] = route
+    }
 
+    fun openOverlay(route: NavRoutes) {
+        backStack.add(route)
+    }
 
-        if (startRoute == null) {
-            LoadingOverlay()
+    fun openAuthForm(from: NavRoutes, to: NavRoutes) {
+        if (backStack.lastOrNull() == from) backStack.add(to)
+    }
+
+    fun closeOverlay() {
+        val last = backStack.lastOrNull()
+        if (last != null && last.isOverlayRoute() && backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+        }
+    }
+
+    fun openCameraAfterSignIn() {
+        backStack.clear()
+        backStack.add(NavRoutes.Camera)
+    }
+
+    fun closeGallery() {
+        val last = backStack.lastOrNull()
+        if (last is NavRoutes.Gallery && backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
         } else {
-            val backStack: NavBackStack<NavKey> = rememberNavBackStack(startRoute)
+            setBase(NavRoutes.Camera)
+        }
+    }
 
-            LaunchedEffect(state) {
-                if (state == AppStartState.Authorized && backStack.firstOrNull() !is NavRoutes.Camera) {
-                    backStack.clear()
-                    backStack.add(NavRoutes.Camera)
-                }
-            }
+    fun currentBackTo(): String {
+        val lastBase = backStack.lastOrNull { !it.isOverlayRoute() }
+        return when (lastBase) {
+            is NavRoutes.Gallery -> "gallery"
+            is NavRoutes.Recorder -> "recorder"
+            else -> "camera"
+        }
+    }
 
-            fun setBase(route: NavRoutes) {
-                if (backStack.isEmpty()) {
-                    backStack.add(route)
-                    return
-                }
-                backStack[0] = route
-            }
+    fun closeAllUntilUpperElement() {
+        while (backStack.size != 1) {
+            backStack.removeAt(0)
+        }
+    }
 
-            fun openOverlay(route: NavRoutes) {
-                backStack.add(route)
-            }
+    @Composable
+    fun BoxScope.NavigationTopBar() {
+        fun openFromTopBar(route: NavRoutes) {
+            val current = backStack.lastOrNull()
+            if (current == NavRoutes.Camera || current.usesGlobalTopBar()) openOverlay(route)
+        }
 
-            fun closeOverlay() {
-                val last = backStack.lastOrNull()
-                if (last != null && last.isOverlayRoute() && backStack.size > 1) {
-                    backStack.removeAt(backStack.lastIndex)
-                }
-            }
+        MainTopBar(
+            onProfileClick = { openFromTopBar(NavRoutes.Account(currentBackTo())) },
+            onGoToFriends = { openFromTopBar(NavRoutes.Friends) },
+            onGoToSettings = { openFromTopBar(NavRoutes.Settings(currentBackTo())) },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+                    )
+                )
+        )
+    }
 
-            fun closeGallery() {
-                val last = backStack.lastOrNull()
-                if (last is NavRoutes.Gallery && backStack.size > 1) {
-                    backStack.removeAt(backStack.lastIndex)
-                } else {
-                    setBase(NavRoutes.Camera)
-                }
-            }
+    val saveableStateHolder = rememberSaveableStateHolder()
+    val savedStateDecorator = rememberSaveableStateHolderNavEntryDecorator<NavKey>(saveableStateHolder)
+    val entryDecorators = if (backStack.firstOrNull() == NavRoutes.Welcome) {
+        listOf(savedStateDecorator, rememberViewModelStoreNavEntryDecorator<NavKey>())
+    } else {
+        listOf(savedStateDecorator)
+    }
 
-            fun currentBackTo(): String {
-                val lastBase = backStack.lastOrNull { !it.isOverlayRoute() }
-                return when (lastBase) {
-                    is NavRoutes.Gallery -> "gallery"
-                    is NavRoutes.Recorder -> "recorder"
-                    else -> "camera"
-                }
-            }
-
-            fun closeAllUntilUpperElement() {
-                while (backStack.size != 1) {
-                    backStack.removeAt(0)
-                }
-            }
-
-
-            val noAnimation: () -> ContentTransform = {
-                ContentTransform(EnterTransition.None, ExitTransition.None)
-            }
-
-            val saveableStateHolder = rememberSaveableStateHolder()
-            val entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator<NavKey>(saveableStateHolder),
-//        rememberViewModelStoreNavEntryDecorator<NavKey>()
-            )
-
+    Box(Modifier.fillMaxSize()) {
+        SharedTransitionLayout(Modifier.fillMaxSize()) {
+            val sharedTransitionScope = this
             val navEntryProvider = entryProvider<NavKey> {
                 entry<NavRoutes.NoInternetConnection> {
-                    NoInternetScreen(
-                        onRetryClick = {
-                            appStartViewModel.retrySession()
-                        },
-                        onOpenSettingsClick = {}
+                    NoInternetScreen(onRetryClick = appStartViewModel::retrySession)
+                }
+
+                entry<NavRoutes.Welcome> {
+                    WelcomeScreen(
+                        onRegister = { openAuthForm(NavRoutes.Welcome, NavRoutes.RegistrationLogin) },
+                        onLogin = { openAuthForm(NavRoutes.Welcome, NavRoutes.AuthorizationLogin) },
                     )
                 }
 
-                // Экраны регистрации
                 entry<NavRoutes.RegistrationLogin> {
-                    CreateAccountRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.RegistrationCode)
-                        },
-                        onSubButtonClick = {
-                            openOverlay(NavRoutes.AuthorizationLogin)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
+                    RegistrationFlow(
+                        onExit = ::closeOverlay,
+                        onLogin = { openAuthForm(NavRoutes.RegistrationLogin, NavRoutes.AuthorizationLogin) },
+                        onAuthenticated = ::openCameraAfterSignIn,
+                        onVkAuth = { appStartViewModel.onForeignIdAuth(LoginType.VKID) },
                     )
                 }
 
-                entry<NavRoutes.RegistrationCode> {
-                    InsertCodeRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.RegistrationPassword)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.RegistrationPassword> {
-                    CreatePasswordRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                            closeAllUntilUpperElement()
-                        }
-                    )
-                }
-
-                // Экраны входа
                 entry<NavRoutes.AuthorizationLogin> {
-                    AuthorizationAccountRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.AuthorizationPassword)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.AuthorizationPassword> {
-                    AuthorizationPasswordRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                            closeAllUntilUpperElement()
-                        },
-                        onPasswordRecoveryClick = {
-                            openOverlay(NavRoutes.AuthorizationCode)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
-                    )
-                }
-
-                entry<NavRoutes.AuthorizationCode> {
-                    PasswordRecoveryRoot(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onContinueClick = {
-                            openOverlay(NavRoutes.Camera)
-                        },
-                        onVkAuthClick = { appStartViewModel.onForeignIdAuth(LoginType.VKID) }
+                    SignInFlow(
+                        onExit = ::closeOverlay,
+                        onAuthenticated = ::openCameraAfterSignIn,
+                        onVkAuth = { appStartViewModel.onForeignIdAuth(LoginType.VKID) },
                     )
                 }
 
                 // Экраны создания контента
 
-                entry<NavRoutes.Camera> {
-                    CameraContentPager(
-                        initialMode = ContentCreationMode.Camera,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account("camera"))
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings("camera"))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
-                        onGoToGallery = {
-                            openOverlay(NavRoutes.Gallery)
-                        },
-                        onGoToTakePhoto = {},
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = LocalNavAnimatedContentScope.current
-                    )
+                entry<NavRoutes.Camera>(metadata = mapOf(CAMERA_SCENE to true)) {
+                    Box(Modifier.fillMaxSize()) {
+                        CameraContentPager(
+                            initialMode = ContentCreationMode.Camera,
+                            onGoToGallery = {
+                                openOverlay(NavRoutes.Gallery)
+                            },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = LocalNavAnimatedContentScope.current
+                        )
+                        if (!backStack.lastOrNull().usesGlobalTopBar()) NavigationTopBar()
+                    }
                 }
 
                 entry<NavRoutes.ContentWatch> { post ->
@@ -267,49 +266,21 @@ fun MainScreen(
                     CameraContentPager(
                         mainScreenPage = MainScreenPage.MEDIA_VIEW,
                         initialMode = ContentCreationMode.Camera,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account("camera"))
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings("camera"))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
                         onGoToGallery = {
                             openOverlay(NavRoutes.Gallery)
                         },
-                        onGoToTakePhoto = {},
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                         currentPost = post.post
                     )
                 }
 
-
-
                 entry<NavRoutes.Recorder> {
                     CameraContentPager(
                         initialMode = ContentCreationMode.Audio,
-                        onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account("camera"))
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings("camera"))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
                         onGoToGallery = {
                             openOverlay(NavRoutes.Gallery)
                         },
-                        onGoToTakePhoto = {},
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current
                     )
@@ -321,18 +292,7 @@ fun MainScreen(
                             openOverlay(NavRoutes.ContentWatch(post = post))
                             closeAllUntilUpperElement()
                         },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account("gallery"))
-                        },
-                        onBackClick = {
-                            closeGallery()
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings("gallery"))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
+                        onBackClick = ::closeGallery,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                     )
@@ -352,29 +312,21 @@ fun MainScreen(
                 }
 
                 entry<NavRoutes.PreviewHiddenPhoto> { route ->
-                    WatchHiddenPhotoScreenRoute(
+                    WatchPhotoScreenRoute(
+                        hidden = true,
                         onGoToTakePhoto = {
                             openOverlay(NavRoutes.Camera)
                         },
                         onGoToGallery = {
                             closeOverlay()
                         },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings(currentBackTo()))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account(currentBackTo()))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
                         postIndex = route.post,
                     )
                 }
 
-                entry<NavRoutes.Settings> {
-                    val isDefaultTheme by themeManager.isDefaultTheme.collectAsState()
-                    SettingsMainScreen(
+                entry<NavRoutes.Settings>(metadata = settingsTransitions) {
+                    val isDefaultTheme by themeManager.isDefaultTheme.collectAsStateWithLifecycle()
+                    SettingsMainScreenRoot(
                         onBackClick = {
                             closeOverlay()
                         },
@@ -384,9 +336,9 @@ fun MainScreen(
                             openOverlay(NavRoutes.Premium)
                         },
                         onLogoutClick = {
-                            appStartViewModel.endSession()
+                            appStartViewModel.logout()
                             backStack.clear()
-                            setBase(NavRoutes.RegistrationLogin)
+                            setBase(NavRoutes.Welcome)
                         },
                         onDeleteAccountClick = {
                             openOverlay(NavRoutes.DeleteAccountCheckCode)
@@ -396,7 +348,7 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.Account> {
+                entry<NavRoutes.Account>(metadata = profileTransitions) {
                     AccountRoot(
                         onPostClick = { post, userId ->
                             openOverlay(
@@ -407,7 +359,7 @@ fun MainScreen(
                             )
                         },
                         onGoToPreview = { uri, mediaType ->
-                            openOverlay(NavRoutes.SendPhoto(uri.toString(), mediaType))
+                            openOverlay(NavRoutes.DeviceMedia(uri.toString(), mediaType))
                         },
                         onEditClick = { uiInfoState ->
                             openOverlay(
@@ -433,7 +385,7 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.Friends> {
+                entry<NavRoutes.Friends>(metadata = friendsTransitions) {
                     FriendsScreenRoute(
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = LocalNavAnimatedContentScope.current,
@@ -473,27 +425,11 @@ fun MainScreen(
                     )
                 }
 
-                entry<NavRoutes.SendPhoto> { route ->
-                    val uri = Uri.parse(route.uri)
-                    val mediaType = route.mediaTypeToSend
-                    SendContentScreen(
-                        uri = uri,
-                        mediaType = mediaType,
-                        onGoToTakePhoto = {
-                            closeOverlay()
-                        },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings(currentBackTo()))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account(currentBackTo()))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
-                        onError = {
-                            openOverlay(NavRoutes.NoInternetConnection)
-                        }
+                entry<NavRoutes.DeviceMedia> { route ->
+                    DeviceMediaPreview(
+                        uri = Uri.parse(route.uri),
+                        mediaType = route.mediaTypeToSend,
+                        onClose = ::closeOverlay
                     )
                 }
 
@@ -506,15 +442,6 @@ fun MainScreen(
                         onGoToGallery = {
                             closeOverlay()
                         },
-                        onGoToSettings = {
-                            openOverlay(NavRoutes.Settings(currentBackTo()))
-                        },
-                        onProfileClick = {
-                            openOverlay(NavRoutes.Account(currentBackTo()))
-                        },
-                        onGoToFriends = {
-                            openOverlay(NavRoutes.Friends)
-                        },
                         postIndex = route.post,
                         userId = route.userId,
                         sharedTransitionScope = sharedTransitionScope,
@@ -523,9 +450,8 @@ fun MainScreen(
 
                 }
 
-
                 entry<NavRoutes.DeleteAccountCheckCode> {
-                    DeleteAccountCheckCodeScreen(
+                    DeleteAccountCheckCodeScreenRoot(
                         onBackClick = {
                             closeOverlay()
                         },
@@ -536,20 +462,13 @@ fun MainScreen(
                             toRemove.forEach { backStack.remove(it) }
                             appStartViewModel.endSession()
                             backStack.clear()
-                            setBase(NavRoutes.RegistrationLogin)
+                            setBase(NavRoutes.Welcome)
                         }
                     )
                 }
 
                 entry<NavRoutes.Premium> {
-                    SettingsPremiumScreen(
-                        onBackClick = {
-                            closeOverlay()
-                        },
-                        onBuyClick = {
-
-                        }
-                    )
+                    SettingsPremiumScreenRoot(onBackClick = ::closeOverlay)
                 }
             }
 
@@ -561,14 +480,14 @@ fun MainScreen(
 
             NavDisplay(
                 entries = entries,
-                transitionSpec = { fadeIn(animationSpec = tween(750)) togetherWith ExitTransition.KeepUntilTransitionsFinished },
+                transitionSpec = {
+                    fadeIn(tween(NAV_ENTER_DURATION_MS)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+                },
                 popTransitionSpec = {
-                    EnterTransition.None togetherWith
-                            fadeOut(animationSpec = tween(750))
+                    EnterTransition.None togetherWith fadeOut(tween(NAV_EXIT_DURATION_MS))
                 },
                 predictivePopTransitionSpec = { _ ->
-                    EnterTransition.None togetherWith
-                            fadeOut(animationSpec = tween(750))
+                    EnterTransition.None togetherWith fadeOut(tween(NAV_EXIT_DURATION_MS))
                 },
                 onBack = {
                     if (backStack.size > 1) {
@@ -577,8 +496,21 @@ fun MainScreen(
                 }
             )
         }
+        if (backStack.lastOrNull().usesGlobalTopBar()) {
+            NavigationTopBar()
+        }
     }
+}
 
+private fun NavKey?.usesGlobalTopBar(): Boolean = when (this) {
+    NavRoutes.Recorder,
+    NavRoutes.Gallery,
+    is NavRoutes.DeviceMedia,
+    is NavRoutes.ContentWatch,
+    is NavRoutes.PreviewPhoto,
+    is NavRoutes.PreviewHiddenPhoto -> true
+
+    else -> false
 }
 
 private fun NavKey.isOverlayRoute(): Boolean {

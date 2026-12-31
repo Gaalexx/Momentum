@@ -1,60 +1,19 @@
 package com.project.momentum.presentation.auth.ui
 
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.auth.models.LoginState
-import com.project.momentum.presentation.auth.models.NavEvent
-import com.project.momentum.presentation.auth.viewmodel.AuthorizationViewModel
-import com.project.momentum.presentation.common.assets.TemplateAuthorizationScreen
-
-@Composable
-fun AuthorizationPasswordRoot(
-    onBackClick: () -> Unit,
-    onContinueClick: () -> Unit,
-    onPasswordRecoveryClick: () -> Unit,
-    onVkAuthClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val viewModel: AuthorizationViewModel = hiltViewModel()
-    val uiState by viewModel.state.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.navigationEvents.collect { event ->
-            when (event) {
-                NavEvent.NavigateToNextScreen -> onContinueClick()
-                NavEvent.NavigateToNextSubScreen -> onPasswordRecoveryClick()
-                else -> onBackClick()
-            }
-        }
-    }
-
-    AuthorizationPasswordScreen(
-        uiState = uiState,
-        onValueChange = { viewModel.updateUserPassword(it) },
-        onBackClick = {
-            viewModel.previousStep()
-            onBackClick()
-        },
-        onContinueClick = {
-            viewModel.nextStep()
-        },
-        onSubButtonClick = {
-            // обработать во вьюмодели
-            viewModel.onCodeAuthorization()
-        },
-        onVkAuthClick = onVkAuthClick
-    )
-}
+import com.project.momentum.presentation.common.assets.FormError
+import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 @Composable
 fun AuthorizationPasswordScreen(
@@ -64,38 +23,41 @@ fun AuthorizationPasswordScreen(
     onContinueClick: () -> Unit,
     onSubButtonClick: () -> Unit,
     onVkAuthClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    TemplateAuthorizationScreen(
-        value = uiState.userData.password,
-        label = R.string.label_authorization,
-        title = R.string.insert_password,
-        subButtonText = R.string.button_use_code,
-        onValueChange = onValueChange,
-        onBackClick = onBackClick,
-        onContinueClick = onContinueClick,
-        onSubButtonClick = onSubButtonClick,
-        onVkAuthClick = onVkAuthClick,
-        modifier = modifier,
-        placeholder = stringResource(R.string.placeholder_password),
-        isError = uiState.isError,
-        errorText = handlingErrorLogin(uiState),
-        keyboardOptions = KeyboardOptions.Default.copy(
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done
+    val focus = LocalFocusManager.current
+    val submit = {
+        focus.clearFocus()
+        onContinueClick()
+    }
+    val error = authErrorText(uiState)
+    AuthFormLayout(onBackClick, modifier) {
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
+        AuthTitle(R.string.auth_password_login)
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
+        AuthInput(
+            uiState.userData.password,
+            onValueChange,
+            R.string.placeholder_password,
+            KeyboardType.Password,
+            ContentType.Password,
+            !uiState.isLoading,
+            error,
+            submit,
         )
-    )
+        FormError(error)
+        AuthPrimaryButton(R.string.auth_log_in, uiState.isLoading, submit)
+        Spacer(Modifier.height(16.dp))
+        AuthAlternative(R.string.button_use_code, !uiState.isLoading, onSubButtonClick)
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
+        AuthVkButton(!uiState.isLoading, onVkAuthClick)
+    }
 }
 
-@Preview
+@PhonePreviews
 @Composable
-fun AuthorizationPasswordScreenPreview() {
-    AuthorizationPasswordScreen(
-        uiState = LoginState(),
-        onValueChange = {},
-        onBackClick = {},
-        onContinueClick = {},
-        onSubButtonClick = {},
-        onVkAuthClick = {}
-    )
+private fun AuthorizationPasswordScreenPreview() {
+    MomentumTheme {
+        AuthorizationPasswordScreen(LoginState(), {}, {}, {}, {}, {})
+    }
 }

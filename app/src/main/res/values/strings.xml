@@ -29,15 +29,31 @@
     <string name="notifications_disabled_message">The app will not be able to show notifications until permission is enabled in settings.</string>
 
     <!-- Offline screen -->
-    <string name="offline_title">No internet connection</string>
-    <string name="offline_description">Check your Wi-Fi or mobile network connection and try again.</string>
+    <string name="offline_title">No internet</string>
+    <string name="offline_description">Check your Wi-Fi or mobile network, then try again.</string>
     <string name="offline_retry">Retry</string>
-    <string name="offline_open_settings">Open settings</string>
-    <string name="offline_auto_refresh">When the connection is restored, try again.</string>
+    <string name="offline_reconnect">Reconnect</string>
 
-    <string name="button_go_to_camera">Go to Camera</string>
-    <string name="button_import_media_from_vk">Import media from VK</string>
-    <string name="button_import_media_from_device">Import media from Device</string>
+    <string name="button_go_to_camera">Capture in app</string>
+    <string name="button_import_media_from_vk">Import from VK</string>
+    <string name="button_import_media_from_device">Choose from device</string>
+    <string name="account_title">My profile</string>
+    <string name="friend_profile_title">Friend profile</string>
+    <string name="account_empty">No posts yet</string>
+    <string name="add_publication">Add a post</string>
+    <string name="gallery_loading">Loading gallery…</string>
+    <string name="gallery_undated">Unknown date</string>
+    <string name="play_audio">Play audio</string>
+    <string name="play_video">Play video</string>
+    <string name="close_sheet">Close</string>
+    <string name="clear_search">Clear search</string>
+    <string name="friends_search_results">Search results</string>
+    <string name="accept_friend_request">Accept request from %1$s</string>
+    <string name="reject_friend_request">Decline request from %1$s</string>
+    <string name="remove_friend">Remove friend</string>
+    <string name="remove_friend_title">Remove friend?</string>
+    <string name="by_email">By email</string>
+    <string name="by_login">By username</string>
     <string name="account_online_status">Online</string>
     <string name="account_offline_status">Offline</string>
     <string name="account_my_publications">Posts</string>
@@ -48,7 +64,7 @@
     <string name="gallery_photo">Photo</string>
 
     <string name="photo_grid_photo">Photo %s</string>
-    <string name="photo_grid_error">Loading error</string>
+    <string name="photo_grid_error">Failed to load</string>
     <string name="add_photo">Add photo</string>
 
     <string name="rec_img_model_">https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5b2573b6-2575-48f4-b8b4-8d7756ecd5b7</string>
@@ -81,9 +97,9 @@
     <string name="friend_requests">Friend requests</string>
     <string name="friends_screen_search_loading">Loading friends…</string>
     <string name="friends_screen_search_nothing">No friends found</string>
-    <string name="friends_screen_search_support_mess">Try changing your search query</string>
-    <string name="friends_screen_no_friends">You do not have any friends yet</string>
-    <string name="friends_screen_no_friends_support_mess">Try changing your search query</string>
+    <string name="friends_screen_search_support_mess">Try another name or description.</string>
+    <string name="friends_screen_no_friends">No friends yet</string>
+    <string name="friends_screen_no_friends_support_mess">Add a friend by email or username.</string>
 
     <string name="do_you_want_to_delete_a_friend">Are you sure you want to remove %s from your friends?</string>
 
@@ -98,7 +114,6 @@
     <string name="button_send_code_again">Send code again</string>
     <string name="button_use_phone_number">Use phone number</string>
     <string name="button_use_email">Use email</string>
-    <string name="insert_password">Enter password</string>
     <string name="insert_code_email">Enter the code from email</string>
     <string name="insert_email">Enter email</string>
     <string name="insert_phone_number">Enter phone number</string>
@@ -106,7 +121,7 @@
     <string name="placeholder_email">email@gmail.com</string>
     <string name="placeholder_phone_number">+X (XXX) XXX XXXX</string>
     <string name="placeholder_password">Password</string>
-    <string name="placeholder_password_repetition">Repeat password</string>
+    <string name="placeholder_password_repetition">Confirm password</string>
 
     <!-- Authorization -->
     <string name="label_authorization">Log in</string>
@@ -121,19 +136,19 @@
     <string name="error_text_email_already_exists_in_db">A user with this email already exists</string>
     <string name="error_text_email_not_exists">This email does not exist</string>
     <string name="error_text_email_not_exists_in_db">A user with this email is not registered</string>
-    <string name="error_text_email_empty">Enter your email :3</string>
+    <string name="error_text_email_empty">An email address is required.</string>
     <string name="error_text_phone_already_exists_in_db">A user with this phone number already exists</string>
     <string name="error_text_phone_not_exists">This phone number does not exist</string>
     <string name="error_text_phone_not_exists_in_db">A user with this phone number is not registered</string>
-    <string name="error_text_phone_empty">Enter your phone number :3</string>
-    <string name="error_text_password_empty">Fill in the field :3</string>
+    <string name="error_text_phone_empty">A phone number is required.</string>
+    <string name="error_text_password_empty">A password is required.</string>
     <string name="error_text_password_too_short">Password must contain at least 8 characters</string>
     <string name="error_text_password_no_digits">Password must contain at least one digit</string>
     <string name="error_text_password_no_lowercase_letters">Password must contain at least one lowercase letter</string>
     <string name="error_text_password_no_uppercase_letters">Password must contain at least one uppercase letter</string>
     <string name="error_text_password_not_match">Passwords do not match</string>
     <string name="error_text_password_invalid">Invalid password</string>
-    <string name="error_text_code_empty">Enter the confirmation code :3</string>
+    <string name="error_text_code_empty">A confirmation code is required.</string>
     <string name="error_text_code_invalid">Invalid confirmation code</string>
 
     <!-- Editing errors-->
@@ -153,27 +168,44 @@
     <string name="settings_privacy_account_visibility">Account visibility</string>
     <string name="settings_privacy_recommend_to_contacts">Recommend me to contacts</string>
     <string name="settings_friend_requests">Friend requests</string>
-    <string name="settings_themes">Themes</string>
+    <string name="settings_system_theme">System default</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_permission_description">Momentum can notify you of new posts, reactions and friend requests.</string>
+    <string name="settings_notifications_disabled">To receive Momentum notifications, allow them in Android settings.</string>
+    <string name="settings_not_now">Not now</string>
+    <string name="settings_got_it">Got it</string>
+    <string name="settings_subscription">Subscription</string>
+    <string name="settings_premium_included">Included</string>
+    <string name="settings_buy_for">Buy for %1$s</string>
+    <string name="settings_payment_unavailable">Payments are not available yet.</string>
+    <string name="settings_delete_title">Confirm deletion</string>
+    <string name="settings_delete_hint">Enter the six-digit code from the Momentum email.</string>
+    <string name="settings_delete_confirmation">Delete account?</string>
+    <string name="settings_delete_description">Confirm that you want to delete your Momentum account.</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_send_failed">Couldn’t send the code. Try again.</string>
+    <string name="settings_delete_failed">Couldn’t delete the account. Try again.</string>
+    <string name="settings_themes">Appearance</string>
     <string name="settings_hidden_posts">Hidden posts</string>
 
     <!-- Settings Premium Screen -->
-    <string name="settings_premium_title">Premium </string>
+    <string name="settings_premium_title">Momentum Premium</string>
     <string name="settings_premium_description_1">- more warmth,</string>
     <string name="settings_premium_description_2">fewer limits</string>
-    <string name="settings_premium_feature_voice">Voice message transcription in 1 click</string>
-    <string name="settings_premium_feature_no_limits">No limits on videos and voice messages</string>
-    <string name="settings_premium_feature_friends">No friend limits</string>
+    <string name="settings_premium_feature_voice">Voice message transcripts</string>
+    <string name="settings_premium_feature_no_limits">Unlimited videos and voice messages</string>
+    <string name="settings_premium_feature_friends">Unlimited friends</string>
     <string name="settings_premium_feature_no_ads">No ads</string>
     <string name="settings_premium_feature_cloud">Unlimited cloud storage</string>
-    <string name="settings_premium_duration">Subscription duration:</string>
+    <string name="settings_premium_duration">Subscription period</string>
     <string name="settings_premium_one_month">Month</string>
-    <string name="settings_premium_one_month_cost">299₽</string>
+    <string name="settings_premium_one_month_cost">299 ₽</string>
     <string name="settings_premium_three_month">3 months</string>
-    <string name="settings_premium_three_month_cost">799₽</string>
-    <string name="settings_premium_three_month_cost_per_month">266.3₽/month</string>
+    <string name="settings_premium_three_month_cost">799 ₽</string>
+    <string name="settings_premium_three_month_cost_per_month">266.3 ₽/month</string>
     <string name="settings_premium_one_year">Year</string>
-    <string name="settings_premium_one_year_cost">2990₽</string>
-    <string name="settings_premium_one_year_cost_per_month">249.1₽/month</string>
+    <string name="settings_premium_one_year_cost">2 990 ₽</string>
+    <string name="settings_premium_one_year_cost_per_month">249.1 ₽/month</string>
     <string name="settings_premium_buy">Buy Premium</string>
 
     <!-- Settings Notifications Screen -->
@@ -188,6 +220,7 @@
     <!-- Words -->
     <string name="placeholder_code">X X X X X X</string>
     <string name="reply">Reply</string>
+    <string name="post_add_reaction">Add reaction</string>
     <string name="play">Play</string>
 
     <!-- Settings Errors -->
@@ -198,11 +231,16 @@
     <string name="email">Email</string>
     <string name="telephone_number">Phone number</string>
     <string name="login">Username</string>
+    <string name="edit_account_basic">Basic information</string>
+    <string name="edit_account_save">Save</string>
 
     <string name="delete">Delete</string>
 
     <!-- Posts-->
     <string name="no_posts_yet">There are no posts here yet</string>
+    <string name="post_reaction_title">React to moment</string>
+    <string name="post_all_reactions">Show all reactions</string>
+    <string name="post_collapse_reactions">Collapse reactions</string>
     <string name="button_delete_post">Delete post</string>
     <string name="button_hide_post_for_me">Hide post for me</string>
     <string name="button_show_post_for_me">Show post for me</string>
@@ -210,4 +248,32 @@
     <string name="transcription">Transcription</string>
 
     <string name="snackbar_select_friend">Choose at least 1 friend</string>
+
+    <string name="capture_camera">Camera</string>
+    <string name="capture_audio">Audio</string>
+    <string name="capture_no_camera">No camera access</string>
+    <string name="capture_no_mic">No microphone access</string>
+    <string name="capture_allow_camera">Allow Momentum to use the camera in your phone settings.</string>
+    <string name="capture_allow_mic">Allow Momentum to use the microphone in your phone settings.</string>
+    <string name="capture_failed">Couldn’t save the moment. Try again.</string>
+    <string name="capture_moments">Moments</string>
+    <string name="capture_pause">Pause recording</string>
+    <string name="capture_resume">Resume recording</string>
+    <string name="capture_lock">Lock recording</string>
+    <string name="capture_locked">Recording locked</string>
+    <string name="capture_start">Start recording</string>
+    <string name="capture_stop">Stop recording</string>
+    <string name="capture_photo">Take a photo</string>
+    <string name="share_caption">Add a caption</string>
+    <string name="share_recipients">Send to</string>
+    <string name="share_selected">Selected %1$d</string>
+    <string name="share_none">None selected</string>
+    <string name="share_voice">Voice message</string>
+    <string name="share_pause">Pause</string>
+    <string name="share_uploading">Sending…</string>
+    <string name="share_progress">Sending…</string>
+    <string name="share_percentage">%1$d%%</string>
+    <string name="share_error">Couldn’t send. Try again.</string>
+    <string name="share_discard">Discard and go back</string>
+    <string name="share_friends_error">Couldn’t load friends.</string>
 </resources>

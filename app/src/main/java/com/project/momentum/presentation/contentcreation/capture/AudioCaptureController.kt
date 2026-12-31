@@ -2,55 +2,54 @@ package com.project.momentum.presentation.contentcreation.capture
 
 import android.content.Context
 import android.media.MediaRecorder
-import android.util.Log
-import android.widget.Toast
-import com.project.momentum.di.IoDispatcher
+import android.net.Uri
+import androidx.core.net.toUri
 import com.project.momentum.presentation.contentcreation.mediaconfig.AudioRecordingFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
 import java.io.File
 import javax.inject.Inject
 
 class AudioCaptureController @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @IoDispatcher private val io: CoroutineDispatcher
+    @ApplicationContext private val context: Context
 ) {
-    private companion object {
-        const val TAG = "RECORDER REPOSITORY"
-    }
+    private val output = File(context.filesDir, AudioRecordingFormat.FILE_NAME)
+    private var recorder: MediaRecorder? = null
 
-    private var _audioRecording: MediaRecorder? = null
-
-    fun onRecorderSwitch() {
-        if (_audioRecording != null) {
-            _audioRecording!!.stop()
-            _audioRecording!!.release()
-            _audioRecording = null
-            return
-        }
-
-        val outputFile = File(context.filesDir, AudioRecordingFormat.FILE_NAME)
-        _audioRecording = MediaRecorder(context).apply {
-            setAudioSource(MediaRecorder.AudioSource.MIC)
-            setOutputFormat(MediaRecorder.OutputFormat.OGG)
-            setOutputFile(outputFile.absolutePath)
-            setAudioEncoder(MediaRecorder.AudioEncoder.OPUS)
-            setAudioChannels(AudioRecordingFormat.CHANNELS)
-            setAudioEncodingBitRate(AudioRecordingFormat.BIT_RATE)
-            setAudioSamplingRate(AudioRecordingFormat.SAMPLE_RATE)
-            try {
+    fun start() {
+        val recording = MediaRecorder(context)
+        try {
+            recording.apply {
+                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setOutputFormat(MediaRecorder.OutputFormat.OGG)
+                setOutputFile(output.absolutePath)
+                setAudioEncoder(MediaRecorder.AudioEncoder.OPUS)
+                setAudioChannels(AudioRecordingFormat.CHANNELS)
+                setAudioEncodingBitRate(AudioRecordingFormat.BIT_RATE)
+                setAudioSamplingRate(AudioRecordingFormat.SAMPLE_RATE)
                 prepare()
-            } catch (e: Exception) {
-                Log.e(TAG, "prepare() failed")
-                Toast.makeText(context, "Audio recorder failed", Toast.LENGTH_LONG).show()
+                start()
             }
+            recorder = recording
+        } catch (error: Exception) {
+            recording.release()
+            throw error
         }
-        _audioRecording!!.start()
     }
 
-    fun recordingIsActive(): Boolean {
-        return _audioRecording != null
+    fun pause() = checkNotNull(recorder).pause()
+
+    fun resume() = checkNotNull(recorder).resume()
+
+    fun level(): Float = (recorder?.maxAmplitude ?: 0) / 32767f
+
+    fun stop(): Uri? {
+        val recording = recorder ?: return null
+        recorder = null
+        return try {
+            recording.stop()
+            output.toUri()
+        } finally {
+            recording.release()
+        }
     }
-
-
 }

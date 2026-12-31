@@ -1,39 +1,20 @@
 package com.project.momentum.presentation.common.custom.gradientpicker
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import kotlin.random.Random
 
 object GradientPicker {
-    private val colors: List<Color> = listOf(
-        Color.White,
-        Color.Red,
-        Color.Cyan,
-        Color.Blue,
-        Color.Magenta,
-        Color.Yellow
-    )
-
-    fun pick(): Brush {
-        val rnd = Random.nextInt(0, 2)
-        val colors: List<Color> = colors.shuffled().take(2)
-        return when (rnd) {
-            0 -> Brush.linearGradient(colors = colors)
-            1 -> Brush.horizontalGradient(colors = colors)
-            2 -> Brush.verticalGradient(colors = colors)
-            else -> Brush.linearGradient(colors = colors)
-        }
+    fun pick(scheme: ColorScheme, seed: Int): Brush {
+        val random = Random(seed)
+        val stops = listOf(
+            scheme.primary,
+            scheme.primaryContainer,
+            scheme.primaryFixedDim,
+            scheme.secondaryContainer,
+            scheme.tertiary,
+            scheme.tertiaryContainer,
+        ).shuffled(random).take(2)
+        return if (random.nextBoolean()) Brush.linearGradient(stops) else Brush.horizontalGradient(stops)
     }
-
-    fun pickDetermined(postId: String): Brush {
-        val rnd = Random.nextInt(0, 2)
-        val colors: List<Color> = colors.shuffled().take(2)
-        return when (rnd) {
-            0 -> Brush.linearGradient(colors = colors)
-            1 -> Brush.horizontalGradient(colors = colors)
-            2 -> Brush.verticalGradient(colors = colors)
-            else -> Brush.linearGradient(colors = colors)
-        }
-    }
-
 }

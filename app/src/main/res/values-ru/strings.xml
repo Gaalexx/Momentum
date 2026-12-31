@@ -30,14 +30,30 @@
 
     <!-- Offline screen -->
     <string name="offline_title">Нет интернета</string>
-    <string name="offline_description">Проверьте подключение к Wi-Fi или мобильной сети и попробуйте снова.</string>
+    <string name="offline_description">Проверьте Wi-Fi или мобильную сеть, затем попробуйте ещё раз.</string>
     <string name="offline_retry">Повторить</string>
-    <string name="offline_open_settings">Открыть настройки</string>
-    <string name="offline_auto_refresh">Когда соединение восстановится, попробуйте повторить попытку.</string>
+    <string name="offline_reconnect">Повторить подключение</string>
 
-    <string name="button_go_to_camera">К созданию поста</string>
-    <string name="button_import_media_from_vk">Загрузить медия из ВК</string>
-    <string name="button_import_media_from_device">Загрузить медиа с устройства</string>
+    <string name="button_go_to_camera">Снять в приложении</string>
+    <string name="button_import_media_from_vk">Импортировать из ВК</string>
+    <string name="button_import_media_from_device">Выбрать на устройстве</string>
+    <string name="account_title">Мой профиль</string>
+    <string name="friend_profile_title">Профиль друга</string>
+    <string name="account_empty">Здесь пока нет публикаций</string>
+    <string name="add_publication">Добавить публикацию</string>
+    <string name="gallery_loading">Загружаем галерею…</string>
+    <string name="gallery_undated">Без даты</string>
+    <string name="play_audio">Воспроизвести аудио</string>
+    <string name="play_video">Воспроизвести видео</string>
+    <string name="close_sheet">Закрыть</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="friends_search_results">Результаты поиска</string>
+    <string name="accept_friend_request">Принять заявку от %1$s</string>
+    <string name="reject_friend_request">Отклонить заявку от %1$s</string>
+    <string name="remove_friend">Удалить из друзей</string>
+    <string name="remove_friend_title">Удалить из друзей?</string>
+    <string name="by_email">По почте</string>
+    <string name="by_login">По логину</string>
     <string name="account_online_status">В сети</string>
     <string name="account_offline_status">Не в сети</string>
     <string name="account_my_publications">Публикации</string>
@@ -48,14 +64,14 @@
     <string name="gallery_photo">Фото</string>
 
     <string name="photo_grid_photo">Фото %s</string>
-    <string name="photo_grid_error">Ошибка загрузки</string>
+    <string name="photo_grid_error">Не загрузилось</string>
     <string name="add_photo">Добавление фото</string>
 
     <string name="rec_img_model_">https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5b2573b6-2575-48f4-b8b4-8d7756ecd5b7</string>
 
     <string name="icon_more">More</string>
-    <string name="icon_flash">Flash</string>
-    <string name="icon_flip_camera">Flip camera</string>
+    <string name="icon_flash">Вспышка</string>
+    <string name="icon_flip_camera">Сменить камеру</string>
 
     <string name="label_write_message">Написать сообщение...</string>
     <string name="label_write_comment">Введите комментарий...</string>
@@ -79,11 +95,11 @@
     <string name="friends_screen_headliner">Друзья</string>
     <string name="friends_screen_sub_headliner">Мои друзья</string>
     <string name="friend_requests">Заявки в друзья</string>
-    <string name="friends_screen_search_loading">Загрузка друзей…</string>
-    <string name="friends_screen_search_nothing">Друзья не найдены</string>
-    <string name="friends_screen_search_support_mess">Попробуйте изменить запрос</string>
-    <string name="friends_screen_no_friends">У вас пока нет друзей</string>
-    <string name="friends_screen_no_friends_support_mess">Попробуйте изменить запрос</string>
+    <string name="friends_screen_search_loading">Загружаем друзей…</string>
+    <string name="friends_screen_search_nothing">Никого не нашли</string>
+    <string name="friends_screen_search_support_mess">Попробуйте другое имя или описание.</string>
+    <string name="friends_screen_no_friends">Друзей пока нет</string>
+    <string name="friends_screen_no_friends_support_mess">Добавьте друга по почте или логину.</string>
 
     <string name="do_you_want_to_delete_a_friend">Вы точно хотите удалить %s из друзей?</string>
 
@@ -98,7 +114,6 @@
     <string name="button_send_code_again">Отправить код повторно</string>
     <string name="button_use_phone_number">Использовать номер телефона</string>
     <string name="button_use_email">Использовать почту</string>
-    <string name="insert_password">Введите пароль</string>
     <string name="insert_code_email">Введите код с почты</string>
     <string name="insert_email">Введите почту</string>
     <string name="insert_phone_number">Введите номер телефона</string>
@@ -106,7 +121,7 @@
     <string name="placeholder_email">email@gmail.com</string>
     <string name="placeholder_phone_number">+X (XXX) XXX XXXX</string>
     <string name="placeholder_password">Пароль</string>
-    <string name="placeholder_password_repetition">Повторите пароль</string>
+    <string name="placeholder_password_repetition">Подтверждение пароля</string>
 
     <!-- Authorization -->
     <string name="label_authorization">Вход</string>
@@ -121,19 +136,19 @@
     <string name="error_text_email_already_exists_in_db">Пользователь с такой почтой уже существует</string>
     <string name="error_text_email_not_exists">Такой почты не существует</string>
     <string name="error_text_email_not_exists_in_db">Пользователь с такой почтой не зарегистрирован</string>
-    <string name="error_text_email_empty">Введите почту :3</string>
+    <string name="error_text_email_empty">Нужен адрес электронной почты.</string>
     <string name="error_text_phone_already_exists_in_db">Пользователь с таким номером телефона уже существует</string>
     <string name="error_text_phone_not_exists">Такого номера телефона не существует</string>
     <string name="error_text_phone_not_exists_in_db">Пользователь с таким номером телефона не зарегистрирован</string>
-    <string name="error_text_phone_empty">Введите номер телефона :3</string>
-    <string name="error_text_password_empty">Заполните поле :3</string>
-    <string name="error_text_password_too_short">Пароль должен содержать неменее 8 символов</string>
+    <string name="error_text_phone_empty">Нужен номер телефона.</string>
+    <string name="error_text_password_empty">Пароль обязателен.</string>
+    <string name="error_text_password_too_short">Минимальная длина пароля — 8 символов.</string>
     <string name="error_text_password_no_digits">Пароль должен содержать хотя бы одну цифру</string>
     <string name="error_text_password_no_lowercase_letters">Пароль должен содержать хотя бы одну строчную букву</string>
     <string name="error_text_password_no_uppercase_letters">Пароль должен содержать хотя бы одну заглавную букву</string>
     <string name="error_text_password_not_match">Пароли не совпадают</string>
     <string name="error_text_password_invalid">Неверный пароль</string>
-    <string name="error_text_code_empty">ВВедите код подтверждения :3</string>
+    <string name="error_text_code_empty">Нужен код подтверждения.</string>
     <string name="error_text_code_invalid">Неверный код подтверждения</string>
 
     <!-- Editing errors-->
@@ -153,28 +168,45 @@
     <string name="settings_privacy_account_visibility">Видимость аккаунта</string>
     <string name="settings_privacy_recommend_to_contacts">Рекомендовать меня контактам</string>
     <string name="settings_friend_requests">Запросы в друзья</string>
-    <string name="settings_themes">Темы</string>
+    <string name="settings_system_theme">Как в системе</string>
+    <string name="settings_account">Аккаунт</string>
+    <string name="settings_permission_description">Momentum сможет сообщать о новых публикациях, реакциях и запросах в друзья.</string>
+    <string name="settings_notifications_disabled">Чтобы получать уведомления Momentum, разрешите их в настройках Android.</string>
+    <string name="settings_not_now">Не сейчас</string>
+    <string name="settings_got_it">Понятно</string>
+    <string name="settings_subscription">Подписка</string>
+    <string name="settings_premium_included">В подписке</string>
+    <string name="settings_buy_for">Купить за %1$s</string>
+    <string name="settings_payment_unavailable">Оплата пока недоступна.</string>
+    <string name="settings_delete_title">Подтвердите удаление</string>
+    <string name="settings_delete_hint">Введите шестизначный код из письма Momentum.</string>
+    <string name="settings_delete_confirmation">Удалить аккаунт?</string>
+    <string name="settings_delete_description">Подтвердите, что хотите удалить свой аккаунт Momentum.</string>
+    <string name="settings_cancel">Отмена</string>
+    <string name="settings_send_failed">Не удалось отправить код. Попробуйте ещё раз.</string>
+    <string name="settings_delete_failed">Не удалось удалить аккаунт. Попробуйте ещё раз.</string>
+    <string name="settings_themes">Оформление</string>
     <string name="settings_hidden_posts">Скрытые посты</string>
 
 
     <!-- Settings Premium Screen -->
-    <string name="settings_premium_title">Premium </string>
+    <string name="settings_premium_title">Momentum Premium</string>
     <string name="settings_premium_description_1">- больше тепла,</string>
     <string name="settings_premium_description_2">меньше ограничений</string>
-    <string name="settings_premium_feature_voice">Расшифровка голосовых в 1 клик</string>
-    <string name="settings_premium_feature_no_limits">Без лимитов на видео и голосовые</string>
-    <string name="settings_premium_feature_friends">Без лимитов друзей</string>
+    <string name="settings_premium_feature_voice">Расшифровка голосовых</string>
+    <string name="settings_premium_feature_no_limits">Видео и голосовые без лимита</string>
+    <string name="settings_premium_feature_friends">Сколько угодно друзей</string>
     <string name="settings_premium_feature_no_ads">Без рекламы</string>
     <string name="settings_premium_feature_cloud">Безлимитное облачное хранение</string>
-    <string name="settings_premium_duration">Длительность подписки:</string>
+    <string name="settings_premium_duration">Период подписки</string>
     <string name="settings_premium_one_month">Месяц</string>
-    <string name="settings_premium_one_month_cost">299₽</string>
+    <string name="settings_premium_one_month_cost">299 ₽</string>
     <string name="settings_premium_three_month">3 месяца</string>
-    <string name="settings_premium_three_month_cost">799₽</string>
-    <string name="settings_premium_three_month_cost_per_month">266,3₽/мес</string>
+    <string name="settings_premium_three_month_cost">799 ₽</string>
+    <string name="settings_premium_three_month_cost_per_month">266,3 ₽/мес.</string>
     <string name="settings_premium_one_year">Год</string>
-    <string name="settings_premium_one_year_cost">2990₽</string>
-    <string name="settings_premium_one_year_cost_per_month">249,1₽/мес</string>
+    <string name="settings_premium_one_year_cost">2 990 ₽</string>
+    <string name="settings_premium_one_year_cost_per_month">249,1 ₽/мес.</string>
     <string name="settings_premium_buy">Купить премиум</string>
 
     <!-- Settings Notifications Screen -->
@@ -190,6 +222,7 @@
 
     <string name="placeholder_code">X X X X X X</string>
     <string name="reply">Ответить</string>
+    <string name="post_add_reaction">Добавить реакцию</string>
     <string name="play">Проиграть</string>
 
     <!-- Settings Errors -->
@@ -200,12 +233,17 @@
     <string name="email">Почта</string>
     <string name="telephone_number">Номер</string>
     <string name="login">Логин</string>
+    <string name="edit_account_basic">Основное</string>
+    <string name="edit_account_save">Сохранить</string>
 
     <string name="delete">Удалить</string>
 
 
     <!-- Posts-->
     <string name="no_posts_yet">Здесь пока нет постов</string>
+    <string name="post_reaction_title">Реакция на момент</string>
+    <string name="post_all_reactions">Показать все реакции</string>
+    <string name="post_collapse_reactions">Свернуть реакции</string>
     <string name="button_delete_post">Удалить пост</string>
     <string name="button_hide_post_for_me">Скрыть пост для меня</string>
     <string name="button_show_post_for_me">Показать пост</string>
@@ -213,4 +251,32 @@
     <string name="transcription">Расшифровка голоса</string>
 
     <string name="snackbar_select_friend">Выберите хотя бы одного друга</string>
+
+    <string name="capture_camera">Камера</string>
+    <string name="capture_audio">Аудио</string>
+    <string name="capture_no_camera">Нет доступа к камере</string>
+    <string name="capture_no_mic">Нет доступа к микрофону</string>
+    <string name="capture_allow_camera">Разрешите Momentum использовать камеру в настройках телефона.</string>
+    <string name="capture_allow_mic">Разрешите Momentum использовать микрофон в настройках телефона.</string>
+    <string name="capture_failed">Не удалось сохранить момент. Попробуйте ещё раз.</string>
+    <string name="capture_moments">Моменты</string>
+    <string name="capture_pause">Приостановить запись</string>
+    <string name="capture_resume">Продолжить запись</string>
+    <string name="capture_lock">Зафиксировать запись</string>
+    <string name="capture_locked">Запись зафиксирована</string>
+    <string name="capture_start">Начать запись</string>
+    <string name="capture_stop">Остановить запись</string>
+    <string name="capture_photo">Сделать фото</string>
+    <string name="share_caption">Добавить подпись</string>
+    <string name="share_recipients">Кому отправить</string>
+    <string name="share_selected">Выбрано %1$d</string>
+    <string name="share_none">Не выбрано</string>
+    <string name="share_voice">Голосовое</string>
+    <string name="share_pause">Пауза</string>
+    <string name="share_uploading">Отправляем…</string>
+    <string name="share_progress">Отправка…</string>
+    <string name="share_percentage">%1$d%%</string>
+    <string name="share_error">Не удалось отправить. Попробуйте ещё раз.</string>
+    <string name="share_discard">Отменить и вернуться</string>
+    <string name="share_friends_error">Не удалось загрузить список друзей.</string>
 </resources>

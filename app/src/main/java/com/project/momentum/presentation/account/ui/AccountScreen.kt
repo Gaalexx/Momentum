@@ -1,70 +1,64 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.project.momentum.presentation.account.ui
 
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.project.momentum.R
 import com.project.momentum.domain.posts.model.PostData
 import com.project.momentum.presentation.account.viewmodel.AccountInfoEvent
 import com.project.momentum.presentation.account.viewmodel.AccountInfoState
 import com.project.momentum.presentation.account.viewmodel.AccountInfoViewModel
-import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
-import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
-import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
-import com.project.momentum.presentation.common.assets.BackCircleButton
+import com.project.momentum.presentation.common.assets.AppButton
+import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.DialogInfo
-import com.project.momentum.presentation.common.assets.EditCircleButton
+import com.project.momentum.presentation.common.assets.PostGridLayout
+import com.project.momentum.presentation.common.assets.ProfileIdentity
 import com.project.momentum.presentation.common.assets.S3PhotoGrid
-import com.project.momentum.presentation.common.theme.AppTextStyles
-import com.project.momentum.presentation.common.theme.ConstColours
+import com.project.momentum.presentation.common.assets.ScreenTopBar
+import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
-
+import com.project.momentum.presentation.common.theme.PhonePreviews
+import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
+import com.project.momentum.presentation.posts.ui.postDialogInfo
+import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
+import com.project.momentum.presentation.posts.viewmodel.PostGridSection
+import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 
 data class AddButtonActions(
     val onGoToCamera: () -> Unit = {},
@@ -77,11 +71,9 @@ fun AccountRoot(
     onBackClick: () -> Unit,
     onGoToPreview: (Uri, MediaTypeToSend) -> Unit,
     onGoToCamera: () -> Unit,
-    modifier: Modifier = Modifier,
-    onEditClick: (AccountInfoState) -> Unit = {},
     onPostClick: (Int, String) -> Unit,
-    onProfileClick: () -> Unit = {},
-    userStatus: String = stringResource(R.string.account_online_status),
+    onEditClick: (AccountInfoState) -> Unit,
+    modifier: Modifier = Modifier,
     postsViewModel: PostsViewModel = hiltViewModel(),
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
@@ -96,12 +88,9 @@ fun AccountRoot(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri == null) {
-            //TODO: сообщить что обтена выбора мб
             return@rememberLauncherForActivityResult
         }
-        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-        val mediaType = when (mimeType) {
-            "image/jpeg" -> MediaTypeToSend.PHOTO
+        val mediaType = when (context.contentResolver.getType(uri)) {
             "video/mp4" -> MediaTypeToSend.VIDEO
             else -> MediaTypeToSend.PHOTO
         }
@@ -110,25 +99,29 @@ fun AccountRoot(
 
     val uiInfoState by accountInfoViewModel.state.collectAsStateWithLifecycle()
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
-    val posts by postsViewModel.getUserPostsFlow(uiInfoState.userId)
-        .collectAsStateWithLifecycle()
+    val posts by remember(postsViewModel, uiInfoState.userId) {
+        postsViewModel.getUserPostsFlow(uiInfoState.userId)
+    }.collectAsStateWithLifecycle()
+    val onEvent = postsViewModel::onEvent
+    val showActions = { show: Boolean ->
+        accountInfoViewModel.onEvent(AccountInfoEvent.OnShowActionsDialog(show))
+    }
 
     AccountScreen(
         uiInfoState = uiInfoState,
         posts = posts,
         modifier = modifier,
-        userStatus = userStatus,
         onBackClick = onBackClick,
         addButtonActions = AddButtonActions(
             onGoToCamera = {
+                showActions(false)
                 onGoToCamera()
-                accountInfoViewModel.onEvent(AccountInfoEvent.OnShowActionsDialog(!uiInfoState.isShowingActionsDialog))
             },
             onImportPostFromVk = {
-                accountInfoViewModel.onEvent(AccountInfoEvent.OnShowActionsDialog(!uiInfoState.isShowingActionsDialog))
+                showActions(false)
             },
             onImportPostFromDevice = {
-                accountInfoViewModel.onEvent(AccountInfoEvent.OnShowActionsDialog(!uiInfoState.isShowingActionsDialog))
+                showActions(false)
                 mediaLauncher.launch(
                     PickVisualMediaRequest(
                         ActivityResultContracts.PickVisualMedia.ImageAndVideo
@@ -136,38 +129,10 @@ fun AccountRoot(
                 )
             }
         ),
-        onAddPostClick = {
-            accountInfoViewModel.onEvent(AccountInfoEvent.OnShowActionsDialog(!uiInfoState.isShowingActionsDialog))
-        },
-        onPostClick = { postId -> onPostClick(postId, uiInfoState.userId) },
-        onLongPostClick = { post ->
-            postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-            postsViewModel.onEvent(GalleryEvent.SelectPost(post))
-        },
-        postDialogInfo = DialogInfo.PostDialogInfo(
-            onHidePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnHidePost(
-                        uiState.selectedPost
-                            ?: throw Exception("AccountScreen:OnHidePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            onDeletePost = {
-                postsViewModel.onEvent(
-                    GalleryEvent.OnDeletePost(
-                        uiState.selectedPost
-                            ?: throw Exception("AccountScreen:OnDeletePost: Selected post is null")
-                    )
-                )
-                postsViewModel.onEvent(GalleryEvent.OnShowActionsDialog(!uiState.isShowingActionsDialog))
-                postsViewModel.onEvent(GalleryEvent.SelectPost(null))
-            },
-            isShowingActionsDialog = uiState.isShowingActionsDialog,
-            selectedPost = uiState.selectedPost
-        ),
+        onAddPostClick = { showActions(!uiInfoState.isShowingActionsDialog) },
+        onPostClick = { index -> onPostClick(index, uiInfoState.userId) },
+        onLongPostClick = { onEvent(GalleryEvent.SelectPost(it)) },
+        postDialogInfo = uiState.postDialogInfo(onEvent),
         onEditClick = { onEditClick(uiInfoState) },
         sharedTransitionScope = sharedTransitionScope,
         animatedVisibilityScope = animatedVisibilityScope
@@ -185,193 +150,146 @@ fun AccountScreen(
     modifier: Modifier = Modifier,
     addButtonActions: AddButtonActions? = null,
     onAddPostClick: (() -> Unit)? = null,
-    onProfileClick: () -> Unit = {},
     onEditClick: (() -> Unit)? = null,
-    userStatus: String = stringResource(R.string.account_online_status),
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
-) {
-    val bg = ConstColours.BLACK
-    val chrome2 = ConstColours.MAIN_BACK_GRAY
-    val iconTint = Color(0xFFEDEEF2) // TODO: fa fa fa what a faaa
-    val textColor = ConstColours.WHITE
-    val context: Context = LocalContext.current
-
-
-    val avatarModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        with(sharedTransitionScope) {
-            Modifier.sharedElement(
-                sharedContentState = rememberSharedContentState(
-                    key = "person-avatar-${uiInfoState.userId}"
-                ),
-                animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = { _, _ ->
-                    tween(750)
-                }
-            )
-        }
-    } else {
-        Modifier
-    }
-
-    val nameModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        with(sharedTransitionScope) {
-            Modifier.sharedBounds(
-                sharedContentState = rememberSharedContentState(
-                    key = "person-name-${uiInfoState.userId}"
-                ),
-                animatedVisibilityScope = animatedVisibilityScope,
-                boundsTransform = { _, _ ->
-                    tween(750)
-                },
-                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
-            )
-        }
-    } else {
-        Modifier
-    }
-
-    //TODO: экран загрузки (ну и состояние)
-
-    if (uiInfoState.isShowingActionsDialog &&
-        onAddPostClick != null &&
-        addButtonActions != null
-    ) {
-        Dialog(
-            onDismissRequest = onAddPostClick
-        ) {
-            ImportPostDialog(addButtonActions = addButtonActions)
-        }
+) = AuthScreenStyle {
+    val myProfile = onEditClick != null
+    if (uiInfoState.isShowingActionsDialog && onAddPostClick != null && addButtonActions != null) {
+        ImportPostDialog(
+            addButtonActions = addButtonActions,
+            onDismiss = onAddPostClick
+        )
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(bg)
-            .windowInsetsPadding(WindowInsets.systemBars),
-        horizontalAlignment = Alignment.Start
+            .background(MaterialTheme.colorScheme.surface)
+            .systemBarsPadding()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.medium_padding)),
-            verticalAlignment = Alignment.CenterVertically
+        ScreenTopBar(
+            title = if (myProfile) R.string.account_title else R.string.friend_profile_title,
+            onBackClick = onBackClick
         ) {
-            BackCircleButton(
-                onClick = onBackClick
-            )
-            Spacer(Modifier.weight(1f))
-
             if (onEditClick != null) {
-                EditCircleButton(
+                CircleButton(
                     onClick = onEditClick,
+                    icon = Icons.Filled.Edit,
+                    contentDescription = stringResource(R.string.button_edit),
                 )
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+        S3PhotoGrid(
+            sections = listOf(PostGridSection(posts)),
+            onPostClick = onPostClick,
+            onLongPostClick = onLongPostClick,
+            postDialogInfo = postDialogInfo,
+            layout = PostGridLayout.Profile,
+            modifier = Modifier.fillMaxSize(),
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope
         ) {
-            Box(
-                modifier = avatarModifier
-                    .size(120.dp)
-                    .clip(CircleShape)
-                    .background(chrome2)
-                    .border(2.dp, ConstColours.MAIN_BRAND_BLUE, CircleShape)
-            ) {
-                if (uiInfoState.profilePhotoURL == null) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccountCircle,
-                        contentDescription = stringResource(R.string.account_avatar),
-                        tint = iconTint.copy(alpha = 0.7f),
-                        modifier = Modifier
-                            .size(80.dp)
-                            .align(Alignment.Center)
-                    )
-                } else {
-                    AsyncImage(
-                        model = uiInfoState.profilePhotoURL,
-                        contentDescription = stringResource(R.string.account_avatar),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(2.dp)
-                            .clip(CircleShape)
-                    )
-                }
-            }
-            Spacer(Modifier.height(dimensionResource(R.dimen.medium_padding)))
-
-            Text(
-                text = uiInfoState.name,
-                style = AppTextStyles.MainText.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = textColor
-                ),
-                modifier = nameModifier
-            )
-
-        }
-
-        Spacer(Modifier.height(32.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .background(chrome2.copy(alpha = 0.3f)),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(R.string.account_my_publications),
-                color = textColor,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(16.dp)
-            )
-
-            S3PhotoGrid(
-                posts = posts,
-                onPostClick = onPostClick,
-                onLongPostClick = onLongPostClick,
-                postDialogInfo = postDialogInfo,
-                onAddPhotoClick = onAddPostClick ?: {},
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                showPlusButton = onAddPostClick != null,
-                columns = 3,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope
+                    .padding(top = 22.dp, bottom = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                ProfileIdentity(
+                    id = uiInfoState.userId,
+                    name = uiInfoState.name,
+                    avatarUrl = uiInfoState.profilePhotoURL,
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    large = true
+                ) { avatar, userName ->
+                    avatar()
+                    Spacer(Modifier.height(17.dp))
+                    userName()
+                }
+                Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_my_publications),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 23.sp,
+                        lineHeight = 34.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (onAddPostClick != null && posts.isNotEmpty()) {
+                        CircleButton(
+                            onClick = onAddPostClick,
+                            icon = Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.add_publication),
+                            iconColor = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+                if (posts.isEmpty()) {
+                    Spacer(Modifier.height(22.dp))
+                    EmptyAlbum(onAddPostClick = onAddPostClick)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyAlbum(onAddPostClick: (() -> Unit)?) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large)
+            .padding(horizontal = 12.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Image,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp)
+        )
+        Text(
+            text = stringResource(R.string.account_empty),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center
+        )
+        if (onAddPostClick != null) {
+            AppButton(
+                text = stringResource(R.string.add_publication),
+                onClick = onAddPostClick,
+                textStyle = MaterialTheme.typography.labelLarge,
+                shape = MaterialTheme.shapes.large,
+                maxLines = Int.MAX_VALUE,
+                modifier = Modifier
+                    .fillMaxWidth(0.8f)
+                    .heightIn(min = 48.dp)
             )
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0B0C0F)
+@PhonePreviews
 @Composable
-private fun AccountScreenPreview() {
-    MomentumTheme {
-        AccountScreen(
-            onPostClick = {},
-            onLongPostClick = {},
-            postDialogInfo = DialogInfo.PostDialogInfo(),
-            onEditClick = {},
-            onBackClick = {},
-            addButtonActions = AddButtonActions(),
-            onAddPostClick = {},
-            uiInfoState = AccountInfoState(
-                "52",
-                "Preview",
-                "Preview",
-                null,
-                null,
-                false
-            ),
-            posts = listOf()
-        )
-    }
+private fun AccountScreenPreview() = MomentumTheme {
+    AccountScreen(
+        uiInfoState = AccountInfoState(userId = "52", name = "PreviewName", email = ""),
+        posts = emptyList(),
+        onPostClick = {},
+        onLongPostClick = {},
+        postDialogInfo = DialogInfo.PostDialogInfo(),
+        onEditClick = {},
+        onBackClick = {},
+        onAddPostClick = {}
+    )
 }

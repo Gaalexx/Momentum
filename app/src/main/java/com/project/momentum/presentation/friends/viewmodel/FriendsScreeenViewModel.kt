@@ -40,7 +40,19 @@ data class FriendsScreenState(
     val errorState: Boolean = false,
     val friendToDelete: User = User("1", "1", "1"),
     @StringRes val errorText: Int? = null
-)
+) {
+    private val query = searchQuery.trim()
+    val isSearching = query.isNotEmpty()
+    val visibleFriends = if (isSearching) {
+        friends.filter { friend ->
+            friend.name.contains(query, ignoreCase = true) ||
+                friend.description.orEmpty().contains(query, ignoreCase = true)
+        }
+    } else {
+        friends
+    }
+    val visibleRequests = if (isSearching) emptyList() else friendRequests
+}
 
 sealed interface FriendsScreenEvent {
     data class AcceptRequest(val request: FriendRequest) : FriendsScreenEvent
@@ -75,19 +87,12 @@ class FriendsViewModel @Inject constructor(
     private val repo: FriendsRepository,
 ) : ViewModel() {
 
-    private val _state =
-        MutableStateFlow<FriendsScreenState>(
-            FriendsScreenState(
-                listOf(),
-                listOf(),
-                false,
-                false,
-                false,
-                false,
-                "",
-                ""
-            )
+    private val _state = MutableStateFlow(
+        FriendsScreenState(
+            friends = emptyList(),
+            friendRequests = emptyList()
         )
+    )
     val state = _state.asStateFlow()
 
     init {
@@ -205,14 +210,13 @@ class FriendsViewModel @Inject constructor(
     private fun acceptRequest(accept: FriendsScreenEvent.AcceptRequest) {
         viewModelScope.launch {
             repo.acceptFriendRequest(accept.request.id)
-
-
-            _state.value = _state.value.copy(
-                friends = _state.value.friends.plus(
-                    repo.getUserById(accept.request.userId)
-                ),
-                friendRequests = _state.value.friendRequests.filterNot { it.id == accept.request.id }
-            )
+            val friend = repo.getUserById(accept.request.userId)
+            _state.update { state ->
+                state.copy(
+                    friends = state.friends + friend,
+                    friendRequests = state.friendRequests.filterNot { it.id == accept.request.id }
+                )
+            }
         }
     }
 
@@ -228,21 +232,16 @@ class FriendsViewModel @Inject constructor(
 
     private fun getFriends() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(
-                isLoading = true
-            )
-            _state.value = _state.value.copy(
-                friends = repo.getAllFriends(),
-                isLoading = false
-            )
+            _state.update { it.copy(isLoading = true) }
+            val friends = repo.getAllFriends()
+            _state.update { it.copy(friends = friends, isLoading = false) }
         }
     }
 
     private fun getRequests() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(
-                friendRequests = repo.getAllRequests()
-            )
+            val requests = repo.getAllRequests()
+            _state.update { it.copy(friendRequests = requests) }
         }
     }
 

@@ -84,7 +84,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField(
-            "String", "BACKEND_BUILD_URL", "\"http://45.87.246.232/api/momentum/\""
+            "String", "BACKEND_BUILD_URL", "\"http://94.29.45.139:8787/api/momentum/\""
         )
 
 //        buildConfigField(

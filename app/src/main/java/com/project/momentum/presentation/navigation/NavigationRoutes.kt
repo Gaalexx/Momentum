@@ -42,6 +42,9 @@ NavRoutes : NavKey {
     @Serializable
     data object DeleteAccountConfirmation : NavRoutes()
 
+    @Serializable
+    data object Welcome : NavRoutes()
+
     //Экраны регистрации
     @Serializable
     data object RegistrationLogin : NavRoutes()
@@ -93,5 +96,5 @@ NavRoutes : NavKey {
     ) : NavRoutes()
 
     @Serializable
-    data class SendPhoto(val uri: String, val mediaTypeToSend: MediaTypeToSend) : NavRoutes()
+    data class DeviceMedia(val uri: String, val mediaTypeToSend: MediaTypeToSend) : NavRoutes()
 }
