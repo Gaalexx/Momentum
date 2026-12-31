@@ -10,11 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,15 +104,8 @@ internal fun PostPlayer(
         onDispose { player.release() }
     }
 
-    var progress by remember(player) { mutableFloatStateOf(0f) }
-    LaunchedEffect(player, active) {
-        player.playWhenReady = active
-        while (active) {
-            val duration = player.duration
-            if (duration > 0) progress = player.currentPosition.toFloat() / duration
-            withFrameNanos { }
-        }
-    }
+    val progress = rememberPlaybackProgress(player, audio)
+    LaunchedEffect(player, active) { player.playWhenReady = active }
 
     CircularSeekArea(
         modifier = Modifier.fillMaxSize(),
@@ -134,7 +124,7 @@ internal fun PostPlayer(
             else PlayerSurface(player = player, modifier = Modifier.fillMaxSize())
         }
         RecordingBorderProgress(
-            progress = { progress },
+            progress = { progress.fraction },
             modifier = Modifier.fillMaxSize(),
             cornerPercent = 16
         )

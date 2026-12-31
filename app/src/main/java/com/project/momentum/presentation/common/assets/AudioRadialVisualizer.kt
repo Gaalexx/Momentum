@@ -8,20 +8,22 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -74,12 +76,12 @@ fun AudioRadialVisualizer(
     val normalizedLevel = level.coerceIn(0f, 1f)
     val animatedLevel by animateFloatAsState(
         targetValue = normalizedLevel,
-        animationSpec = tween(80),
+        animationSpec = spring(stiffness = 420f),
         label = "audio-visualizer-level",
     )
     val speechEnergy by animateFloatAsState(
         targetValue = normalizedLevel.toSpeechEnergy(),
-        animationSpec = tween(38),
+        animationSpec = spring(stiffness = 600f),
         label = "audio-visualizer-speech-energy",
     )
 
@@ -92,7 +94,7 @@ fun AudioRadialVisualizer(
                 durationMillis = 12_000,
                 easing = LinearEasing,
             ),
-            repeatMode = RepeatMode.Restart,
+            repeatMode = RepeatMode.Reverse,
         ),
         label = "audio-visualizer-drift",
     )
@@ -109,48 +111,26 @@ fun AudioRadialVisualizer(
         label = "audio-visualizer-breathe",
     )
 
-    Canvas(modifier = modifier.fillMaxSize()) {
-        if (size.width <= 0f || size.height <= 0f) return@Canvas
-
-        val audioEnergy = sqrt(animatedLevel.coerceIn(0f, 1f))
-        val movingPoints = colorPoints.mapIndexed { index, point ->
-            point.resolve(
-                drift = drift,
-                breathe = breathe,
-                audioEnergy = audioEnergy,
-                speechEnergy = speechEnergy,
-                index = index,
-            )
+    Spacer(
+        modifier.fillMaxSize().graphicsLayer().drawWithCache {
+            val rows = (MeshColumns * size.height / size.width.coerceAtLeast(1f)).roundToInt().coerceIn(1, 120)
+            val mesh = VisualizerMesh(size.width, size.height, MeshColumns, rows)
+            onDrawBehind {
+                val energy = sqrt(animatedLevel.coerceIn(0f, 1f))
+                val speech = speechEnergy.coerceIn(0f, 1f)
+                val points = colorPoints.mapIndexed { index, point ->
+                    point.resolve(drift, breathe, energy, speech, index)
+                }
+                mesh.updateColors(points, drift, energy, speech)
+                drawIntoCanvas { canvas ->
+                    canvas.nativeCanvas.drawVertices(
+                        VertexMode.TRIANGLES, mesh.vertices.size, mesh.vertices, 0,
+                        null, 0, mesh.colors, 0, mesh.indices, 0, mesh.indices.size, meshPaint
+                    )
+                }
+            }
         }
-        val meshRows = max(1, (MeshColumns * size.height / size.width).roundToInt())
-        val mesh = buildVisualizerMesh(
-            width = size.width,
-            height = size.height,
-            columns = MeshColumns,
-            rows = meshRows,
-            points = movingPoints,
-            drift = drift,
-            audioEnergy = audioEnergy,
-            speechEnergy = speechEnergy,
-        )
-
-        drawIntoCanvas { canvas ->
-            canvas.nativeCanvas.drawVertices(
-                VertexMode.TRIANGLES,
-                mesh.vertices.size,
-                mesh.vertices,
-                0,
-                null,
-                0,
-                mesh.colors,
-                0,
-                mesh.indices,
-                0,
-                mesh.indices.size,
-                meshPaint,
-            )
-        }
-    }
+    )
 }
 
 private fun createVisualizerColorPoints(): List<VisualizerColorPoint> {
@@ -241,11 +221,15 @@ private fun VisualizerColorPoint.resolve(
     val stretchPulse = 1f +
         cos((speechPhase * 0.74f).toDouble()).toFloat() * speechEnergy * 0.22f
 
+    val wavePhase = drift * FullCircle * (0.7f + index * 0.11f) +
+        x.coerceIn(-0.28f, 1.28f) * 4f + speechEnergy * FullCircle * (0.8f + index * 0.17f)
+    val wave = 0.9f + sin(wavePhase) * (0.1f + speechEnergy * 0.24f)
+
     return ResolvedVisualizerPoint(
         color = color,
         x = x.coerceIn(-0.28f, 1.28f),
         y = y.coerceIn(-0.28f, 1.28f),
-        fieldStrength = fieldStrength *
+        fieldStrength = fieldStrength * wave *
             (0.72f + audioEnergy * 0.2f + speechEnergy * 0.5f) *
             fieldPulse.coerceIn(0.38f, 1.72f),
         stretchX = stretchX * stretchPulse.coerceIn(0.7f, 1.32f),
@@ -254,111 +238,85 @@ private fun VisualizerColorPoint.resolve(
     )
 }
 
-private data class VisualizerMesh(
-    val vertices: FloatArray,
-    val colors: IntArray,
-    val indices: ShortArray,
-)
-
-private fun buildVisualizerMesh(
-    width: Float,
-    height: Float,
-    columns: Int,
-    rows: Int,
-    points: List<ResolvedVisualizerPoint>,
-    drift: Float,
-    audioEnergy: Float,
-    speechEnergy: Float,
-): VisualizerMesh {
-    val vertexColumns = columns + 1
-    val vertexRows = rows + 1
-    val vertexCount = vertexColumns * vertexRows
-    val vertices = FloatArray(vertexCount * 2)
-    val colors = IntArray(vertexCount)
-    var vertexIndex = 0
-    var coordinateIndex = 0
-
-    for (row in 0..rows) {
-        val y = row.toFloat() / rows.toFloat()
-        for (column in 0..columns) {
-            val x = column.toFloat() / columns.toFloat()
-            vertices[coordinateIndex++] = width * x
-            vertices[coordinateIndex++] = height * y
-            colors[vertexIndex++] = sampleVisualizerColor(
-                x = x,
-                y = y,
-                points = points,
-                drift = drift,
-                audioEnergy = audioEnergy,
-                speechEnergy = speechEnergy,
-            ).toArgb()
-        }
-    }
-
+private class VisualizerMesh(width: Float, height: Float, private val columns: Int, private val rows: Int) {
+    private val stride = columns + 1
+    val colors = IntArray(stride * (rows + 1))
+    val vertices = FloatArray(colors.size * 2)
     val indices = ShortArray(columns * rows * 6)
-    var index = 0
-    for (row in 0 until rows) {
-        for (column in 0 until columns) {
-            val topLeft = row * vertexColumns + column
-            val topRight = topLeft + 1
-            val bottomLeft = topLeft + vertexColumns
-            val bottomRight = bottomLeft + 1
+    private val columnX = FloatArray(stride)
+    private val columnY = FloatArray(stride)
 
-            indices[index++] = topLeft.toShort()
-            indices[index++] = topRight.toShort()
-            indices[index++] = bottomLeft.toShort()
-            indices[index++] = topRight.toShort()
-            indices[index++] = bottomRight.toShort()
-            indices[index++] = bottomLeft.toShort()
+    init {
+        var index = 0
+        for (row in 0..rows) {
+            for (column in 0..columns) {
+                val vertex = row * stride + column
+                vertices[2 * vertex] = width * column / columns
+                vertices[2 * vertex + 1] = height * row / rows
+                if (row == rows || column == columns) continue
+                indices[index++] = vertex.toShort()
+                indices[index++] = (vertex + 1).toShort()
+                indices[index++] = (vertex + stride).toShort()
+                indices[index++] = (vertex + 1).toShort()
+                indices[index++] = (vertex + stride + 1).toShort()
+                indices[index++] = (vertex + stride).toShort()
+            }
         }
     }
 
-    return VisualizerMesh(
-        vertices = vertices,
-        colors = colors,
-        indices = indices,
-    )
+    fun updateColors(
+        points: List<ResolvedVisualizerPoint>,
+        drift: Float,
+        audioEnergy: Float,
+        speechEnergy: Float
+    ) {
+        val angle = drift * FullCircle
+        val warp = 0.028f + audioEnergy * 0.024f + speechEnergy * 0.095f
+        val background = 0.3f + (1f - audioEnergy) * 0.24f - speechEnergy * 0.18f
+        val falloff = 4.9f - audioEnergy * 0.8f - speechEnergy * 1.8f
+        val brightness = 0.7f + audioEnergy * 0.14f + speechEnergy * 0.22f
+
+        // Each displacement depends on just one axis, so evaluate it once per column or row.
+        for (column in 0..columns) {
+            val x = column.toFloat() / columns
+            columnX[column] = x + sin(x * 11.3f - angle * 0.37f) * warp * 0.36f
+            columnY[column] = cos(x * 6.4f - angle * 0.43f) * warp
+        }
+        for (row in 0..rows) {
+            val y = row.toFloat() / rows
+            val rowX = sin(y * 7.2f + angle * 0.52f) * warp
+            val rowY = y + sin(y * 9.5f + angle * 0.29f) * warp * 0.33f
+            for (column in 0..columns) {
+                colors[row * stride + column] = sampleVisualizerColor(
+                    columnX[column] + rowX, columnY[column] + rowY,
+                    points, background, falloff, brightness
+                ).toArgb()
+            }
+        }
+    }
 }
 
 private fun sampleVisualizerColor(
-    x: Float,
-    y: Float,
+    warpedX: Float,
+    warpedY: Float,
     points: List<ResolvedVisualizerPoint>,
-    drift: Float,
-    audioEnergy: Float,
-    speechEnergy: Float,
+    backgroundWeight: Float,
+    falloff: Float,
+    brightness: Float,
 ): Color {
-    val driftAngle = drift * FullCircle
-    val warpAmount = 0.028f + audioEnergy * 0.024f + speechEnergy * 0.095f
-    val warpedX = x +
-        sin((y * 7.2f + driftAngle * 0.52f).toDouble()).toFloat() * warpAmount +
-        sin((x * 11.3f - driftAngle * 0.37f).toDouble()).toFloat() * warpAmount * 0.36f
-    val warpedY = y +
-        cos((x * 6.4f - driftAngle * 0.43f).toDouble()).toFloat() * warpAmount +
-        sin((y * 9.5f + driftAngle * 0.29f).toDouble()).toFloat() * warpAmount * 0.33f
-    val backgroundWeight = 0.3f + (1f - audioEnergy) * 0.24f - speechEnergy * 0.18f
-
     var totalWeight = backgroundWeight
     var red = 0.016f * backgroundWeight
     var green = 0.018f * backgroundWeight
     var blue = 0.024f * backgroundWeight
 
-    points.forEachIndexed { index, point ->
+    for (index in points.indices) {
+        val point = points[index]
         val dx = warpedX - point.x
         val dy = warpedY - point.y
         val skewedX = dx * point.stretchX + dy * point.skew
         val skewedY = dy * point.stretchY - dx * point.skew * 0.35f
         val distanceSquared = skewedX * skewedX + skewedY * skewedY
-        val localWave = 0.9f +
-            sin(
-                (
-                    driftAngle * (0.7f + index * 0.11f) +
-                        point.x * 4f +
-                        speechEnergy * FullCircle * (0.8f + index * 0.17f)
-                    ).toDouble(),
-            ).toFloat() * (0.1f + speechEnergy * 0.24f)
-        val weight = point.fieldStrength * localWave /
-            (distanceSquared * (4.9f - audioEnergy * 0.8f - speechEnergy * 1.8f) + 0.042f)
+        val weight = point.fieldStrength / (distanceSquared * falloff + 0.042f)
 
         totalWeight += weight
         red += point.color.red * weight
@@ -366,7 +324,6 @@ private fun sampleVisualizerColor(
         blue += point.color.blue * weight
     }
 
-    val brightness = 0.7f + audioEnergy * 0.14f + speechEnergy * 0.22f
     return Color(
         red = ((red / totalWeight) * brightness).coerceIn(0f, 1f),
         green = ((green / totalWeight) * brightness).coerceIn(0f, 1f),

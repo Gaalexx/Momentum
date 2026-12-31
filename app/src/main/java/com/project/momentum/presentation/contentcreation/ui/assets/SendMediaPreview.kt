@@ -18,14 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +43,7 @@ import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.AudioRadialVisualizer
 import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.CircularSeekArea
+import com.project.momentum.presentation.common.assets.rememberPlaybackProgress
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
 
 @Composable
@@ -91,35 +87,17 @@ private fun PlaybackPreview(
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val player = remember(uri) { ExoPlayer.Builder(context).build() }
-    var playing by remember(player) { mutableStateOf(false) }
-    var duration by remember(player) { mutableLongStateOf(0L) }
-    var position by remember(player) { mutableLongStateOf(0L) }
-
+    val player = remember(context, uri) { ExoPlayer.Builder(context).build() }
     DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onEvents(player: Player, events: Player.Events) {
-                playing = player.isPlaying
-                duration = player.duration.coerceAtLeast(0L)
-                position = player.currentPosition
-            }
-        }
-        player.addListener(listener)
         player.setMediaItem(MediaItem.fromUri(uri))
         player.prepare()
-        onDispose {
-            player.removeListener(listener)
-            player.release()
-        }
+        onDispose { player.release() }
     }
     LifecycleResumeEffect(player) {
         onPauseOrDispose { player.pause() }
     }
-    LaunchedEffect(player, playing) {
-        while (playing) {
-            withFrameNanos { position = player.currentPosition }
-        }
-    }
+    val progress = rememberPlaybackProgress(player, audio)
+    val playing = progress.playing
 
     val toggle = {
         if (player.playWhenReady && player.playbackState != Player.STATE_ENDED) {
@@ -129,10 +107,6 @@ private fun PlaybackPreview(
             player.play()
         }
     }
-    val seconds by remember(player) {
-        derivedStateOf { ((if (position > 0L || playing) position else duration) / 1000).toInt() }
-    }
-    val time = mediaTime(seconds)
     val playButton = @Composable {
         CircleButton(
             onClick = toggle,
@@ -144,17 +118,21 @@ private fun PlaybackPreview(
         )
     }
 
-    val progress = { position.toFloat() / duration.coerceAtLeast(1L) }
     CircularSeekArea(
         modifier = Modifier.fillMaxSize(),
-        isEditable = duration > 0L,
-        onProgressChanged = { player.seekTo((duration * it).toLong()) }
+        isEditable = progress.duration > 0L,
+        onProgressChanged = { player.seekTo((progress.duration * it).toLong()) }
     ) {
         if (audio) {
             Box(Modifier.fillMaxSize().clickable(onClick = toggle), contentAlignment = Alignment.Center) {
-                val index = (progress() * waveform.size).toInt().coerceAtMost(waveform.lastIndex)
+                val level by remember(progress, waveform) {
+                    derivedStateOf {
+                        val index = (progress.fraction * waveform.size).toInt().coerceAtMost(waveform.lastIndex)
+                        waveform.getOrNull(index) ?: 0f
+                    }
+                }
                 AudioRadialVisualizer(
-                    level = waveform.getOrNull(index) ?: 0f,
+                    level = level,
                     modifier = Modifier.fillMaxSize()
                 )
                 if (!playing) playButton()
@@ -170,8 +148,16 @@ private fun PlaybackPreview(
                         }
                     }
                 )
+                val seconds by remember(progress) {
+                    derivedStateOf {
+                        val millis = if (progress.playing || progress.position > 0f) {
+                            progress.position.toLong()
+                        } else progress.duration
+                        (millis / 1000).toInt()
+                    }
+                }
                 Text(
-                    time, style = MaterialTheme.typography.labelMedium, color = colors.onSurface,
+                    mediaTime(seconds), style = MaterialTheme.typography.labelMedium, color = colors.onSurface,
                     modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
                         .background(colors.surfaceContainer.copy(alpha = 0.9f), CircleShape)
                         .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -180,7 +166,7 @@ private fun PlaybackPreview(
             }
         }
         RecordingBorderProgress(
-            progress = progress, modifier = Modifier.fillMaxSize(), cornerPercent = 10
+            progress = { progress.fraction }, modifier = Modifier.fillMaxSize(), cornerPercent = 10
         )
     }
 }

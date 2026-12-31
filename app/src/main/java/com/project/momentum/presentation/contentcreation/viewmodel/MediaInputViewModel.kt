@@ -189,13 +189,7 @@ class MediaInputViewModel @Inject constructor(
             Log.e("Capture", "Audio too short or unavailable", error)
             null
         }
-        val bars = 34
-        val waveform = if (samples.isEmpty()) emptyList() else List(bars) { index ->
-            val from = index * samples.size / bars
-            val until = maxOf(from + 1, (index + 1) * samples.size / bars)
-            samples.subList(from, until).max()
-        }
-        finish(MediaDraft(MediaTypeToSend.AUDIO, uri, waveform))
+        finish(MediaDraft(MediaTypeToSend.AUDIO, uri, samples.toList()))
     }
 
     private fun finish(draft: MediaDraft) {
