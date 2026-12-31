@@ -61,7 +61,6 @@ import com.project.momentum.presentation.settings.ui.SettingsPremiumScreenRoot
 import com.project.momentum.presentation.navigation.viewmodel.AppStartState
 import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
 import com.project.momentum.presentation.common.assets.MainTopBar
-import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.ThemeManager
 import com.project.momentum.presentation.posts.ui.WatchHiddenPhotoScreenRoute
 import com.project.momentum.presentation.settings.ui.HiddenPosts
@@ -113,16 +112,10 @@ fun MainScreen(
     val startRoute = when (state) {
         AppStartState.Authorized -> NavRoutes.Camera
         AppStartState.Unauthorized -> NavRoutes.Welcome
-        AppStartState.Loading -> null
+        AppStartState.Loading -> return AppLoadingScreen()
         AppStartState.NoInternetConnection -> NavRoutes.NoInternetConnection
     }
 
-
-
-    if (startRoute == null) {
-        LoadingOverlay()
-        return
-    }
     val backStack: NavBackStack<NavKey> = rememberNavBackStack(startRoute)
 
     if (backStack.firstOrNull() == NavRoutes.RegistrationLogin) {
@@ -226,12 +219,7 @@ fun MainScreen(
             val sharedTransitionScope = this
             val navEntryProvider = entryProvider<NavKey> {
                 entry<NavRoutes.NoInternetConnection> {
-                    NoInternetScreen(
-                        onRetryClick = {
-                            appStartViewModel.retrySession()
-                        },
-                        onOpenSettingsClick = {}
-                    )
+                    NoInternetScreen(onRetryClick = appStartViewModel::retrySession)
                 }
 
                 entry<NavRoutes.Welcome> {

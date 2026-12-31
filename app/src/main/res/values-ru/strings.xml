@@ -30,10 +30,9 @@
 
     <!-- Offline screen -->
     <string name="offline_title">Нет интернета</string>
-    <string name="offline_description">Проверьте подключение к Wi-Fi или мобильной сети и попробуйте снова.</string>
+    <string name="offline_description">Проверьте Wi-Fi или мобильную сеть, затем попробуйте ещё раз.</string>
     <string name="offline_retry">Повторить</string>
-    <string name="offline_open_settings">Открыть настройки</string>
-    <string name="offline_auto_refresh">Когда соединение восстановится, попробуйте повторить попытку.</string>
+    <string name="offline_reconnect">Повторить подключение</string>
 
     <string name="button_go_to_camera">Снять в приложении</string>
     <string name="button_import_media_from_vk">Импортировать из ВК</string>

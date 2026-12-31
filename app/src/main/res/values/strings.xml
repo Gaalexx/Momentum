@@ -29,11 +29,10 @@
     <string name="notifications_disabled_message">The app will not be able to show notifications until permission is enabled in settings.</string>
 
     <!-- Offline screen -->
-    <string name="offline_title">No internet connection</string>
-    <string name="offline_description">Check your Wi-Fi or mobile network connection and try again.</string>
+    <string name="offline_title">No internet</string>
+    <string name="offline_description">Check your Wi-Fi or mobile network, then try again.</string>
     <string name="offline_retry">Retry</string>
-    <string name="offline_open_settings">Open settings</string>
-    <string name="offline_auto_refresh">When the connection is restored, try again.</string>
+    <string name="offline_reconnect">Reconnect</string>
 
     <string name="button_go_to_camera">Capture in app</string>
     <string name="button_import_media_from_vk">Import from VK</string>
