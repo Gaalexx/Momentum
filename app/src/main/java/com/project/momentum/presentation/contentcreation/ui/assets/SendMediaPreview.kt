@@ -59,6 +59,8 @@ import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.project.momentum.R
+import com.project.momentum.presentation.common.assets.AudioRadialVisualizer
+import com.project.momentum.presentation.common.assets.AudioView
 import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.CircularSeekArea
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
@@ -165,25 +167,23 @@ private fun PlaybackPreview(
         onProgressChanged = { player.seekTo((duration * it).toLong()) }
     ) {
         if (audio) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
                 val compact = maxHeight < 250.dp
                 Column(
                     Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    if (!compact) {
-                        Icon(Icons.Outlined.Mic, null, tint = colors.onSurfaceVariant)
-                        Text(stringResource(R.string.share_voice), color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
-                    }
-                    VoiceWaveform(
-                        samples = waveform, progress = progress,
-                        modifier = Modifier.fillMaxWidth(0.8f).height(if (compact) 40.dp else 66.dp),
-                        onSeek = { player.seekTo((duration * it).toLong()) }
-                    )
-                    Text(time, fontSize = if (compact) 16.sp else 24.sp, color = colors.onSurface)
+                    AudioRadialVisualizer(level = waveform[(progress.invoke() * waveform.size.toFloat()).toInt() % waveform.size], modifier = Modifier.fillMaxSize())
+
+                }
+                if(!playing){
                     playButton()
                 }
+
             }
         } else {
             Box(Modifier.fillMaxSize().clickable(onClick = toggle), contentAlignment = Alignment.Center) {
@@ -208,32 +208,5 @@ private fun PlaybackPreview(
         RecordingBorderProgress(
             progress = progress, modifier = Modifier.fillMaxSize(), cornerPercent = 10
         )
-    }
-}
-
-@Composable
-private fun VoiceWaveform(
-    samples: List<Float>,
-    progress: () -> Float,
-    modifier: Modifier,
-    onSeek: (Float) -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val peak = remember(samples) { (samples.maxOrNull() ?: 0f).coerceAtLeast(0.01f) }
-    val seek by rememberUpdatedState(onSeek)
-    Canvas(modifier.pointerInput(Unit) {
-        detectTapGestures { seek((it.x / size.width).coerceIn(0f, 1f)) }
-    }) {
-        val playedWidth = size.width * progress()
-        val step = size.width / samples.size.coerceAtLeast(1)
-        samples.forEachIndexed { index, value ->
-            val x = step * (index + 0.5f)
-            val h = size.height * (0.05f + 0.4f * sqrt(value / peak))
-            drawLine(
-                if (x < playedWidth) colors.primary else colors.onSurfaceVariant,
-                Offset(x, center.y - h), Offset(x, center.y + h),
-                strokeWidth = step * 0.55f, cap = StrokeCap.Round
-            )
-        }
     }
 }
