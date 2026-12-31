@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +38,7 @@ import com.project.momentum.presentation.common.assets.AppButton
 import com.project.momentum.presentation.common.assets.AppTextField
 import com.project.momentum.presentation.common.assets.FormButton
 import com.project.momentum.presentation.common.assets.FormButtonStyle
+import com.project.momentum.presentation.common.assets.FormError
 import com.project.momentum.presentation.common.assets.ProfileAvatar
 import com.project.momentum.presentation.friends.viewmodel.FriendsScreenEvent
 import com.project.momentum.presentation.friends.viewmodel.SelectedIndex
@@ -99,7 +101,7 @@ internal fun AddFriendDialog(
                 }
             }
         }
-        Spacer(Modifier.height(35.dp))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -117,16 +119,7 @@ internal fun AddFriendDialog(
             ),
             keyboardActions = KeyboardActions(onSend = { sendRequest() })
         )
-        Box(modifier = Modifier.heightIn(min = 104.dp)) {
-            if (errorText != null) {
-                Text(
-                    text = errorText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.error,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
-            }
-        }
+        FormError(errorText)
         FormButton(
             text = stringResource(R.string.send_request),
             onClick = sendRequest,
@@ -159,7 +152,7 @@ internal fun DeleteFriendDialog(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(Modifier.height(46.dp))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AppButton(
             text = stringResource(R.string.remove_friend),
             onClick = onAccept,

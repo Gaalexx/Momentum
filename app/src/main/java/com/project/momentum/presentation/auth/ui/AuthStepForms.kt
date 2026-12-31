@@ -3,8 +3,10 @@ package com.project.momentum.presentation.auth.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,6 +33,7 @@ import com.project.momentum.R
 import com.project.momentum.domain.auth.model.LoginType
 import com.project.momentum.presentation.auth.models.LoginState
 import com.project.momentum.presentation.auth.viewmodel.ErrorLogin
+import com.project.momentum.presentation.common.assets.FormError
 
 @Composable
 internal fun AuthAccountForm(
@@ -51,9 +55,9 @@ internal fun AuthAccountForm(
     val error = authErrorText(uiState)
     AuthFormLayout(
         onBackClick, modifier, registrationStep = if (registration) 1 else null
-    ) { scale ->
+    ) {
         if (registration) {
-            Spacer(Modifier.height(40.dp * scale))
+            Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
             Box(
                 Modifier
                     .size(58.dp)
@@ -67,16 +71,16 @@ internal fun AuthAccountForm(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(19.dp * scale))
+            Spacer(Modifier.height(16.dp))
         } else {
-            Spacer(Modifier.height(56.dp * scale))
+            Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
             Icon(
                 painterResource(R.drawable.auth_momentum_mark),
                 null,
-                Modifier.size(52.dp, 27.083.dp),
+                Modifier.width(52.dp).aspectRatio(1.92f),
                 tint = MaterialTheme.colorScheme.primary
             )
-            Spacer(Modifier.height(52.dp * scale))
+            Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         }
         AuthTitle(
             when {
@@ -85,7 +89,7 @@ internal fun AuthAccountForm(
                 else -> R.string.auth_phone_login
             }
         )
-        Spacer(Modifier.height(26.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthInput(
             value = if (byEmail) uiState.userData.email else uiState.userData.phone.orEmpty(),
             onValueChange = onValueChange,
@@ -95,13 +99,13 @@ internal fun AuthAccountForm(
             autofill = if (byEmail) ContentType.EmailAddress else ContentType.PhoneNumber,
             enabled = !uiState.isLoading, errorMessage = error, onSubmit = submit,
         )
-        AuthErrorSpace(error, 92.dp * scale)
+        FormError(error)
         AuthPrimaryButton(
             if (registration) R.string.auth_get_code else R.string.button_continue,
             uiState.isLoading,
             submit
         )
-        Spacer(Modifier.height(22.dp * scale))
+        Spacer(Modifier.height(16.dp))
         AuthAlternative(
             when {
                 registration -> R.string.button_already_have_account
@@ -109,7 +113,7 @@ internal fun AuthAccountForm(
                 else -> R.string.button_authorization_by_email
             }, !uiState.isLoading, onSubButtonClick
         )
-        Spacer(Modifier.height(67.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
         AuthVkButton(!uiState.isLoading, onVkAuthClick)
     }
 }
@@ -143,8 +147,8 @@ internal fun AuthCodeForm(
         )
     AuthFormLayout(
         onBackClick, modifier, registrationStep = if (registration) 2 else null
-    ) { scale ->
-        Spacer(Modifier.height((if (registration) 40.dp else 58.dp) * scale))
+    ) {
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         Box(
             Modifier
                 .size(52.dp)
@@ -158,10 +162,10 @@ internal fun AuthCodeForm(
                 tint = MaterialTheme.colorScheme.primary
             )
         }
-        Spacer(Modifier.height(20.dp * scale))
+        Spacer(Modifier.height(16.dp))
         AuthTitle(if (sms) R.string.auth_sms_code else R.string.auth_email_code)
         AuthHint(if (sms) R.string.auth_sms_code_hint else R.string.auth_email_code_hint)
-        Spacer(Modifier.height(37.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthCodeInput(
             value = code,
             onValueChange = onValueChange,
@@ -171,13 +175,13 @@ internal fun AuthCodeForm(
             errorMessage = error,
             onSubmit = submit,
         )
-        AuthErrorSpace(error, 71.dp * scale)
+        FormError(error)
         AuthPrimaryButton(
             if (registration) R.string.auth_confirm_email else R.string.auth_log_in,
             uiState.isLoading,
             submit
         )
-        Spacer(Modifier.height(21.dp * scale))
+        Spacer(Modifier.height(16.dp))
         AuthAlternative(
             when {
                 registration -> R.string.button_send_code_again
@@ -185,7 +189,7 @@ internal fun AuthCodeForm(
                 else -> R.string.button_use_phone_number
             }, !uiState.isLoading, onSubButtonClick
         )
-        Spacer(Modifier.height(74.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
         AuthVkButton(!uiState.isLoading, onVkAuthClick)
     }
 }

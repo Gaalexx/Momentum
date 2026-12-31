@@ -34,15 +34,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.FormButton
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 internal enum class SubscriptionOption(
     @StringRes val title: Int,
@@ -80,14 +81,14 @@ internal fun SettingsPremiumScreen(
 ) {
     var selected by rememberSaveable { mutableStateOf(SubscriptionOption.Month) }
 
-    SettingsLayout(R.string.settings_subscription, onBackClick) { scale ->
+    SettingsLayout(R.string.settings_subscription, onBackClick) {
         Spacer(Modifier.height(13.dp))
         PremiumTitle()
-        Spacer(Modifier.height(33.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         SettingsHeading(R.string.settings_premium_included)
         Spacer(Modifier.height(6.dp))
         PremiumFeatures()
-        Spacer(Modifier.height(27.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         SettingsHeading(R.string.settings_premium_duration)
         Spacer(Modifier.height(6.dp))
         Column(
@@ -102,7 +103,7 @@ internal fun SettingsPremiumScreen(
                 )
             }
         }
-        Spacer(Modifier.height(44.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         FormButton(
             text = stringResource(R.string.settings_buy_for, stringResource(selected.price)),
             onClick = { onBuyClick(selected) }
@@ -217,7 +218,7 @@ private fun SubscriptionOptionCard(
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun SettingsPremiumScreenPreview() {
     MomentumTheme {

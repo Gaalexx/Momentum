@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
@@ -56,13 +56,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -73,17 +71,16 @@ import com.project.momentum.domain.media.model.MediaType
 import com.project.momentum.domain.posts.model.PostData
 import com.project.momentum.domain.posts.model.ReactionData
 import com.project.momentum.domain.posts.model.ReactionType
-import com.project.momentum.presentation.common.assets.AudioView
 import com.project.momentum.presentation.common.assets.DialogInfo
 import com.project.momentum.presentation.common.assets.MainTopBar
-import com.project.momentum.presentation.common.assets.VideoView
+import com.project.momentum.presentation.common.assets.PostPlayer
 import com.project.momentum.presentation.common.assets.mainTopBarHeight
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.posts.reactions.PostActionSheet
 import com.project.momentum.presentation.posts.reactions.ReactionsRow
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
-import com.project.momentum.presentation.posts.viewmodel.PostsState
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 import com.project.momentum.presentation.posts.viewmodel.WatchPhotoEvent
 import java.time.ZoneId
@@ -95,6 +92,7 @@ fun WatchPhotoScreenRoute(
     onGoToGallery: () -> Unit,
     postIndex: Int,
     userId: String? = null,
+    hidden: Boolean = false,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     postsViewModel: PostsViewModel = hiltViewModel()
@@ -102,95 +100,32 @@ fun WatchPhotoScreenRoute(
 
     val uiState by postsViewModel.state.collectAsStateWithLifecycle()
 
-    val posts by remember(postsViewModel, userId) {
-        if (userId == null) postsViewModel.shownPosts else postsViewModel.getUserPostsFlow(userId)
+    val posts by remember(postsViewModel, userId, hidden) {
+        when {
+            hidden -> postsViewModel.hiddenPosts
+            userId != null -> postsViewModel.getUserPostsFlow(userId)
+            else -> postsViewModel.shownPosts
+        }
     }.collectAsStateWithLifecycle()
 
-    WatchPhotoScreenFull(
-        onGoToTakePhoto = onGoToTakePhoto,
-        onGoToGallery = onGoToGallery,
-        postDialogInfo = uiState.postDialogInfo(postsViewModel::onEvent),
-        onShowPostActions = { postsViewModel.onEvent(GalleryEvent.SelectPost(it)) },
-        onReactionClick = { postId, reaction ->
-            postsViewModel.onWatchPhotoEvent(
-                WatchPhotoEvent.OnReactionClick(postId, reaction)
-            )
-        },
-        onTranscript = { postId ->
-            postsViewModel.onEvent(GalleryEvent.GetSpeechTranscription(postId))
-        },
-        postIndex = postIndex,
-        posts = posts,
-        uiState = uiState,
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope
-    )
-}
-
-@Composable
-fun WatchPhotoScreenFull(
-    onGoToTakePhoto: () -> Unit,
-    onGoToGallery: () -> Unit,
-    onTranscript: (String) -> Unit,
-    postDialogInfo: DialogInfo,
-    onShowPostActions: (String?) -> Unit,
-    onReactionClick: (String, ReactionType) -> Unit,
-    postIndex: Int,
-    uiState: PostsState,
-    posts: List<PostData>,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null
-) {
-
-    Surface(
-        modifier = Modifier
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .background(MaterialTheme.colorScheme.surface)
-            .fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        WatchPhotoScreen(
-            onShowPostActions = onShowPostActions,
-            onReactionClick = onReactionClick,
-            onGoToTakePhoto = onGoToTakePhoto,
-            onGoToGallery = onGoToGallery,
-            onTranscript = onTranscript,
-            postDialogInfo = postDialogInfo,
-            postIndex = postIndex,
-            posts = posts,
-            currentUserId = uiState.currentUserId,
-            sharedTransitionScope = sharedTransitionScope,
-            animatedVisibilityScope = animatedVisibilityScope,
-        )
+    if (posts.isEmpty() && userId == null && !hidden) {
+        NoPostsYet()
+        return
     }
-}
 
-
-@Composable
-fun WatchPhotoScreenRouteForMain(
-    onGoToTakePhoto: () -> Unit,
-    onGoToGallery: () -> Unit,
-    postIndex: Int,
-    posts: List<PostData>,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    postsViewModel: PostsViewModel = hiltViewModel()
-) {
-
-    val uiState by postsViewModel.state.collectAsStateWithLifecycle()
-
+    val onEvent = postsViewModel::onEvent
     WatchPhotoScreen(
-        onShowPostActions = { postsViewModel.onEvent(GalleryEvent.SelectPost(it)) },
+        onGoToTakePhoto = onGoToTakePhoto,
+        onGoToGallery = onGoToGallery,
+        postDialogInfo = if (hidden) uiState.hiddenDialogInfo(onEvent) else uiState.postDialogInfo(onEvent),
+        onShowPostActions = { onEvent(GalleryEvent.SelectPost(it)) },
         onReactionClick = { postId, reaction ->
             postsViewModel.onWatchPhotoEvent(
                 WatchPhotoEvent.OnReactionClick(postId, reaction)
             )
         },
-        onGoToTakePhoto = onGoToTakePhoto,
-        onGoToGallery = onGoToGallery,
-        postDialogInfo = uiState.postDialogInfo(postsViewModel::onEvent),
         onTranscript = { postId ->
-            postsViewModel.onEvent(GalleryEvent.GetSpeechTranscription(postId))
+            onEvent(GalleryEvent.GetSpeechTranscription(postId))
         },
         postIndex = postIndex,
         posts = posts,
@@ -201,7 +136,7 @@ fun WatchPhotoScreenRouteForMain(
 }
 
 @Composable
-fun WatchPhotoScreen(
+private fun WatchPhotoScreen(
     onShowPostActions: (String?) -> Unit,
     onReactionClick: (String, ReactionType) -> Unit,
     onGoToTakePhoto: () -> Unit,
@@ -245,6 +180,7 @@ fun WatchPhotoScreen(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.systemBars)
             .then(dismissSeek)
     ) {
         Scaffold(
@@ -290,49 +226,32 @@ fun WatchPhotoScreen(
                     } else Modifier
 
                 BoxWithConstraints(
-                    Modifier
-                        .fillMaxSize()
-                        .then(pageSemantics),
+                    modifier = pageSemantics.fillMaxSize()
+                        .padding(top = topBarHeight, bottom = bottomBarHeight),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    val contentHeight = maxHeight - topBarHeight - bottomBarHeight
-                    val compact = contentHeight < 420.dp
-                    val sectionGap = if (compact) 10.dp else 22.dp
-                    val authorBottom = if (compact) 10.dp else 18.dp
-                    val captionGap = if (compact) 6.dp else 12.dp
-                    val captionHeight =
-                        if (post.title.isBlank()) 0.dp else with(LocalDensity.current) {
-                            26.sp.toDp() + captionGap
-                        }
-                    val authorHeight =
-                        with(LocalDensity.current) { maxOf(44.dp, 38.sp.toDp() + 2.dp) }
-                    val detailsHeight =
-                        sectionGap * 2 + authorHeight + authorBottom + captionHeight + 48.dp + 8.dp
-                    val mediaSize = (contentHeight - detailsHeight).coerceAtLeast(128.dp)
-                    val cardWidth = minOf(maxWidth, mediaSize + 24.dp)
+                    val mediaMaxSize = maxHeight * 0.65f
+                    val gap = (maxHeight * 0.035f).coerceIn(8.dp, 22.dp)
                     Column(
-                        Modifier
-                            .width(cardWidth)
+                        modifier = Modifier.widthIn(max = dimensionResource(R.dimen.form_max_width))
+                            .fillMaxWidth()
                             .verticalScroll(rememberScrollState(), enabled = !seekingThisPost)
-                            .padding(
-                                start = 12.dp,
-                                end = 12.dp,
-                                top = topBarHeight,
-                                bottom = bottomBarHeight
-                            ),
+                            .padding(horizontal = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         PostAuthor(
                             post = post,
                             modifier = Modifier.padding(
                                 start = 10.dp,
                                 end = 10.dp,
-                                top = sectionGap,
-                                bottom = authorBottom
+                                top = gap,
+                                bottom = gap
                             ),
                         )
                         PostMedia(
                             post = post,
                             modifier = transition
+                                .widthIn(max = mediaMaxSize)
                                 .fillMaxWidth()
                                 .aspectRatio(1f),
                             isPlaying = isCurrentPage,
@@ -354,7 +273,7 @@ fun WatchPhotoScreen(
                                 .padding(
                                     start = 10.dp,
                                     end = 10.dp,
-                                    top = sectionGap,
+                                    top = gap,
                                     bottom = 8.dp
                                 ),
                         ) {
@@ -366,7 +285,7 @@ fun WatchPhotoScreen(
                                     lineHeight = 26.sp,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
-                                Spacer(Modifier.height(captionGap))
+                                Spacer(Modifier.height(gap / 2))
                             }
                             ReactionsRow(
                                 curUser = currentUserId,
@@ -492,14 +411,13 @@ private fun PostMedia(
     onLongPress: () -> Unit,
     onTranscript: () -> Unit,
 ) {
-    val context = LocalContext.current
     if (post.mediaType == MediaType.IMAGE) {
         AsyncImage(
             model = post.presignedURL,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(8))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable(
                     onClickLabel = stringResource(R.string.post_add_reaction),
@@ -510,11 +428,12 @@ private fun PostMedia(
     }
 
     Box(modifier.combinedClickable(onClick = onTap, onLongClick = onLongPress)) {
-        if (post.mediaType == MediaType.VIDEO) {
-            VideoView(context, post.presignedURL, isEditable = isSeeking, isPlaying = isPlaying)
-        } else {
-            AudioView(context, post.presignedURL, isEditable = isSeeking, isPlaying = isPlaying)
-        }
+        PostPlayer(
+            uri = post.presignedURL,
+            audio = post.mediaType == MediaType.AUDIO,
+            isEditable = isSeeking,
+            isPlaying = isPlaying
+        )
         if (isSeeking) {
             IconButton(
                 onClick = onTranscript,
@@ -560,7 +479,7 @@ private fun PostTranscription(text: String?, modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showBackground = true)
+@PhonePreviews
 @Composable
 private fun WatchPhotoScreenPreview() {
     val post = PostData(
@@ -579,7 +498,7 @@ private fun WatchPhotoScreenPreview() {
     )
     MomentumTheme {
         Box(Modifier.fillMaxSize()) {
-            WatchPhotoScreenFull(
+            WatchPhotoScreen(
                 onGoToTakePhoto = {},
                 onGoToGallery = {},
                 onTranscript = {},
@@ -588,12 +507,7 @@ private fun WatchPhotoScreenPreview() {
                 onReactionClick = { _, _ -> },
                 postIndex = 0,
                 posts = listOf(post),
-                uiState = PostsState(
-                    posts = listOf(post),
-                    hiddenPosts = emptyList(),
-                    isRefreshing = false,
-                    currentUserId = "me"
-                ),
+                currentUserId = "me",
             )
             MainTopBar(
                 onProfileClick = {},

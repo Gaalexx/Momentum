@@ -1,33 +1,30 @@
 package com.project.momentum.presentation.common.assets
 
-import android.content.Context
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -36,34 +33,32 @@ import coil.decode.VideoFrameDecoder
 import coil.request.ImageRequest
 import coil.request.videoFrameMillis
 import com.project.momentum.presentation.contentcreation.ui.assets.RecordingBorderProgress
-import kotlinx.coroutines.delay
 import kotlin.math.PI
-import kotlin.math.atan
+import kotlin.math.atan2
 
 @Composable
-fun CircularSeekArea(
+internal fun CircularSeekArea(
     modifier: Modifier = Modifier,
     onProgressChanged: (Float) -> Unit,
     isEditable: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    var sizePx by remember { mutableStateOf(IntSize.Zero) }
     val currentOnProgressChanged by rememberUpdatedState(onProgressChanged)
 
     val seekModifier = if (isEditable) {
-        Modifier.pointerInput(sizePx) {
+        Modifier.pointerInput(Unit) {
             detectDragGestures(
                 onDragStart = { offset ->
                     updateCircularProgress(
                         touch = offset,
-                        size = sizePx,
+                        size = size,
                         onProgressChanged = currentOnProgressChanged
                     )
                 },
                 onDrag = { change, _ ->
                     updateCircularProgress(
                         touch = change.position,
-                        size = sizePx,
+                        size = size,
                         onProgressChanged = currentOnProgressChanged
                     )
                     change.consume()
@@ -74,15 +69,10 @@ fun CircularSeekArea(
         Modifier
     }
 
-    Box(
-        modifier = modifier
-            .onSizeChanged { sizePx = it }
-            .then(seekModifier)
-    ) {
+    Box(modifier.then(seekModifier), contentAlignment = Alignment.Center) {
         content()
     }
 }
-
 
 private fun updateCircularProgress(
     touch: Offset,
@@ -94,137 +84,61 @@ private fun updateCircularProgress(
     val center = Offset(size.width / 2f, size.height / 2f)
     val dx = touch.x - center.x
     val dy = -(touch.y - center.y)
-    val angle = atan(dy / dx)
-    val progress = if (dx > 0) {
-        (PI.toFloat() / 2f - angle) / (2f * PI.toFloat())
-    } else {
-        (3f * PI.toFloat() / 2f - angle) / (2f * PI.toFloat())
-    }
-    onProgressChanged(progress.coerceIn(0f, 1f))
+    if (dx == 0f && dy == 0f) return
+    val turns = atan2(dx, dy) / (2f * PI.toFloat())
+    onProgressChanged(if (turns < 0f) turns + 1f else turns)
 }
 
-
 @Composable
-fun VideoPreviewBox(
-    player: ExoPlayer,
-    onSeekRequested: (Float) -> Unit,
-    isEditable: Boolean = true
+internal fun PostPlayer(
+    uri: String,
+    audio: Boolean,
+    isEditable: Boolean,
+    isPlaying: Boolean
 ) {
-    var progress by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val active = isPlaying && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    val player = remember(context, uri) { ExoPlayer.Builder(context).build() }
+    DisposableEffect(player) {
+        player.setMediaItem(MediaItem.fromUri(uri))
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        player.prepare()
+        onDispose { player.release() }
+    }
 
-    LaunchedEffect(player) {
-        while (true) {
-            val positionMs = player.currentPosition
-            val durationMs = player.duration
-            progress = if (durationMs > 0L) {
-                (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
-
-            delay(16)
+    var progress by remember(player) { mutableFloatStateOf(0f) }
+    LaunchedEffect(player, active) {
+        player.playWhenReady = active
+        while (active) {
+            val duration = player.duration
+            if (duration > 0) progress = player.currentPosition.toFloat() / duration
+            withFrameNanos { }
         }
     }
 
     CircularSeekArea(
         modifier = Modifier.fillMaxSize(),
         isEditable = isEditable,
-        onProgressChanged = { newProgress ->
-            onSeekRequested(newProgress)
+        onProgressChanged = { fraction ->
+            val duration = player.duration
+            if (duration > 0) player.seekTo((duration * fraction).toLong())
         }
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Box(
-                Modifier
-                    .fillMaxWidth(0.95f)
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(60.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .align(Alignment.Center)
-            ) {
-                PlayerSurface(
-                    player = player,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-
-            RecordingBorderProgress(
-                progress = progress,
-                modifier = Modifier.fillMaxSize(),
-            )
+        Box(
+            modifier = Modifier.fillMaxSize(0.95f)
+                .clip(RoundedCornerShape(16))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            if (audio) PlaybackVisualizer(player, active)
+            else PlayerSurface(player = player, modifier = Modifier.fillMaxSize())
         }
+        RecordingBorderProgress(
+            progress = { progress },
+            modifier = Modifier.fillMaxSize(),
+            cornerPercent = 16
+        )
     }
-}
-
-@Composable
-fun VideoPreview(
-    context: Context,
-    uri: Uri
-) {
-    val player = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(uri))
-            prepare()
-            repeatMode = Player.REPEAT_MODE_ONE
-            playWhenReady = true
-        }
-    }
-
-    DisposableEffect(player) {
-        onDispose { player.release() }
-    }
-
-    VideoPreviewBox(
-        player = player,
-        onSeekRequested = { progress ->
-            val duration = player.duration
-            if (duration > 0) {
-                val targetPosition = (duration * progress).toLong()
-                player.seekTo(targetPosition)
-            }
-        }
-    )
-}
-
-@Composable
-fun VideoView(
-    context: Context,
-    uri: String,
-    isEditable: Boolean,
-    isPlaying: Boolean = true
-) {
-    val isLifecycleStarted = rememberIsLifecycleStarted()
-    val player = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(uri))
-            prepare()
-            repeatMode = Player.REPEAT_MODE_ONE
-        }
-    }
-
-    LaunchedEffect(player, isPlaying, isLifecycleStarted) {
-        if (isPlaying && isLifecycleStarted) {
-            player.play()
-        } else {
-            player.pause()
-        }
-    }
-
-    DisposableEffect(player) {
-        onDispose { player.release() }
-    }
-
-    VideoPreviewBox(
-        player = player,
-        onSeekRequested = { progress ->
-            val duration = player.duration
-            if (duration > 0) {
-                val targetPosition = (duration * progress).toLong()
-                player.seekTo(targetPosition)
-            }
-        },
-        isEditable = isEditable
-    )
 }
 
 @Composable

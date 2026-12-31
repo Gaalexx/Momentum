@@ -2,9 +2,9 @@ package com.project.momentum.presentation.auth.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.project.momentum.presentation.auth.models.LoginState
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 @Composable
 fun InsertCodeScreen(
@@ -28,7 +28,7 @@ fun InsertCodeScreen(
     )
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun InsertCodeScreenPreview() {
     MomentumTheme {

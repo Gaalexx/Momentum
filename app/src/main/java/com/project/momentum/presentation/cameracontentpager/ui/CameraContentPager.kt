@@ -30,16 +30,15 @@ import com.project.momentum.presentation.contentcreation.models.ContentCreationM
 import com.project.momentum.presentation.contentcreation.ui.MediaCreationRoot
 import com.project.momentum.presentation.contentcreation.viewmodel.CameraEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.MediaInputViewModel
-import com.project.momentum.presentation.posts.ui.NoPostsYet
-import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRouteForMain
+import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRoute
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-enum class MainScreenPage(val curPage: Int) {
-    CONTENT_CREATION(0),
-    MEDIA_VIEW(1)
+enum class MainScreenPage {
+    CONTENT_CREATION,
+    MEDIA_VIEW
 }
 
 @Composable
@@ -58,7 +57,7 @@ fun CameraContentPager(
 
     val pagerState = rememberPagerState(
         initialPage = mainScreenPage.ordinal,
-        pageCount = { 2 }
+        pageCount = { MainScreenPage.entries.size }
     )
 
     val flingBehavior = PagerDefaults.flingBehavior(
@@ -72,7 +71,6 @@ fun CameraContentPager(
         }
     }
 
-    val posts by postsViewModel.shownPosts.collectAsStateWithLifecycle()
     var initialized by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialMode) {
         if (!initialized) {
@@ -95,17 +93,16 @@ fun CameraContentPager(
             userScrollEnabled = !busy,
             modifier = Modifier.fillMaxSize()
         ) { page ->
-            when (page) {
-
-                0 -> Box(Modifier.fillMaxSize().padding(top = mainTopBarHeight())) {
+            when (MainScreenPage.entries[page]) {
+                MainScreenPage.CONTENT_CREATION -> Box(Modifier.fillMaxSize().padding(top = mainTopBarHeight())) {
                     MediaCreationRoot(
                         viewModel = mediaInputViewModel,
                         postsViewModel = postsViewModel
                     )
                 }
 
-                1 -> if (posts.isNotEmpty()) {
-                    WatchPhotoScreenRouteForMain(
+                MainScreenPage.MEDIA_VIEW -> {
+                    WatchPhotoScreenRoute(
                         onGoToTakePhoto = {
                             scope.launch {
                                 pagerState.animateScrollToPage(0)
@@ -113,13 +110,10 @@ fun CameraContentPager(
                         },
                         onGoToGallery = onGoToGallery,
                         postIndex = currentPost,
-                        posts = posts,
                         postsViewModel = postsViewModel,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope
                     )
-                } else {
-                    NoPostsYet()
                 }
             }
         }

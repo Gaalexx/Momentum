@@ -24,13 +24,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,10 +71,9 @@ import com.project.momentum.presentation.contentcreation.viewmodel.CameraEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.ContentCreationViewModel
 import com.project.momentum.presentation.contentcreation.viewmodel.MediaDraft
 import com.project.momentum.presentation.contentcreation.viewmodel.MediaInputViewModel
-import com.project.momentum.presentation.contentcreation.viewmodel.UploadState
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
 
-private val SwipeIndicatorSlotHeight = 56.dp
+private val CaptureControlsHeight = CreationModeSwitcherHeight + ShutterSize + 36.dp
 
 @Composable
 internal fun MediaCreationRoot(
@@ -140,9 +142,9 @@ internal fun MediaCreationRoot(
                 modifier = modifier
             )
         },
-        captureControls = { gap ->
+        captureControls = { modifier, gap ->
             Column(
-                Modifier.fillMaxSize(),
+                modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(gap))
@@ -187,8 +189,6 @@ internal fun DeviceMediaPreview(
     )
 }
 
-private enum class CreationStage { Capture, Preview, Uploading }
-
 @Composable
 private fun MediaComposer(
     draft: MediaDraft?,
@@ -198,80 +198,75 @@ private fun MediaComposer(
     modifier: Modifier = Modifier,
     frozenFrame: Bitmap? = null,
     captureCard: @Composable (Modifier) -> Unit = {},
-    captureControls: @Composable (Dp) -> Unit = {}
+    captureControls: @Composable (Modifier, Dp) -> Unit = { _, _ -> }
 ) {
     val upload by uploadViewModel.state.collectAsStateWithLifecycle()
-    val stage = when {
-        draft == null -> CreationStage.Capture
-        upload is UploadState.Uploading || upload == UploadState.Success -> CreationStage.Uploading
-        else -> CreationStage.Preview
-    }
-    val reviewing = stage != CreationStage.Capture
+    val reviewing = draft != null
     val transition by animateFloatAsState(
         targetValue = if (reviewing) 1f else 0f,
         animationSpec = tween(220), label = "Media frame"
     )
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val controlsHeight = CreationModeSwitcherHeight + ShutterSize + SwipeIndicatorSlotHeight
+    BoxWithConstraints(modifier.fillMaxSize().imePadding()) {
+        val margin = dimensionResource(R.dimen.screen_horizontal_padding)
+        val maxSide = dimensionResource(R.dimen.form_max_width)
+        val gap = (maxHeight * 0.025f).coerceIn(8.dp, 24.dp)
+        val top = gap / 2
         val captureSide = minOf(
-            maxWidth - 16.dp, maxHeight * 0.58f,
-            (maxHeight - controlsHeight - 24.dp).coerceAtLeast(96.dp)
+            (maxWidth - 16.dp).coerceAtLeast(0.dp),
+            (maxHeight - CaptureControlsHeight - top - gap * 2).coerceAtLeast(ShutterSize),
+            maxHeight * 0.58f
         )
-        // Half the spare height goes to three visible gaps, the rest surrounds the swipe indicator.
-        val gap = ((maxHeight - captureSide - controlsHeight) / 6).coerceIn(10.dp, 32.dp)
-        val captureTop = gap - 6.dp
-        BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
-            val compact = maxHeight < 600.dp
-            val previewSide = minOf(maxWidth - 54.dp, (maxHeight - 355.dp).coerceAtLeast(140.dp), 440.dp)
-            val top = lerp(captureTop, if (compact) 6.dp else 13.dp, transition)
-            val side = lerp(captureSide, previewSide, transition)
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(top))
-                Box(
-                    Modifier.size(side).clip(RoundedCornerShape(10)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (draft?.photo != null) {
+        val previewSide = minOf((maxWidth - margin * 2).coerceAtLeast(0.dp), maxHeight * 0.48f, maxSide)
+        val side = lerp(captureSide, previewSide, transition)
+        val panel = Modifier.heightIn(min = (maxHeight - side - top).coerceAtLeast(0.dp))
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(top))
+            Box(
+                Modifier.size(side).clip(RoundedCornerShape(10)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (draft?.photo != null) {
+                    Image(
+                        bitmap = draft.photo.asImageBitmap(),
+                        contentDescription = stringResource(R.string.gallery_photo),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (draft?.uri == null) {
+                    captureCard(Modifier.fillMaxSize())
+                    if (frozenFrame != null) {
                         Image(
-                            bitmap = draft.photo.asImageBitmap(),
-                            contentDescription = stringResource(R.string.gallery_photo),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else if (draft?.uri == null) {
-                        captureCard(Modifier.requiredSize(captureSide))
-                        if (frozenFrame != null) {
-                            Image(
-                                frozenFrame.asImageBitmap(), null,
-                                Modifier.fillMaxSize(), contentScale = ContentScale.Crop
-                            )
-                        }
-                    } else {
-                        SendMediaPreview(
-                            uri = draft.uri, type = draft.type, waveform = draft.waveform,
-                            frozenFrame = frozenFrame, modifier = Modifier.fillMaxSize()
+                            frozenFrame.asImageBitmap(), null,
+                            Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                         )
                     }
+                } else {
+                    SendMediaPreview(
+                        uri = draft.uri, type = draft.type, waveform = draft.waveform,
+                        frozenFrame = frozenFrame, modifier = Modifier.fillMaxSize()
+                    )
                 }
-                AnimatedContent(
-                    targetState = reviewing,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    transitionSpec = {
-                        (fadeIn(tween(160, delayMillis = 55)) +
-                            slideInVertically(tween(200)) { it / 14 }) togetherWith fadeOut(tween(90))
-                    },
-                    label = "Media controls"
-                ) { showSend ->
-                    if (!showSend) {
-                        captureControls(gap)
-                    } else if (draft != null) {
-                        SendPanel(
-                            draft = draft, compact = compact, upload = upload,
-                            sending = stage == CreationStage.Uploading,
-                            vm = uploadViewModel, postsViewModel = postsViewModel,
-                            onClose = onClose
-                        )
-                    }
+            }
+            AnimatedContent(
+                targetState = reviewing,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = {
+                    (fadeIn(tween(160, delayMillis = 55)) +
+                        slideInVertically(tween(200)) { it / 14 }) togetherWith fadeOut(tween(90))
+                },
+                label = "Media controls"
+            ) { showSend ->
+                if (!showSend) {
+                    captureControls(panel, gap)
+                } else if (draft != null) {
+                    SendPanel(
+                        draft = draft, upload = upload, modifier = panel,
+                        vm = uploadViewModel, postsViewModel = postsViewModel,
+                        onClose = onClose
+                    )
                 }
             }
         }

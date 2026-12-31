@@ -5,12 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -45,9 +46,8 @@ import com.project.momentum.domain.posts.model.ReactionType
 import com.project.momentum.presentation.common.assets.ActionSheet
 import com.project.momentum.presentation.common.assets.DialogInfo
 
-private const val ReactionsPerRow = 7
-private val quickReactions = ReactionType.entries.take(ReactionsPerRow - 1)
-private val extraReactions = ReactionType.entries.drop(quickReactions.size).chunked(ReactionsPerRow)
+private val quickReactions = ReactionType.entries.take(6)
+private val extraReactions = ReactionType.entries.drop(quickReactions.size)
 
 @Composable
 internal fun PostActionSheet(
@@ -104,56 +104,51 @@ private fun ReactionPicker(
     onReactionClick: (ReactionType) -> Unit
 ) {
     var expanded by rememberSaveable(post.id) { mutableStateOf(false) }
-    val rows = if (expanded) listOf(quickReactions) + extraReactions else listOf(quickReactions)
-
-    rows.forEachIndexed { index, reactions ->
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        quickReactions.forEach { ReactionOption(it, post, currentUserId, onReactionClick) }
+        IconButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.size(48.dp)
         ) {
-            reactions.forEach { reaction ->
-                val active = post.reactions.orEmpty().any {
-                    it.emoji == reaction && currentUserId in it.users
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(CircleShape)
-                        .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                        .semantics { selected = active }
-                        .clickable(role = Role.Button) { onReactionClick(reaction) }
-                        .heightIn(min = 48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = reaction.emoji,
-                        fontSize = 23.sp,
-                        maxLines = 1
-                    )
-                }
-            }
-
-            if (index == 0) {
-                IconButton(
-                    onClick = { expanded = !expanded },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = if (expanded) Icons.Rounded.Remove else Icons.Rounded.Add,
-                        contentDescription = stringResource(
-                            if (expanded) R.string.post_collapse_reactions else R.string.post_all_reactions
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
-                            .padding(10.dp)
-                    )
-                }
-            } else if (reactions.size < ReactionsPerRow) {
-                Spacer(Modifier.weight((ReactionsPerRow - reactions.size).toFloat()))
-            }
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.Remove else Icons.Rounded.Add,
+                contentDescription = stringResource(
+                    if (expanded) R.string.post_collapse_reactions else R.string.post_all_reactions
+                ),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .size(42.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
+                    .padding(10.dp)
+            )
         }
+        if (expanded) {
+            extraReactions.forEach { ReactionOption(it, post, currentUserId, onReactionClick) }
+        }
+    }
+}
+
+@Composable
+private fun ReactionOption(
+    reaction: ReactionType,
+    post: PostData,
+    currentUserId: String,
+    onReactionClick: (ReactionType) -> Unit
+) {
+    val active = post.reactions.orEmpty().any { it.emoji == reaction && currentUserId in it.users }
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .semantics { selected = active }
+            .clickable(role = Role.Button) { onReactionClick(reaction) }
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = reaction.emoji, fontSize = 23.sp, maxLines = 1)
     }
 }
 

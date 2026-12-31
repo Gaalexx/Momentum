@@ -4,46 +4,37 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.project.momentum.R
-import com.project.momentum.presentation.auth.ui.AuthFormLayout
+import com.project.momentum.presentation.common.assets.ActionSheet
 import com.project.momentum.presentation.common.assets.AppButton
+import com.project.momentum.presentation.common.assets.FormScreen
 
 @Composable
 internal fun SettingsLayout(
     @StringRes title: Int,
     onBackClick: () -> Unit,
-    content: @Composable (Float) -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val scheme = if (colors.surface == colorResource(R.color.momentum_background)) {
@@ -58,7 +49,7 @@ internal fun SettingsLayout(
     } else colors
 
     MaterialTheme(colorScheme = scheme) {
-        AuthFormLayout(onBackClick = onBackClick, title = title, content = content)
+        FormScreen(title, onBackClick, content = content)
     }
 }
 
@@ -100,7 +91,6 @@ internal fun SettingsAction(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsSheet(
     @StringRes title: Int,
@@ -112,59 +102,28 @@ internal fun SettingsSheet(
     destructive: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.Transparent,
-        scrimColor = colors.scrim.copy(alpha = 0.79f),
-        dragHandle = null,
-        shape = RectangleShape
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(start = 10.dp, end = 10.dp, bottom = 8.dp)
-                .fillMaxWidth()
-                .background(colors.surfaceContainerHighest, RoundedCornerShape(26.dp))
-                .verticalScroll(rememberScrollState())
-                .padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 28.dp)
-        ) {
-            Spacer(
-                Modifier.align(Alignment.CenterHorizontally)
-                    .size(54.dp, 4.dp)
-                    .background(colors.onSurfaceVariant, CircleShape)
-            )
-            Spacer(Modifier.height(26.dp))
+    ActionSheet(title = title, onDismiss = onDismiss, showCloseButton = false) {
+        Box(Modifier.heightIn(min = 64.dp), contentAlignment = Alignment.CenterStart) {
             Text(
-                text = stringResource(title),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = 25.sp, fontWeight = FontWeight.Bold
-                ),
-                color = colors.onSurface,
-                modifier = Modifier.semantics { heading() }.padding(vertical = 5.dp)
+                text = stringResource(description),
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
+                color = colors.onSurfaceVariant
             )
+        }
+        Spacer(Modifier.height(7.dp))
+        SettingsAction(label = action, onClick = onAction, destructive = destructive)
+        if (cancel != null) {
             Spacer(Modifier.height(11.dp))
-            Box(Modifier.heightIn(min = 64.dp), contentAlignment = Alignment.CenterStart) {
-                Text(
-                    text = stringResource(description),
-                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
-                    color = colors.onSurfaceVariant
-                )
-            }
-            Spacer(Modifier.height(7.dp))
-            SettingsAction(label = action, onClick = onAction, destructive = destructive)
-            if (cancel != null) {
-                Spacer(Modifier.height(11.dp))
-                AppButton(
-                    text = stringResource(cancel),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    containerColor = colors.surfaceVariant,
-                    contentColor = colors.onSurface,
-                    shape = MaterialTheme.shapes.large,
-                    textStyle = MaterialTheme.typography.labelLarge,
-                    maxLines = Int.MAX_VALUE
-                )
-            }
+            AppButton(
+                text = stringResource(cancel),
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                containerColor = colors.surfaceVariant,
+                contentColor = colors.onSurface,
+                shape = MaterialTheme.shapes.large,
+                textStyle = MaterialTheme.typography.labelLarge,
+                maxLines = Int.MAX_VALUE
+            )
         }
     }
 }

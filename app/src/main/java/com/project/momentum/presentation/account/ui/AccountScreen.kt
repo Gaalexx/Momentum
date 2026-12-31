@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
@@ -33,9 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,10 +49,11 @@ import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.DialogInfo
 import com.project.momentum.presentation.common.assets.PostGridLayout
 import com.project.momentum.presentation.common.assets.ProfileIdentity
-import com.project.momentum.presentation.common.assets.ProfileTopBar
 import com.project.momentum.presentation.common.assets.S3PhotoGrid
+import com.project.momentum.presentation.common.assets.ScreenTopBar
 import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
 import com.project.momentum.presentation.posts.ui.postDialogInfo
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
@@ -90,9 +90,7 @@ fun AccountRoot(
         if (uri == null) {
             return@rememberLauncherForActivityResult
         }
-        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-        val mediaType = when (mimeType) {
-            "image/jpeg" -> MediaTypeToSend.PHOTO
+        val mediaType = when (context.contentResolver.getType(uri)) {
             "video/mp4" -> MediaTypeToSend.VIDEO
             else -> MediaTypeToSend.PHOTO
         }
@@ -170,7 +168,7 @@ fun AccountScreen(
             .background(MaterialTheme.colorScheme.surface)
             .systemBarsPadding()
     ) {
-        ProfileTopBar(
+        ScreenTopBar(
             title = if (myProfile) R.string.account_title else R.string.friend_profile_title,
             onBackClick = onBackClick
         ) {
@@ -179,10 +177,6 @@ fun AccountScreen(
                     onClick = onEditClick,
                     icon = Icons.Filled.Edit,
                     contentDescription = stringResource(R.string.button_edit),
-                    size = 44.dp,
-                    iconSize = 22.dp,
-                    iconColor = MaterialTheme.colorScheme.onSurface,
-                    shadowElevation = 0.dp
                 )
             }
         }
@@ -215,7 +209,7 @@ fun AccountScreen(
                     Spacer(Modifier.height(17.dp))
                     userName()
                 }
-                Spacer(Modifier.height(42.dp))
+                Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -235,10 +229,7 @@ fun AccountScreen(
                             onClick = onAddPostClick,
                             icon = Icons.Filled.Add,
                             contentDescription = stringResource(R.string.add_publication),
-                            size = 44.dp,
-                            iconSize = 22.dp,
                             iconColor = MaterialTheme.colorScheme.primary,
-                            shadowElevation = 0.dp
                         )
                     }
                 }
@@ -279,16 +270,16 @@ private fun EmptyAlbum(onAddPostClick: (() -> Unit)?) {
                 onClick = onAddPostClick,
                 textStyle = MaterialTheme.typography.labelLarge,
                 shape = MaterialTheme.shapes.large,
-                maxLines = 2,
+                maxLines = Int.MAX_VALUE,
                 modifier = Modifier
-                    .widthIn(min = 236.dp)
+                    .fillMaxWidth(0.8f)
                     .heightIn(min = 48.dp)
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@PhonePreviews
 @Composable
 private fun AccountScreenPreview() = MomentumTheme {
     AccountScreen(

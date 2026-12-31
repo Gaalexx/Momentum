@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,19 +33,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.FormButton
 import com.project.momentum.presentation.common.assets.FormButtonStyle
 import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 @Composable
 fun WelcomeScreen(
@@ -62,7 +65,7 @@ fun WelcomeScreen(
         val viewportHeight = maxHeight
         val collageWidth = minOf(
             (maxWidth - 24.dp).coerceAtLeast(1.dp),
-            (viewportHeight * 0.51f).coerceAtLeast(200.dp),
+            viewportHeight * 0.51f,
             366.dp,
         )
         Column(
@@ -111,7 +114,8 @@ fun WelcomeScreen(
                 }
             }
             Column(
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.screen_horizontal_padding))
+                    .padding(top = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FormButton(
@@ -148,6 +152,9 @@ private fun WelcomeBrand() {
             text = stringResource(R.string.app_name),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.displaySmall,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize),
         )
     }
 }
@@ -193,7 +200,7 @@ private fun WelcomePhoto(@DrawableRes image: Int, modifier: Modifier, angle: Flo
     )
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun WelcomeScreenPreview() {
     MomentumTheme {

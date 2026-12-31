@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +40,7 @@ internal fun ActionSheet(
     @StringRes title: Int,
     onDismiss: () -> Unit,
     inset: Boolean = true,
+    showCloseButton: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -80,18 +83,16 @@ internal fun ActionSheet(
                     fontSize = if (inset) 25.sp else 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).semantics { heading() }
                 )
-                CircleButton(
-                    onClick = onDismiss,
-                    icon = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.close_sheet),
-                    backgroundColor = if (inset) colors.surfaceVariant else colors.surfaceContainerHighest,
-                    iconColor = colors.onSurface,
-                    size = 44.dp,
-                    iconSize = 22.dp,
-                    shadowElevation = 0.dp
-                )
+                if (showCloseButton) {
+                    CircleButton(
+                        onClick = onDismiss,
+                        icon = Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.close_sheet),
+                        backgroundColor = if (inset) colors.surfaceVariant else colors.surfaceContainerHighest,
+                    )
+                }
             }
             Spacer(Modifier.height(if (inset) 24.dp else 14.dp))
             content()

@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -28,11 +27,12 @@ import com.project.momentum.R
 import com.project.momentum.domain.media.model.MediaType
 import com.project.momentum.domain.posts.model.PostData
 import com.project.momentum.presentation.common.assets.DialogInfo
-import com.project.momentum.presentation.common.assets.mainTopBarHeight
 import com.project.momentum.presentation.common.assets.PostGridLayout
 import com.project.momentum.presentation.common.assets.S3PhotoGrid
+import com.project.momentum.presentation.common.assets.mainTopBarHeight
 import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.posts.viewmodel.GalleryEvent
 import com.project.momentum.presentation.posts.viewmodel.PostGridSection
 import com.project.momentum.presentation.posts.viewmodel.PostsViewModel
@@ -140,7 +140,7 @@ private fun GalleryScreenContent(
     }
 }
 
-@Preview(showBackground = true)
+@PhonePreviews
 @Composable
 private fun GalleryScreenPreview() = MomentumTheme {
     GalleryScreenContent(

@@ -6,13 +6,13 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,89 +57,6 @@ import com.project.momentum.presentation.posts.reactions.ShowDialogContent
 import com.project.momentum.presentation.posts.viewmodel.PostGridSection
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-
-@Composable
-fun PhotoGrid(
-    posts: List<PostData>,
-    onPostClick: (PostData) -> Unit = {},
-    onAddPhotoClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
-    showPlusButton: Boolean = true,
-    columns: Int = 3
-) {
-    val displayItems = buildList<GridItem> {
-        if (showPlusButton) add(GridItem.PlusButton)
-        posts.forEach { post -> add(GridItem.Post(post)) }
-    }
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
-        modifier = modifier,
-        contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        items(
-            items = displayItems,
-            key = { item ->
-                when (item) {
-                    is GridItem.Post -> item.post.id + item.post.presignedURL
-                    GridItem.PlusButton -> "PLUS"
-                }
-            }
-        ) { item ->
-            Box(
-                modifier = Modifier
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                when (item) {
-                    is GridItem.Post -> {
-                        val post = item.post
-                        SubcomposeAsyncImage(
-                            model = post.presignedURL,
-                            contentDescription = stringResource(
-                                R.string.photo_grid_photo,
-                                post.title
-                            ),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clickable { onPostClick(post) },
-                            loading = {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        strokeWidth = 2.dp,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-                        )
-                    }
-
-                    GridItem.PlusButton -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            PlusButtonAdaptive(
-                                onClick = onAddPhotoClick,
-                                modifier = Modifier.size(48.dp),
-                                backgroundColor = MaterialTheme.colorScheme.primary,
-                                iconColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun S3PhotoGrid(
@@ -291,7 +206,7 @@ private fun PostThumbnail(
         contentAlignment = Alignment.Center
     ) {
         if (isAudio) {
-            AudioWaveform(compact = layout == PostGridLayout.Profile)
+            AudioWaveform()
         } else {
             SubcomposeAsyncImage(
                 model = if (isVideo) videoThumbnailRequest(post.presignedURL) else post.presignedURL,
@@ -329,11 +244,11 @@ private val waveformHeights = floatArrayOf(
 )
 
 @Composable
-private fun AudioWaveform(compact: Boolean) {
+private fun AudioWaveform() {
     Canvas(
         modifier = Modifier
             .fillMaxWidth(0.76f)
-            .height(if (compact) 18.dp else 32.dp)
+            .fillMaxHeight(0.25f)
     ) {
         val step = size.width / waveformHeights.size
         waveformHeights.forEachIndexed { index, height ->

@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MicOff
 import androidx.compose.material.icons.outlined.Pause
@@ -156,7 +158,8 @@ private fun PermissionPlaceholder(camera: Boolean, onOpenSettings: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 250.dp
         Column(
-            Modifier.fillMaxSize().clickable(onClick = onOpenSettings).padding(horizontal = 16.dp),
+            Modifier.fillMaxSize().clickable(onClick = onOpenSettings)
+                .verticalScroll(rememberScrollState()).padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp, Alignment.CenterVertically)
         ) {
@@ -185,22 +188,17 @@ private fun PermissionPlaceholder(camera: Boolean, onOpenSettings: () -> Unit) {
 private const val RecordingProgressStartShiftFraction = 0.3425f
 
 @Composable
-fun RecordingBorderProgress(progress: Float, modifier: Modifier = Modifier) {
-    RecordingBorderProgress(progress = { progress }, modifier = modifier)
-}
-
-@Composable
 internal fun RecordingBorderProgress(
     progress: () -> Float,
     modifier: Modifier,
-    cornerPercent: Int? = null
+    cornerPercent: Int
 ) {
     val currentProgress by rememberUpdatedState(progress)
     val color = MaterialTheme.colorScheme.primary
     Spacer(modifier.drawWithCache {
         val stroke = Stroke(width = 8.dp.toPx())
-        val inset = if (cornerPercent == null) 0f else stroke.width / 2f
-        val radius = cornerPercent?.let { size.minDimension * it / 100f - inset } ?: 65.dp.toPx()
+        val inset = stroke.width / 2f
+        val radius = size.minDimension * cornerPercent / 100f - inset
         val path = Path().apply {
             addRoundRect(
                 RoundRect(

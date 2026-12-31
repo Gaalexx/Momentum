@@ -6,19 +6,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
@@ -40,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -62,13 +61,13 @@ import kotlinx.coroutines.CancellationException
 @Composable
 internal fun SendPanel(
     draft: MediaDraft,
-    compact: Boolean,
     upload: UploadState,
-    sending: Boolean,
     vm: ContentCreationViewModel,
     postsViewModel: PostsViewModel,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val sending = upload is UploadState.Uploading || upload == UploadState.Success
     val uri = draft.uri
     var retry by remember { mutableStateOf(false) }
     val friendsResult by produceState<Result<List<User>>?>(null, retry) {
@@ -114,63 +113,62 @@ internal fun SendPanel(
     }
 
     BackHandler { discard() }
-    Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier.widthIn(max = 446.dp).fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+    Column(
+        modifier = modifier
+            .wrapContentWidth()
+            .widthIn(max = dimensionResource(R.dimen.form_max_width))
+            .fillMaxWidth()
+            .padding(horizontal = dimensionResource(R.dimen.screen_horizontal_padding)),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(8.dp))
+        CaptionField(caption, { caption = it }, enabled = !sending)
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
+        RecipientPicker(
+            friends = friends,
+            selectedIds = recipients,
+            loading = friendsResult == null,
+            failed = friendsResult?.isFailure == true,
+            onRetry = { retry = !retry },
+            enabled = !sending,
+            onToggle = { id ->
+                selection = if (id in recipients) recipients - id else recipients + id
+            }
+        )
+        when (val status = upload) {
+            is UploadState.Uploading -> UploadProgress(status.progress)
+            UploadState.Error -> Text(
+                stringResource(R.string.share_error), color = colors.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+            )
+            else -> Unit
+        }
+        Spacer(Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(Modifier.height(8.dp))
-                CaptionField(caption, { caption = it }, enabled = !sending)
-                Spacer(Modifier.height(if (compact) 16.dp else 28.dp))
-                RecipientPicker(
-                    friends = friends,
-                    selectedIds = recipients,
-                    loading = friendsResult == null,
-                    failed = friendsResult?.isFailure == true,
-                    onRetry = { retry = !retry },
-                    enabled = !sending,
-                    onToggle = { id ->
-                        selection = if (id in recipients) recipients - id else recipients + id
-                    }
-                )
-                when (val status = upload) {
-                    is UploadState.Uploading -> UploadProgress(status.progress)
-                    UploadState.Error -> Text(
-                        stringResource(R.string.share_error), color = colors.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-                    )
-                    else -> Unit
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 12.dp, bottom = if (compact) 12.dp else 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (!sending) {
-                    CircleButton(
-                        onClick = ::discard, icon = Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.share_discard),
-                        size = 52.dp, iconSize = 22.dp, iconColor = colors.onSurface,
-                        shadowElevation = 0.dp, enabled = !closing
-                    )
-                }
-                AppButton(
-                    text = stringResource(if (sending) R.string.share_uploading else R.string.button_send),
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    enabled = uri != null && recipients.isNotEmpty() && !sending && !closing,
-                    onClick = {
-                        focus.clearFocus()
-                        if (uri != null) vm.send(uri, draft.type, caption, recipients)
-                    }
+            if (!sending) {
+                CircleButton(
+                    onClick = ::discard, icon = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.share_discard),
+                    size = 52.dp, iconSize = 22.dp, iconColor = colors.onSurface,
+                    enabled = !closing
                 )
             }
+            AppButton(
+                text = stringResource(if (sending) R.string.share_uploading else R.string.button_send),
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(16.dp),
+                maxLines = Int.MAX_VALUE,
+                enabled = uri != null && recipients.isNotEmpty() && !sending && !closing,
+                onClick = {
+                    focus.clearFocus()
+                    if (uri != null) vm.send(uri, draft.type, caption, recipients)
+                }
+            )
         }
     }
 }

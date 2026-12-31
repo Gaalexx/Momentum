@@ -2,27 +2,18 @@ package com.project.momentum.presentation.contentcreation.ui.assets
 
 import android.graphics.Bitmap
 import android.net.Uri
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,22 +24,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -60,11 +46,9 @@ import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.AudioRadialVisualizer
-import com.project.momentum.presentation.common.assets.AudioView
 import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.CircularSeekArea
 import com.project.momentum.presentation.contentcreation.models.MediaTypeToSend
-import kotlin.math.sqrt
 
 @Composable
 internal fun SendMediaPreview(
@@ -156,7 +140,7 @@ private fun PlaybackPreview(
             contentDescription = stringResource(if (playing) R.string.share_pause else R.string.play),
             size = if (audio) 46.dp else 52.dp, iconSize = 24.dp,
             backgroundColor = if (audio) colors.surfaceBright else colors.surfaceContainer.copy(alpha = 0.9f),
-            iconColor = colors.onSurface, shadowElevation = 0.dp
+            iconColor = colors.onSurface
         )
     }
 
@@ -167,23 +151,13 @@ private fun PlaybackPreview(
         onProgressChanged = { player.seekTo((duration * it).toLong()) }
     ) {
         if (audio) {
-            BoxWithConstraints(
-                Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                val compact = maxHeight < 250.dp
-                Column(
-                    Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    AudioRadialVisualizer(level = waveform[(progress.invoke() * waveform.size.toFloat()).toInt() % waveform.size], modifier = Modifier.fillMaxSize())
-
-                }
-                if(!playing){
-                    playButton()
-                }
-
+            Box(Modifier.fillMaxSize().clickable(onClick = toggle), contentAlignment = Alignment.Center) {
+                val index = (progress() * waveform.size).toInt().coerceAtMost(waveform.lastIndex)
+                AudioRadialVisualizer(
+                    level = waveform.getOrNull(index) ?: 0f,
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (!playing) playButton()
             }
         } else {
             Box(Modifier.fillMaxSize().clickable(onClick = toggle), contentAlignment = Alignment.Center) {

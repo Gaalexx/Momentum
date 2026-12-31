@@ -6,9 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,8 +14,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,59 +34,7 @@ import com.project.momentum.presentation.common.theme.AppTextStyles
 import com.project.momentum.presentation.common.theme.MomentumTheme
 
 @Composable
-fun TextFieldRegistration(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String? = null,
-    isError: Boolean = false,
-    errorText: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-) {
-    val colors = MaterialTheme.colorScheme
-
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
-        supportingText = {
-            if (isError && errorText != null) {
-                Text(
-                    text = errorText,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = AppTextStyles.SupportingText,
-                    textAlign = TextAlign.Center
-                )
-            }
-        },
-        placeholder = { if (placeholder != null)
-            Text (
-                text = placeholder,
-                modifier = Modifier.fillMaxWidth(),
-                style = AppTextStyles.MainText,
-                textAlign = TextAlign.Center
-            )
-        },
-        textStyle = AppTextStyles.MainText.copy(textAlign = TextAlign.Center),
-        isError = isError,
-        keyboardOptions = keyboardOptions,
-        maxLines = 1,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.control_corner_radius)),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = colors.onSurface,
-            unfocusedTextColor = colors.onSurface,
-            errorTextColor = colors.onSurface,
-            focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.outline,
-            focusedContainerColor = colors.surfaceVariant,
-            unfocusedContainerColor = colors.surfaceVariant,
-            errorContainerColor = colors.surfaceVariant,
-        )
-    )
-}
-
-@Composable
-fun GlassTextField(
+internal fun GlassTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -230,16 +174,6 @@ internal fun AppTextField(
 @Composable
 fun GlassTextFieldPreview() = MomentumTheme {
     Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
-        Text("Standard Registration:", color = MaterialTheme.colorScheme.onSurface)
-        TextFieldRegistration(
-            value = "",
-            onValueChange = {},
-            placeholder = "Введите текст..."
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Text("Glass Design (BasicTextField + TextFieldState):", color = MaterialTheme.colorScheme.onSurface)
         GlassTextField(
             value = "",
             onValueChange = {},

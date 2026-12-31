@@ -89,9 +89,7 @@ fun ReactionsRow(
                 icon = Icons.Rounded.Add,
                 modifier = Modifier.minimumInteractiveComponentSize(),
                 contentDescription = stringResource(R.string.post_add_reaction),
-                size = 44.dp,
                 iconSize = 20.dp,
-                shadowElevation = 0.dp,
             )
         }
     }

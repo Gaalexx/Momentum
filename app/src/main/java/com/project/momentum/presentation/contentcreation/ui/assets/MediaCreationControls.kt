@@ -8,12 +8,15 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -27,8 +30,8 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -49,6 +53,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.common.assets.CircleButton
@@ -56,7 +61,7 @@ import com.project.momentum.presentation.contentcreation.models.ContentCreationM
 import com.project.momentum.presentation.contentcreation.viewmodel.CameraEvent
 import com.project.momentum.presentation.contentcreation.viewmodel.CameraState
 
-internal val CreationModeSwitcherHeight = 46.dp
+internal val CreationModeSwitcherHeight = 48.dp
 internal val ShutterSize = 104.dp
 internal val ShutterInset = 2.dp
 
@@ -68,7 +73,8 @@ internal fun CreationModeSwitcher(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.width(220.dp).height(CreationModeSwitcherHeight)
+        Modifier.widthIn(max = dimensionResource(R.dimen.capture_controls_max_width)).fillMaxWidth(0.82f)
+            .height(IntrinsicSize.Min).heightIn(min = CreationModeSwitcherHeight)
             .background(colors.surfaceVariant, CircleShape)
             .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -90,7 +96,8 @@ internal fun CreationModeSwitcher(
                 )
                 Text(
                     stringResource(if (camera) R.string.capture_camera else R.string.capture_audio),
-                    color = tint, style = MaterialTheme.typography.labelMedium, maxLines = 1
+                    color = tint, style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -107,7 +114,7 @@ internal fun RecordingControls(
     hasMicrophone: Boolean
 ) {
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.width(256.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.widthIn(max = dimensionResource(R.dimen.capture_controls_max_width)).fillMaxWidth(0.85f), contentAlignment = Alignment.Center) {
         CaptureButton(state, enabled, onEvent, onMissingMic, hasMicrophone)
         if (state.isRecording) {
             CircleButton(
@@ -118,7 +125,6 @@ internal fun RecordingControls(
                 ),
                 modifier = Modifier.align(Alignment.CenterStart),
                 size = 52.dp, iconSize = 26.dp, iconColor = colors.onSurface,
-                shadowElevation = 0.dp
             )
             CircleButton(
                 onClick = { onEvent(CameraEvent.LockRecording) },
@@ -128,7 +134,7 @@ internal fun RecordingControls(
                 ),
                 modifier = Modifier.align(Alignment.CenterEnd),
                 enabled = !state.isLocked,
-                size = 52.dp, iconSize = 22.dp, shadowElevation = 0.dp,
+                size = 52.dp, iconSize = 22.dp,
                 iconColor = if (state.isLocked) colors.primary else colors.onSurfaceVariant
             )
         } else if (state.contentCreationMode == ContentCreationMode.Camera) {
@@ -138,7 +144,7 @@ internal fun RecordingControls(
                 contentDescription = stringResource(R.string.icon_flash),
                 modifier = Modifier.align(Alignment.CenterStart),
                 enabled = enabled && hasFlash,
-                size = 52.dp, iconSize = 24.dp, shadowElevation = 0.dp,
+                size = 52.dp, iconSize = 24.dp,
                 backgroundColor = if (state.torchEnabled) colors.primary else colors.surfaceVariant,
                 iconColor = when {
                     !enabled || !hasFlash -> colors.onSurface.copy(alpha = 0.38f)
@@ -152,7 +158,7 @@ internal fun RecordingControls(
                 contentDescription = stringResource(R.string.icon_flip_camera),
                 modifier = Modifier.align(Alignment.CenterEnd),
                 enabled = enabled,
-                size = 52.dp, iconSize = 24.dp, shadowElevation = 0.dp,
+                size = 52.dp, iconSize = 24.dp,
                 iconColor = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f)
             )
         }

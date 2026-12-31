@@ -24,12 +24,12 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -46,24 +46,23 @@ import com.project.momentum.presentation.auth.ui.SignInFlow
 import com.project.momentum.presentation.auth.ui.WelcomeScreen
 import com.project.momentum.presentation.cameracontentpager.ui.CameraContentPager
 import com.project.momentum.presentation.cameracontentpager.ui.MainScreenPage
+import com.project.momentum.presentation.common.assets.MainTopBar
+import com.project.momentum.presentation.common.theme.ThemeManager
 import com.project.momentum.presentation.contentcreation.models.ContentCreationMode
 import com.project.momentum.presentation.contentcreation.ui.DeviceMediaPreview
 import com.project.momentum.presentation.editingaccount.ui.EditingAccountRoot
 import com.project.momentum.presentation.editingaccount.viewmodel.AccountInfo
 import com.project.momentum.presentation.friends.ui.FriendAccountRoot
 import com.project.momentum.presentation.friends.ui.FriendsScreenRoute
+import com.project.momentum.presentation.navigation.viewmodel.AppStartState
+import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
 import com.project.momentum.presentation.offline.ui.NoInternetScreen
 import com.project.momentum.presentation.posts.ui.GalleryScreen
 import com.project.momentum.presentation.posts.ui.WatchPhotoScreenRoute
 import com.project.momentum.presentation.settings.ui.DeleteAccountCheckCodeScreenRoot
+import com.project.momentum.presentation.settings.ui.HiddenPosts
 import com.project.momentum.presentation.settings.ui.SettingsMainScreenRoot
 import com.project.momentum.presentation.settings.ui.SettingsPremiumScreenRoot
-import com.project.momentum.presentation.navigation.viewmodel.AppStartState
-import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
-import com.project.momentum.presentation.common.assets.MainTopBar
-import com.project.momentum.presentation.common.theme.ThemeManager
-import com.project.momentum.presentation.posts.ui.WatchHiddenPhotoScreenRoute
-import com.project.momentum.presentation.settings.ui.HiddenPosts
 
 private const val NAV_ENTER_DURATION_MS = 300
 private const val NAV_EXIT_DURATION_MS = 250
@@ -276,8 +275,6 @@ fun MainScreen(
                     )
                 }
 
-
-
                 entry<NavRoutes.Recorder> {
                     CameraContentPager(
                         initialMode = ContentCreationMode.Audio,
@@ -315,7 +312,8 @@ fun MainScreen(
                 }
 
                 entry<NavRoutes.PreviewHiddenPhoto> { route ->
-                    WatchHiddenPhotoScreenRoute(
+                    WatchPhotoScreenRoute(
+                        hidden = true,
                         onGoToTakePhoto = {
                             openOverlay(NavRoutes.Camera)
                         },
@@ -327,7 +325,7 @@ fun MainScreen(
                 }
 
                 entry<NavRoutes.Settings>(metadata = settingsTransitions) {
-                    val isDefaultTheme by themeManager.isDefaultTheme.collectAsState()
+                    val isDefaultTheme by themeManager.isDefaultTheme.collectAsStateWithLifecycle()
                     SettingsMainScreenRoot(
                         onBackClick = {
                             closeOverlay()
@@ -451,7 +449,6 @@ fun MainScreen(
                     )
 
                 }
-
 
                 entry<NavRoutes.DeleteAccountCheckCode> {
                     DeleteAccountCheckCodeScreenRoot(

@@ -1,19 +1,16 @@
 package com.project.momentum.presentation.common.assets
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,40 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import com.project.momentum.R
-
-@Composable
-internal fun ProfileTopBar(
-    @StringRes title: Int,
-    onBackClick: () -> Unit,
-    action: @Composable () -> Unit
-) {
-    AppTopBar(
-        label = title,
-        titleStyle = MaterialTheme.typography.titleLarge,
-        titlePadding = PaddingValues(horizontal = 68.dp, vertical = 12.dp),
-        modifier = Modifier.heightIn(min = 64.dp)
-    ) {
-        CircleButton(
-            onClick = onBackClick,
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.button_back),
-            size = 44.dp,
-            iconSize = 22.dp,
-            iconColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 16.dp)
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 20.dp)
-        ) {
-            action()
-        }
-    }
-}
 
 private val avatarColors = listOf(Color(0xFF52435B), Color(0xFF344E4C), Color(0xFF34446C))
 
@@ -147,7 +110,9 @@ internal fun ProfileIdentity(
                 name = name,
                 url = avatarUrl,
                 large = large,
-                modifier = avatarModifier.size(if (large) 104.dp else 42.dp)
+                modifier = if (large) {
+                    avatarModifier.widthIn(max = 360.dp).fillMaxWidth(0.3f).aspectRatio(1f)
+                } else avatarModifier.size(42.dp)
             )
         },
         {

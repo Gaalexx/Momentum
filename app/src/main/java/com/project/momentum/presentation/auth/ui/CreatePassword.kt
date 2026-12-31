@@ -6,14 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.auth.models.LoginState
-import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.auth.viewmodel.ErrorLogin
+import com.project.momentum.presentation.common.assets.FormError
+import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 @Composable
 fun CreatePasswordScreen(
@@ -32,11 +34,11 @@ fun CreatePasswordScreen(
     }
     val error = authErrorText(uiState)
     val mismatch = uiState.errorMessage == ErrorLogin.PasswordError.NOT_MATCH
-    AuthFormLayout(onBackClick, modifier, registrationStep = 3) { scale ->
-        Spacer(Modifier.height(47.dp * scale))
+    AuthFormLayout(onBackClick, modifier, registrationStep = 3) {
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthTitle(R.string.auth_create_password)
         AuthHint(R.string.auth_password_hint)
-        Spacer(Modifier.height(34.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthInput(
             uiState.userData.password,
             onValueChangeFirst,
@@ -48,7 +50,7 @@ fun CreatePasswordScreen(
             submit,
             imeAction = ImeAction.Next,
         )
-        AuthErrorSpace(error.takeUnless { mismatch }, 23.dp * scale)
+        FormError(error.takeUnless { mismatch }, 16.dp)
         AuthInput(
             passwordRepetition,
             onValueChangeSecond,
@@ -59,12 +61,12 @@ fun CreatePasswordScreen(
             error.takeIf { mismatch },
             submit,
         )
-        AuthErrorSpace(error.takeIf { mismatch }, 95.dp * scale)
+        FormError(error.takeIf { mismatch })
         AuthPrimaryButton(R.string.auth_create_account, uiState.isLoading, submit)
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun CreatePasswordScreenPreview() {
     MomentumTheme {

@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.HideImage
@@ -26,7 +28,8 @@ fun PostDialogContent(
         modifier = Modifier
             .clip(RoundedCornerShape(10))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .width(IntrinsicSize.Max),
+            .width(IntrinsicSize.Max)
+            .verticalScroll(rememberScrollState()),
     ) {
         DialogEventButton(
             text = R.string.button_hide_post_for_me,
@@ -52,7 +55,8 @@ fun ShowDialogContent(
         modifier = Modifier
             .clip(RoundedCornerShape(10))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .width(IntrinsicSize.Max),
+            .width(IntrinsicSize.Max)
+            .verticalScroll(rememberScrollState()),
     ) {
         DialogEventButton(
             text = R.string.button_show_post_for_me,

@@ -68,9 +68,6 @@ internal fun FriendRequestCard(
             contentDescription = stringResource(R.string.accept_friend_request, request.userName),
             backgroundColor = colors.primary,
             iconColor = if (isMomentum) colors.surface else colors.onPrimary,
-            size = 44.dp,
-            iconSize = 22.dp,
-            shadowElevation = 0.dp
         )
         CircleButton(
             onClick = { onEvent(FriendsScreenEvent.RejectRequest(request)) },
@@ -78,9 +75,6 @@ internal fun FriendRequestCard(
             contentDescription = stringResource(R.string.reject_friend_request, request.userName),
             backgroundColor = if (isMomentum) Color(0xFF424752) else colors.surfaceContainerHighest,
             iconColor = colors.onSurface,
-            size = 44.dp,
-            iconSize = 22.dp,
-            shadowElevation = 0.dp
         )
     }
 }

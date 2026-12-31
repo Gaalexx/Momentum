@@ -1,7 +1,5 @@
 package com.project.momentum.presentation
 
-import com.project.momentum.R
-
 import android.Manifest
 import android.app.AlertDialog
 import android.content.pm.PackageManager
@@ -14,16 +12,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
-import com.project.momentum.presentation.navigation.MainScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.project.momentum.R
 import com.project.momentum.presentation.common.theme.MomentumTheme
 import com.project.momentum.presentation.common.theme.MomentumThemeVariant
 import com.project.momentum.presentation.common.theme.ThemeManager
+import com.project.momentum.presentation.navigation.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
 
@@ -46,7 +45,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         askNotificationPermission()
         setContent {
-            val isDefaultTheme by themeManager.isDefaultTheme.collectAsState()
+            val isDefaultTheme by themeManager.isDefaultTheme.collectAsStateWithLifecycle()
 
             MomentumTheme(
                 themeVariant = if (isDefaultTheme) MomentumThemeVariant.Momentum else MomentumThemeVariant.AndroidSettings

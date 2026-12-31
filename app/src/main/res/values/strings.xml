@@ -231,6 +231,8 @@
     <string name="email">Email</string>
     <string name="telephone_number">Phone number</string>
     <string name="login">Username</string>
+    <string name="edit_account_basic">Basic information</string>
+    <string name="edit_account_save">Save</string>
 
     <string name="delete">Delete</string>
 

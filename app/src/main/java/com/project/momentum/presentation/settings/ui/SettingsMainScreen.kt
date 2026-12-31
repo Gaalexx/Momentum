@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +50,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
@@ -57,9 +57,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.project.momentum.R
 import com.project.momentum.domain.settings.model.ServerSettings
-import com.project.momentum.presentation.common.assets.StableSwitch
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.navigation.viewmodel.AppStartViewModel
 import com.project.momentum.presentation.settings.viewmodel.SettingsEffect
 import com.project.momentum.presentation.settings.viewmodel.SettingsEvent
@@ -261,14 +261,7 @@ private fun NotificationRow(@StringRes title: Int, checked: Boolean, onChange: (
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.labelLarge
         )
-        StableSwitch(
-            enabled = checked,
-            width = 42.dp,
-            height = 25.dp,
-            thumbSize = 19.dp,
-            disabledTrackColor = MaterialTheme.colorScheme.outline,
-            thumbColor = if (checked) MaterialTheme.colorScheme.onPrimary else Color.White
-        )
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -333,7 +326,7 @@ private fun AccountRow(
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun SettingsMainScreenPreview() {
     MomentumTheme {

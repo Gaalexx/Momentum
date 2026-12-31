@@ -6,12 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.project.momentum.R
 import com.project.momentum.presentation.auth.models.LoginState
+import com.project.momentum.presentation.common.assets.FormError
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 
 @Composable
 fun AuthorizationPasswordScreen(
@@ -29,10 +31,10 @@ fun AuthorizationPasswordScreen(
         onContinueClick()
     }
     val error = authErrorText(uiState)
-    AuthFormLayout(onBackClick, modifier) { scale ->
-        Spacer(Modifier.height(90.dp * scale))
+    AuthFormLayout(onBackClick, modifier) {
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
         AuthTitle(R.string.auth_password_login)
-        Spacer(Modifier.height(30.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthInput(
             uiState.userData.password,
             onValueChange,
@@ -43,16 +45,16 @@ fun AuthorizationPasswordScreen(
             error,
             submit,
         )
-        AuthErrorSpace(error, 100.dp * scale)
+        FormError(error)
         AuthPrimaryButton(R.string.auth_log_in, uiState.isLoading, submit)
-        Spacer(Modifier.height(25.dp * scale))
+        Spacer(Modifier.height(16.dp))
         AuthAlternative(R.string.button_use_code, !uiState.isLoading, onSubButtonClick)
-        Spacer(Modifier.height(97.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
         AuthVkButton(!uiState.isLoading, onVkAuthClick)
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun AuthorizationPasswordScreenPreview() {
     MomentumTheme {

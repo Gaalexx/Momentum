@@ -14,8 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,11 +23,12 @@ import com.project.momentum.R
 import com.project.momentum.presentation.auth.ui.AuthAlternative
 import com.project.momentum.presentation.auth.ui.AuthCodeInput
 import com.project.momentum.presentation.auth.ui.AuthCodeLength
-import com.project.momentum.presentation.auth.ui.AuthErrorSpace
 import com.project.momentum.presentation.auth.ui.AuthHint
 import com.project.momentum.presentation.auth.ui.AuthTitle
+import com.project.momentum.presentation.common.assets.FormError
 import com.project.momentum.presentation.common.common.LoadingOverlay
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.settings.models.DeleteAccountError
 import com.project.momentum.presentation.settings.models.DeleteAccountState
 import com.project.momentum.presentation.settings.viewmodel.DeleteAccountViewModel
@@ -83,14 +84,14 @@ internal fun DeleteAccountCheckCodeScreen(
         onEvent(DeleteEvent.CheckCode)
     }
 
-    SettingsLayout(R.string.label_delete_account, onBackClick) { scale ->
-        Spacer(Modifier.height(86.dp * scale))
+    SettingsLayout(R.string.label_delete_account, onBackClick) {
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_action_spacing)))
         AuthTitle(R.string.settings_delete_title)
-        Spacer(Modifier.height(13.dp * scale))
+        Spacer(Modifier.height(12.dp))
         Box(Modifier.heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
             AuthHint(R.string.settings_delete_hint)
         }
-        Spacer(Modifier.height(28.dp * scale))
+        Spacer(Modifier.height(dimensionResource(R.dimen.form_section_spacing)))
         AuthCodeInput(
             value = state.code,
             onValueChange = { onEvent(DeleteEvent.UpdateCode(it)) },
@@ -101,8 +102,7 @@ internal fun DeleteAccountCheckCodeScreen(
             onSubmit = ::submit,
             showPlaceholders = true
         )
-        Spacer(Modifier.height(21.dp * scale))
-        AuthErrorSpace(error, 62.dp * scale)
+        FormError(error)
         SettingsAction(
             label = R.string.button_delete_account,
             onClick = ::submit,
@@ -110,7 +110,7 @@ internal fun DeleteAccountCheckCodeScreen(
             destructive = true,
             loading = state.isLoading
         )
-        Spacer(Modifier.height(21.dp * scale))
+        Spacer(Modifier.height(16.dp))
         AuthAlternative(R.string.button_send_code_again, enabled = !state.isLoading) {
             focusManager.clearFocus()
             onEvent(DeleteEvent.SendCodeAgain)
@@ -130,7 +130,7 @@ internal fun DeleteAccountCheckCodeScreen(
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun DeleteAccountCheckCodeScreenPreview() {
     MomentumTheme {
@@ -138,7 +138,7 @@ private fun DeleteAccountCheckCodeScreenPreview() {
     }
 }
 
-@Preview(locale = "ru", widthDp = 390, heightDp = 844, showSystemUi = true)
+@PhonePreviews
 @Composable
 private fun DeleteAccountErrorPreview() {
     MomentumTheme {

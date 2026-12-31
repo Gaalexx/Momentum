@@ -32,9 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -45,9 +45,10 @@ import com.project.momentum.domain.friends.model.User
 import com.project.momentum.presentation.common.assets.AppButton
 import com.project.momentum.presentation.common.assets.CircleButton
 import com.project.momentum.presentation.common.assets.FriendSearchField
-import com.project.momentum.presentation.common.assets.ProfileTopBar
+import com.project.momentum.presentation.common.assets.ScreenTopBar
 import com.project.momentum.presentation.common.theme.AuthScreenStyle
 import com.project.momentum.presentation.common.theme.MomentumTheme
+import com.project.momentum.presentation.common.theme.PhonePreviews
 import com.project.momentum.presentation.friends.ui.assets.AddFriendDialog
 import com.project.momentum.presentation.friends.ui.assets.DeleteFriendDialog
 import com.project.momentum.presentation.friends.ui.assets.FriendItem
@@ -86,6 +87,7 @@ private fun FriendsScreen(
     animatedVisibilityScope: AnimatedVisibilityScope? = null
 ) = AuthScreenStyle {
     val addFriend = { onEvent(FriendsScreenEvent.ShowAddFriendDialogEvent(true)) }
+    val margin = dimensionResource(R.dimen.screen_horizontal_padding)
     val friends = uiState.visibleFriends
     val requests = uiState.visibleRequests
 
@@ -96,7 +98,7 @@ private fun FriendsScreen(
             .systemBarsPadding()
             .imePadding()
     ) {
-        ProfileTopBar(
+        ScreenTopBar(
             title = R.string.friends_screen_headliner,
             onBackClick = onBackClick
         ) {
@@ -104,16 +106,13 @@ private fun FriendsScreen(
                 onClick = addFriend,
                 icon = Icons.Filled.PersonAdd,
                 contentDescription = stringResource(R.string.friend_search),
-                size = 44.dp,
-                iconSize = 22.dp,
                 iconColor = MaterialTheme.colorScheme.primary,
-                shadowElevation = 0.dp
             )
         }
         FriendSearchField(
             query = uiState.searchQuery,
             onQueryChange = { onEvent(FriendsScreenEvent.SearchQueryChange(it)) },
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 17.dp)
+            modifier = Modifier.padding(start = margin, end = margin, top = 16.dp)
         )
 
         PullToRefreshBox(
@@ -123,7 +122,10 @@ private fun FriendsScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
+                contentPadding = PaddingValues(start = margin, end = margin, bottom = 24.dp),
+                verticalArrangement = if (friends.isEmpty() && requests.isEmpty() && !uiState.isLoading) {
+                    Arrangement.Center
+                } else Arrangement.Top
             ) {
                 if (uiState.isLoading) {
                     item { FriendsLoading() }
@@ -151,7 +153,7 @@ private fun FriendsScreen(
                         EmptyFriends(
                             searching = uiState.isSearching,
                             onAddFriend = addFriend,
-                            modifier = Modifier.padding(top = if (requests.isEmpty()) 135.dp else 36.dp)
+                            modifier = Modifier.padding(top = if (requests.isEmpty()) 0.dp else 24.dp)
                         )
                     }
                 } else {
@@ -249,7 +251,8 @@ private fun EmptyFriends(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
@@ -289,9 +292,9 @@ private fun EmptyFriends(
                 onClick = onAddFriend,
                 textStyle = MaterialTheme.typography.labelLarge,
                 shape = MaterialTheme.shapes.large,
-                maxLines = 2,
+                maxLines = Int.MAX_VALUE,
                 modifier = Modifier
-                    .widthIn(min = 218.dp)
+                    .fillMaxWidth(0.8f)
                     .heightIn(min = 48.dp)
             )
         }
@@ -308,7 +311,7 @@ private fun FriendsLoading() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 12.dp)
         )
-        repeat(3) { index ->
+        repeat(3) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -318,15 +321,15 @@ private fun FriendsLoading() {
             ) {
                 Spacer(Modifier.size(44.dp).background(color, CircleShape))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Spacer(Modifier.size((108 + index * 12).dp, 12.dp).background(color, CircleShape))
-                    Spacer(Modifier.size((174 - index * 15).dp, 8.dp).background(color, CircleShape))
+                    Spacer(Modifier.fillMaxWidth(0.55f).height(12.dp).background(color, CircleShape))
+                    Spacer(Modifier.fillMaxWidth(0.85f).height(8.dp).background(color, CircleShape))
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@PhonePreviews
 @Composable
 private fun FriendsScreenPreview() = MomentumTheme {
     FriendsScreen(
