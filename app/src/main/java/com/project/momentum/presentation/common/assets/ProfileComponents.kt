@@ -58,13 +58,22 @@ internal fun ProfileAvatar(
         if (url.isNullOrBlank()) {
             fallback()
         } else {
+            val subcomposeFallback = @Composable{ Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center)
+            {
+                fallback()
+            }
+            }
             SubcomposeAsyncImage(
                 model = url,
                 contentDescription = stringResource(R.string.account_avatar),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
-                loading = { fallback() },
-                error = { fallback() }
+                loading = {
+                    subcomposeFallback()
+                },
+                error = { subcomposeFallback() }
             )
         }
     }
